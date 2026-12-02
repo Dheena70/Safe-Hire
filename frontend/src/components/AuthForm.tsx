@@ -246,48 +246,48 @@ const AuthForm: React.FC<AuthFormProps> = ({ onAuthSuccess }) => {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8 relative overflow-hidden bg-slate-950">
+    <div className="min-h-screen flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8 relative overflow-hidden bg-[#030407]">
       {/* Background Graphic & Dark Overlay */}
       <div 
-        className="fixed inset-0 bg-cover bg-center bg-no-repeat opacity-25 pointer-events-none"
+        className="fixed inset-0 bg-cover bg-center bg-no-repeat opacity-15 pointer-events-none"
         style={{ backgroundImage: `url(${bgImage})` }}
       />
-      <div className="fixed inset-0 bg-gradient-to-b from-slate-950/80 via-slate-950/95 to-slate-950 pointer-events-none" />
+      <div className="fixed inset-0 bg-gradient-to-b from-[#030407]/80 via-[#030407]/95 to-[#030407] pointer-events-none" />
 
-      {/* Ambient Neon Blobs */}
-      <div className="absolute -top-32 -left-32 w-96 h-96 bg-blue-600/20 rounded-full blur-3xl pointer-events-none" />
-      <div className="absolute -bottom-32 -right-32 w-96 h-96 bg-cyan-500/20 rounded-full blur-3xl pointer-events-none" />
+      {/* Electric Cobalt Blue Ambient Glow */}
+      <div className="absolute -top-32 -left-32 w-[28rem] h-[28rem] bg-[#1558C9]/25 rounded-full blur-[120px] pointer-events-none" />
+      <div className="absolute -bottom-32 -right-32 w-[28rem] h-[28rem] bg-[#1558C9]/20 rounded-full blur-[120px] pointer-events-none" />
 
       <div className="w-full max-w-md relative z-10">
-        {/* Main Glass Card */}
-        <div className="backdrop-blur-2xl bg-slate-900/95 border border-slate-700/80 rounded-2xl p-8 sm:p-10 shadow-2xl shadow-cyan-950/30">
+        {/* Main Obsidian Glass Card */}
+        <div className="backdrop-blur-2xl bg-[#080B12]/95 border border-[#1558C9]/40 rounded-3xl p-8 sm:p-10 shadow-2xl shadow-[#1558C9]/20">
           {/* Logo & Header */}
           <div className="text-center mb-8">
-            <div className="inline-flex w-16 h-16 rounded-2xl bg-gradient-to-tr from-blue-600 via-indigo-600 to-cyan-400 p-0.5 shadow-xl shadow-cyan-500/20 mb-4 items-center justify-center">
-              <div className="w-full h-full bg-slate-900 rounded-lg flex items-center justify-center p-2">
+            <div className="inline-flex w-16 h-16 rounded-2xl bg-gradient-to-tr from-[#1558C9] via-[#2D72E8] to-[#D4FF24] p-0.5 shadow-xl shadow-[#1558C9]/30 mb-4 items-center justify-center">
+              <div className="w-full h-full bg-[#030407] rounded-xl flex items-center justify-center p-2">
                 <img src={shieldLogo} alt="SAFE HIRE" className="w-full h-full object-contain" />
               </div>
             </div>
             <h1 className="text-3xl font-extrabold tracking-tight text-white">
-              SAFE HIRE
+              SAFE <span className="font-serif italic font-semibold text-[#D4FF24]">Hire</span>
             </h1>
-            <p className="text-xs text-slate-400 mt-1">
-              AI-Powered Company & Recruitment Fraud Defense
+            <p className="text-xs text-slate-400 mt-1.5">
+              AI-Powered Company &amp; Recruitment Fraud Defense
             </p>
           </div>
 
           {/* Mode Tabs or Forgot Title */}
           {authMode !== 'forgot' ? (
-            <div role="tablist" aria-label="Authentication Type" className="grid grid-cols-2 p-1 bg-slate-950 border border-slate-700/80 rounded-lg mb-7 text-xs font-semibold gap-1">
+            <div role="tablist" aria-label="Authentication Type" className="grid grid-cols-2 p-1 bg-[#030407] border border-[#1558C9]/35 rounded-xl mb-7 text-xs font-semibold gap-1">
               <button
                 type="button"
                 role="tab"
                 aria-selected={authMode === 'login'}
                 onClick={() => { setAuthMode('login'); setError(null); setNotice(null); }}
-                className={`py-2 px-3 rounded-md transition-all duration-200 text-center font-semibold ${
+                className={`py-2 px-3 rounded-lg transition-all duration-200 text-center font-bold ${
                   authMode === 'login'
-                    ? 'bg-slate-800 text-cyan-300 border border-slate-600 shadow-sm'
-                    : 'text-slate-400 hover:text-white hover:bg-slate-900 border border-transparent'
+                    ? 'bg-[#D4FF24] text-[#030407] shadow-[0_0_16px_rgba(212,255,36,0.2)]'
+                    : 'text-slate-400 hover:text-white hover:bg-[#1558C9]/15'
                 }`}
               >
                 Sign In
@@ -297,10 +297,10 @@ const AuthForm: React.FC<AuthFormProps> = ({ onAuthSuccess }) => {
                 role="tab"
                 aria-selected={authMode === 'register'}
                 onClick={() => { setAuthMode('register'); setError(null); setNotice(null); }}
-                className={`py-2 px-3 rounded-md transition-all duration-200 text-center font-semibold ${
+                className={`py-2 px-3 rounded-lg transition-all duration-200 text-center font-bold ${
                   authMode === 'register'
-                    ? 'bg-slate-800 text-cyan-300 border border-slate-600 shadow-sm'
-                    : 'text-slate-400 hover:text-white hover:bg-slate-900 border border-transparent'
+                    ? 'bg-[#D4FF24] text-[#030407] shadow-[0_0_16px_rgba(212,255,36,0.2)]'
+                    : 'text-slate-400 hover:text-white hover:bg-[#1558C9]/15'
                 }`}
               >
                 Create Account
@@ -309,7 +309,7 @@ const AuthForm: React.FC<AuthFormProps> = ({ onAuthSuccess }) => {
           ) : (
             <div className="text-center mb-7">
               <h2 className="text-lg font-bold text-white flex items-center justify-center space-x-2">
-                <svg className="w-5 h-5 text-cyan-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <svg className="w-5 h-5 text-[#D4FF24]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
                 </svg>
                 <span>Email OTP Password Reset</span>
@@ -331,10 +331,10 @@ const AuthForm: React.FC<AuthFormProps> = ({ onAuthSuccess }) => {
                   type="button"
                   onClick={handleGoogleSignIn}
                   disabled={googleLoading || loading}
-                  className="w-full flex items-center justify-center gap-3 py-3 px-4 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-700/80 hover:border-cyan-500/50 text-white font-semibold text-sm transition-all duration-200 shadow-md hover:shadow-cyan-950/30 active:scale-[0.99] disabled:opacity-60 disabled:cursor-not-allowed group cursor-pointer"
+                  className="w-full flex items-center justify-center gap-3 py-3 px-4 rounded-xl bg-[#030407] hover:bg-[#1558C9]/15 border border-[#1558C9]/40 hover:border-[#D4FF24]/60 text-white font-semibold text-sm transition-all duration-200 shadow-md active:scale-[0.99] disabled:opacity-60 disabled:cursor-not-allowed group cursor-pointer"
                 >
                   {googleLoading ? (
-                    <div className="w-5 h-5 border-2 border-cyan-400 border-t-transparent rounded-full animate-spin" />
+                    <div className="w-5 h-5 border-2 border-[#D4FF24] border-t-transparent rounded-full animate-spin" />
                   ) : (
                     <svg className="w-5 h-5 shrink-0" viewBox="0 0 24 24">
                       <path
@@ -355,17 +355,17 @@ const AuthForm: React.FC<AuthFormProps> = ({ onAuthSuccess }) => {
                       />
                     </svg>
                   )}
-                  <span className="text-slate-100 group-hover:text-cyan-200 transition">
+                  <span className="text-slate-100 group-hover:text-[#D4FF24] transition">
                     {googleLoading ? 'Connecting to Google...' : 'Continue with Google'}
                   </span>
                 </button>
 
                 <div className="relative my-4 flex items-center justify-center">
-                  <div className="border-t border-slate-700/80 w-full" />
-                  <span className="bg-slate-900 px-3 text-[11px] text-slate-400 uppercase tracking-wider font-semibold shrink-0">
+                  <div className="border-t border-[#1558C9]/25 w-full" />
+                  <span className="bg-[#080B12] px-3 text-[11px] text-slate-400 uppercase tracking-wider font-semibold shrink-0">
                     Or continue with email
                   </span>
-                  <div className="border-t border-slate-700/80 w-full" />
+                  <div className="border-t border-[#1558C9]/25 w-full" />
                 </div>
               </div>
             )}
@@ -377,7 +377,7 @@ const AuthForm: React.FC<AuthFormProps> = ({ onAuthSuccess }) => {
                     Full Name
                   </label>
                   <div className="relative">
-                    <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-cyan-400">
+                    <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[#1558C9]">
                       <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
                       </svg>
@@ -389,7 +389,7 @@ const AuthForm: React.FC<AuthFormProps> = ({ onAuthSuccess }) => {
                       required
                       value={formData.name}
                       onChange={handleChange}
-                      className="w-full pl-10 pr-4 py-2.5 bg-slate-950/90 border border-slate-600 hover:border-slate-500 rounded-lg text-white placeholder-slate-400 focus:outline-none focus:border-cyan-400 focus:ring-2 focus:ring-cyan-500/30 text-sm transition"
+                      className="w-full pl-10 pr-4 py-2.5 bg-[#030407] border border-[#1558C9]/35 hover:border-[#1558C9]/70 rounded-xl text-white placeholder-slate-500 focus:outline-none focus:border-[#D4FF24] focus:ring-2 focus:ring-[#D4FF24]/25 text-sm transition"
                       placeholder="e.g., Alex Johnson"
                     />
                   </div>
@@ -400,7 +400,7 @@ const AuthForm: React.FC<AuthFormProps> = ({ onAuthSuccess }) => {
                     Mobile Phone Number <span className="text-slate-500 lowercase font-normal">(optional)</span>
                   </label>
                   <div className="relative">
-                    <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-cyan-400">
+                    <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[#1558C9]">
                       <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
                       </svg>
@@ -411,7 +411,7 @@ const AuthForm: React.FC<AuthFormProps> = ({ onAuthSuccess }) => {
                       type="tel"
                       value={formData.phone}
                       onChange={handleChange}
-                      className="w-full pl-10 pr-4 py-2.5 bg-slate-950/90 border border-slate-600 hover:border-slate-500 rounded-lg text-white placeholder-slate-400 focus:outline-none focus:border-cyan-400 focus:ring-2 focus:ring-cyan-500/30 text-sm transition"
+                      className="w-full pl-10 pr-4 py-2.5 bg-[#030407] border border-[#1558C9]/35 hover:border-[#1558C9]/70 rounded-xl text-white placeholder-slate-500 focus:outline-none focus:border-[#D4FF24] focus:ring-2 focus:ring-[#D4FF24]/25 text-sm transition"
                       placeholder="+91 98765 43210"
                     />
                   </div>
@@ -429,14 +429,14 @@ const AuthForm: React.FC<AuthFormProps> = ({ onAuthSuccess }) => {
                   <button
                     type="button"
                     onClick={() => { setOtpStep('request_otp'); setError(null); setNotice(null); }}
-                    className="text-xs text-cyan-400 hover:text-cyan-300 transition"
+                    className="text-xs text-[#D4FF24] hover:underline transition"
                   >
                     Change Email
                   </button>
                 )}
               </div>
               <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-cyan-400">
+                <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[#1558C9]">
                   <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
                   </svg>
@@ -449,7 +449,7 @@ const AuthForm: React.FC<AuthFormProps> = ({ onAuthSuccess }) => {
                   disabled={authMode === 'forgot' && otpStep === 'verify_otp'}
                   value={formData.email}
                   onChange={handleChange}
-                  className="w-full pl-10 pr-4 py-2.5 bg-slate-950/90 border border-slate-600 hover:border-slate-500 rounded-lg text-white placeholder-slate-400 focus:outline-none focus:border-cyan-400 focus:ring-2 focus:ring-cyan-500/30 text-sm transition disabled:opacity-60"
+                  className="w-full pl-10 pr-4 py-2.5 bg-[#030407] border border-[#1558C9]/35 hover:border-[#1558C9]/70 rounded-xl text-white placeholder-slate-500 focus:outline-none focus:border-[#D4FF24] focus:ring-2 focus:ring-[#D4FF24]/25 text-sm transition disabled:opacity-60"
                   placeholder="name@example.com"
                 />
               </div>
@@ -460,12 +460,12 @@ const AuthForm: React.FC<AuthFormProps> = ({ onAuthSuccess }) => {
               <div>
                 <div className="flex items-center justify-between mb-1.5">
                   <div className="flex items-center space-x-2">
-                    <label htmlFor="otp" className="block text-xs font-semibold text-cyan-400">
+                    <label htmlFor="otp" className="block text-xs font-semibold text-[#D4FF24]">
                       6-Digit Verification Code (OTP)
                     </label>
                     {otpCountdown > 0 ? (
-                      <span className="text-xs font-mono px-2 py-0.5 rounded-full bg-cyan-950/80 border border-cyan-500/40 text-cyan-300 font-bold inline-flex items-center gap-1">
-                        <svg className="w-3 h-3 text-cyan-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <span className="text-xs font-mono px-2 py-0.5 rounded-full bg-[#1558C9]/20 border border-[#1558C9]/40 text-[#D4FF24] font-bold inline-flex items-center gap-1">
+                        <svg className="w-3 h-3 text-[#D4FF24] shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                           <circle cx="12" cy="12" r="10" strokeWidth="2" />
                           <polyline points="12 6 12 12 16 14" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
                         </svg>
@@ -481,7 +481,7 @@ const AuthForm: React.FC<AuthFormProps> = ({ onAuthSuccess }) => {
                     type="button"
                     onClick={() => handleSendOtp()}
                     disabled={loading}
-                    className="text-xs text-slate-400 hover:text-cyan-300 underline transition"
+                    className="text-xs text-slate-400 hover:text-[#D4FF24] underline transition"
                   >
                     Resend Code
                   </button>
@@ -495,7 +495,7 @@ const AuthForm: React.FC<AuthFormProps> = ({ onAuthSuccess }) => {
                     required
                     value={formData.otp}
                     onChange={handleChange}
-                    className="w-full px-4 py-2.5 bg-slate-950/90 border border-cyan-500/80 rounded-lg text-white font-mono tracking-[0.4em] text-xl focus:outline-none focus:border-cyan-400 focus:ring-2 focus:ring-cyan-500/30 transition text-center"
+                    className="w-full px-4 py-2.5 bg-[#030407] border border-[#D4FF24]/60 rounded-xl text-white font-mono tracking-[0.4em] text-xl focus:outline-none focus:border-[#D4FF24] focus:ring-2 focus:ring-[#D4FF24]/30 transition text-center"
                   />
                 </div>
               </div>
@@ -512,14 +512,14 @@ const AuthForm: React.FC<AuthFormProps> = ({ onAuthSuccess }) => {
                     <button
                       type="button"
                       onClick={() => { setAuthMode('forgot'); setOtpStep('request_otp'); setError(null); setNotice(null); }}
-                      className="text-xs text-cyan-400 hover:text-cyan-300 font-medium transition"
+                      className="text-xs text-[#D4FF24]/90 hover:text-[#D4FF24] font-medium transition"
                     >
                       Forgot Password?
                     </button>
                   )}
                 </div>
                 <div className="relative">
-                  <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-cyan-400">
+                  <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[#1558C9]">
                     <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
                     </svg>
@@ -531,7 +531,7 @@ const AuthForm: React.FC<AuthFormProps> = ({ onAuthSuccess }) => {
                     required
                     value={formData.password}
                     onChange={handleChange}
-                    className="w-full pl-10 pr-4 py-2.5 bg-slate-950/90 border border-slate-600 hover:border-slate-500 rounded-lg text-white placeholder-slate-400 focus:outline-none focus:border-cyan-400 focus:ring-2 focus:ring-cyan-500/30 text-sm transition"
+                    className="w-full pl-10 pr-4 py-2.5 bg-[#030407] border border-[#1558C9]/35 hover:border-[#1558C9]/70 rounded-xl text-white placeholder-slate-500 focus:outline-none focus:border-[#D4FF24] focus:ring-2 focus:ring-[#D4FF24]/25 text-sm transition"
                     placeholder="At least 8 characters"
                   />
                 </div>
@@ -545,7 +545,7 @@ const AuthForm: React.FC<AuthFormProps> = ({ onAuthSuccess }) => {
                   {authMode === 'forgot' ? 'Confirm New Password' : 'Confirm Password'}
                 </label>
                 <div className="relative">
-                  <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-cyan-400">
+                  <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[#1558C9]">
                     <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
                     </svg>
@@ -557,7 +557,7 @@ const AuthForm: React.FC<AuthFormProps> = ({ onAuthSuccess }) => {
                     required
                     value={formData.confirmPassword}
                     onChange={handleChange}
-                    className="w-full pl-10 pr-4 py-2.5 bg-slate-950/90 border border-slate-600 hover:border-slate-500 rounded-lg text-white placeholder-slate-400 focus:outline-none focus:border-cyan-400 focus:ring-2 focus:ring-cyan-500/30 text-sm transition"
+                    className="w-full pl-10 pr-4 py-2.5 bg-[#030407] border border-[#1558C9]/35 hover:border-[#1558C9]/70 rounded-xl text-white placeholder-slate-500 focus:outline-none focus:border-[#D4FF24] focus:ring-2 focus:ring-[#D4FF24]/25 text-sm transition"
                     placeholder={authMode === 'forgot' ? 'Repeat new password' : 'Repeat password'}
                   />
                 </div>
@@ -565,13 +565,13 @@ const AuthForm: React.FC<AuthFormProps> = ({ onAuthSuccess }) => {
             )}
 
             {notice && (
-              <div className="rounded-lg bg-emerald-500/10 border border-emerald-500/30 p-3 text-xs text-emerald-300">
+              <div className="rounded-xl bg-[#D4FF24]/10 border border-[#D4FF24]/30 p-3 text-xs text-[#D4FF24]">
                 {notice}
               </div>
             )}
 
             {error && (
-              <div className="rounded-lg bg-rose-500/10 border border-rose-500/30 p-3 text-xs text-rose-300">
+              <div className="rounded-xl bg-rose-500/10 border border-rose-500/30 p-3 text-xs text-rose-300">
                 {error}
               </div>
             )}
@@ -579,11 +579,11 @@ const AuthForm: React.FC<AuthFormProps> = ({ onAuthSuccess }) => {
             <button
               type="submit"
               disabled={loading}
-              className="w-full bg-gradient-to-r from-blue-600 via-indigo-600 to-cyan-500 hover:from-blue-500 hover:to-cyan-400 disabled:opacity-50 text-white font-bold py-3.5 px-4 rounded-lg transition duration-300 shadow-lg shadow-cyan-500/20 flex items-center justify-center text-sm tracking-wide mt-6 mb-2"
+              className="w-full bg-[#D4FF24] hover:bg-[#E0FF5C] disabled:opacity-50 text-[#030407] font-extrabold py-3.5 px-4 rounded-xl transition duration-300 shadow-[0_0_24px_rgba(212,255,36,0.25)] flex items-center justify-center text-sm tracking-wide mt-6 mb-2"
             >
               {loading ? (
                 <div className="flex items-center space-x-2">
-                  <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                  <div className="w-4 h-4 border-2 border-[#030407]/30 border-t-[#030407] rounded-full animate-spin" />
                   <span>Processing...</span>
                 </div>
               ) : (
@@ -602,7 +602,7 @@ const AuthForm: React.FC<AuthFormProps> = ({ onAuthSuccess }) => {
                 <button
                   type="button"
                   onClick={() => { setAuthMode('login'); setOtpStep('request_otp'); setError(null); setNotice(null); }}
-                  className="text-xs text-slate-400 hover:text-cyan-400 transition"
+                  className="text-xs text-slate-400 hover:text-[#D4FF24] transition"
                 >
                   <span className="inline-flex items-center gap-1.5">
                     <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -616,9 +616,9 @@ const AuthForm: React.FC<AuthFormProps> = ({ onAuthSuccess }) => {
           </form>
 
           {/* Security Features Footnote */}
-          <div className="mt-8 pt-6 border-t border-slate-800 text-center">
+          <div className="mt-8 pt-6 border-t border-[#1558C9]/20 text-center">
             <p className="text-xs text-slate-400 font-medium flex items-center justify-center space-x-2">
-              <svg className="w-3.5 h-3.5 text-cyan-400 inline" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <svg className="w-3.5 h-3.5 text-[#D4FF24] inline" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
               </svg>
               <span>256-Bit Encrypted Session</span>

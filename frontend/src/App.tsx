@@ -66,10 +66,10 @@ function App() {
 
   if (checkingSession) {
     return (
-      <div className="min-h-screen bg-slate-950 flex flex-col items-center justify-center">
+      <div className="min-h-screen bg-[#030407] flex flex-col items-center justify-center">
         <div className="relative flex items-center justify-center mb-4">
-          <div className="absolute w-20 h-20 bg-cyan-500/20 rounded-full blur-xl animate-pulse"></div>
-          <div className="w-12 h-12 border-4 border-cyan-500/30 border-t-cyan-400 rounded-full animate-spin"></div>
+          <div className="absolute w-24 h-24 bg-[#1558C9]/30 rounded-full blur-2xl animate-pulse"></div>
+          <div className="w-12 h-12 border-4 border-[#1558C9]/40 border-t-[#D4FF24] rounded-full animate-spin"></div>
         </div>
         <p className="text-slate-400 font-medium tracking-wide text-sm">Initializing SAFE HIRE Security Core...</p>
       </div>
@@ -78,7 +78,7 @@ function App() {
 
   if (!user) {
     return (
-      <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col justify-between relative overflow-x-hidden">
+      <div className="min-h-screen bg-[#030407] text-slate-100 flex flex-col justify-between relative overflow-x-hidden">
         <AuthForm onAuthSuccess={handleAuthSuccess} />
         <Footer
           onOpenPrivacy={() => setIsPrivacyOpen(true)}
@@ -94,43 +94,44 @@ function App() {
   const isAdmin = user.user.role === 'admin';
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 relative overflow-x-hidden flex flex-col justify-between">
-      {/* Ambient background glow effects */}
-      <div className="fixed top-0 left-1/4 w-96 h-96 bg-blue-600/15 rounded-full blur-3xl pointer-events-none -z-10"></div>
-      <div className="fixed bottom-0 right-1/4 w-96 h-96 bg-cyan-500/15 rounded-full blur-3xl pointer-events-none -z-10"></div>
+    <div className="min-h-screen bg-[#030407] text-slate-100 relative overflow-x-hidden flex flex-col justify-between">
+      {/* Electric Cobalt Blue ambient background glow effects */}
+      <div className="fixed -top-24 left-1/4 w-[28rem] h-[28rem] bg-[#1558C9]/20 rounded-full blur-[120px] pointer-events-none -z-10"></div>
+      <div className="fixed bottom-0 right-1/4 w-[26rem] h-[26rem] bg-[#1558C9]/15 rounded-full blur-[120px] pointer-events-none -z-10"></div>
+      <div className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[32rem] h-[16rem] bg-[#D4FF24]/[0.03] rounded-full blur-[130px] pointer-events-none -z-10"></div>
 
       <div>
-        {/* Sleek Floating Glass Navbar */}
-        <header className="sticky top-0 z-40 backdrop-blur-xl bg-slate-900/80 border-b border-slate-800/80 shadow-lg">
+        {/* Sleek Midnight Glass Navbar */}
+        <header className="sticky top-0 z-40 backdrop-blur-xl bg-[#030407]/85 border-b border-[#1558C9]/30 shadow-2xl shadow-black/60">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="flex justify-between items-center h-16">
               {/* Logo */}
               <div 
-                className="flex items-center space-x-3 cursor-pointer"
+                className="flex items-center space-x-3 cursor-pointer group"
                 onClick={() => { setIsNotFound(false); setShowAdmin(false); setActiveTab('verify'); }}
               >
-                <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-blue-600 via-indigo-600 to-cyan-400 p-0.5 shadow-lg shadow-cyan-500/20 flex items-center justify-center">
-                  <div className="w-full h-full bg-slate-900 rounded-[10px] flex items-center justify-center p-1">
+                <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-[#1558C9] via-[#2D72E8] to-[#D4FF24] p-0.5 shadow-lg shadow-[#1558C9]/30 flex items-center justify-center transition-transform group-hover:scale-105">
+                  <div className="w-full h-full bg-[#030407] rounded-[10px] flex items-center justify-center p-1">
                     <img src={shieldLogo} alt="SAFE HIRE" className="w-full h-full object-contain" />
                   </div>
                 </div>
                 <div className="flex items-center space-x-2">
-                  <span className="text-xl font-black tracking-tight bg-gradient-to-r from-white via-slate-100 to-cyan-400 bg-clip-text text-transparent">
-                    SAFE HIRE
+                  <span className="text-xl font-black tracking-tight text-white">
+                    SAFE <span className="font-serif italic font-semibold text-[#D4FF24]">Hire</span>
                   </span>
-                  <span className="hidden sm:inline-block text-[10px] uppercase font-bold tracking-widest px-2 py-0.5 bg-cyan-500/10 text-cyan-400 border border-cyan-500/30 rounded-full">
+                  <span className="hidden sm:inline-block text-[10px] uppercase font-bold tracking-widest px-2.5 py-0.5 bg-[#1558C9]/15 text-[#D4FF24] border border-[#1558C9]/40 rounded-full">
                     AI Core v2.2
                   </span>
                 </div>
 
                 {/* Live Visitor Capsule */}
-                <div className="hidden md:flex items-center space-x-2 px-3 py-1 bg-slate-800/60 border border-slate-700/60 rounded-full text-xs text-slate-300">
+                <div className="hidden md:flex items-center space-x-2 px-3 py-1 bg-[#080B12] border border-[#1558C9]/35 rounded-full text-xs text-slate-300">
                   <span className="relative flex h-2 w-2">
-                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                    <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#D4FF24] opacity-75"></span>
+                    <span className="relative inline-flex rounded-full h-2 w-2 bg-[#D4FF24]"></span>
                   </span>
                   <span>Live Verifications:</span>
-                  <span className="font-bold text-cyan-400 font-mono">{visitorCount.toLocaleString()}</span>
+                  <span className="font-bold text-[#D4FF24] font-mono">{visitorCount.toLocaleString()}</span>
                 </div>
               </div>
 
@@ -139,10 +140,10 @@ function App() {
                 {isAdmin && (
                   <button
                     onClick={toggleAdminView}
-                    className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold tracking-wide transition duration-200 border flex items-center gap-1.5 ${
+                    className={`px-3.5 py-1.5 rounded-lg text-xs font-bold tracking-wide transition duration-200 border flex items-center gap-1.5 ${
                       showAdmin
-                        ? 'bg-cyan-500 text-slate-950 border-cyan-400 shadow-md shadow-cyan-500/20'
-                        : 'bg-slate-800/80 text-slate-200 border-slate-700 hover:bg-slate-700 hover:border-slate-600'
+                        ? 'bg-[#D4FF24] text-[#030407] border-[#D4FF24] shadow-[0_0_20px_rgba(212,255,36,0.25)]'
+                        : 'bg-[#080B12] text-slate-200 border-[#1558C9]/40 hover:border-[#D4FF24]/60 hover:text-[#D4FF24]'
                     }`}
                   >
                     <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -153,15 +154,15 @@ function App() {
                 )}
 
                 {/* User Avatar Chip */}
-                <div className="flex items-center space-x-2 bg-slate-800/50 border border-slate-700/50 py-1 px-3 rounded-full">
-                  <div className="w-6 h-6 rounded-full bg-gradient-to-r from-blue-500 to-cyan-400 flex items-center justify-center text-xs font-bold text-slate-950">
+                <div className="flex items-center space-x-2 bg-[#080B12] border border-[#1558C9]/35 py-1 px-3 rounded-full">
+                  <div className="w-6 h-6 rounded-full bg-gradient-to-tr from-[#1558C9] to-[#D4FF24] flex items-center justify-center text-xs font-extrabold text-[#030407]">
                     {user.user.name.charAt(0).toUpperCase()}
                   </div>
                   <span className="text-xs font-medium text-slate-200 max-w-[100px] truncate sm:max-w-none">
                     {user.user.name}
                   </span>
                   {isAdmin && (
-                    <span className="text-[9px] uppercase font-bold bg-amber-500/20 text-amber-300 px-1.5 py-0.2 rounded border border-amber-500/30">
+                    <span className="text-[9px] uppercase font-bold bg-[#D4FF24]/15 text-[#D4FF24] px-1.5 py-0.2 rounded border border-[#D4FF24]/40">
                       Admin
                     </span>
                   )}
@@ -183,13 +184,13 @@ function App() {
 
             {/* Secondary Sub-Navbar Tabs (Only in user view) */}
             {!showAdmin && !isNotFound && (
-              <div className="flex items-center gap-2 border-t border-slate-800/60 py-2.5 overflow-x-auto scrollbar-none">
+              <div className="flex items-center gap-2 border-t border-[#1558C9]/20 py-2.5 overflow-x-auto scrollbar-none">
                 <button
                   onClick={() => { setIsNotFound(false); setActiveTab('verify'); }}
-                  className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 whitespace-nowrap ${
+                  className={`px-4 py-2 rounded-full text-xs font-bold transition-all flex items-center gap-2 whitespace-nowrap ${
                     activeTab === 'verify'
-                      ? 'bg-gradient-to-r from-cyan-500 to-blue-600 text-white shadow-md shadow-cyan-500/20'
-                      : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/50'
+                      ? 'bg-[#D4FF24] text-[#030407] shadow-[0_0_20px_rgba(212,255,36,0.25)]'
+                      : 'text-slate-400 hover:text-white hover:bg-[#1558C9]/15 border border-transparent hover:border-[#1558C9]/30'
                   }`}
                 >
                   <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -200,10 +201,10 @@ function App() {
 
                 <button
                   onClick={() => { setIsNotFound(false); setActiveTab('offer-scan'); }}
-                  className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 whitespace-nowrap ${
+                  className={`px-4 py-2 rounded-full text-xs font-bold transition-all flex items-center gap-2 whitespace-nowrap ${
                     activeTab === 'offer-scan'
-                      ? 'bg-gradient-to-r from-cyan-500 to-blue-600 text-white shadow-md shadow-cyan-500/20'
-                      : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/50'
+                      ? 'bg-[#D4FF24] text-[#030407] shadow-[0_0_20px_rgba(212,255,36,0.25)]'
+                      : 'text-slate-400 hover:text-white hover:bg-[#1558C9]/15 border border-transparent hover:border-[#1558C9]/30'
                   }`}
                 >
                   <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -214,10 +215,10 @@ function App() {
 
                 <button
                   onClick={() => { setIsNotFound(false); setActiveTab('safe-companies'); }}
-                  className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 whitespace-nowrap ${
+                  className={`px-4 py-2 rounded-full text-xs font-bold transition-all flex items-center gap-2 whitespace-nowrap ${
                     activeTab === 'safe-companies'
-                      ? 'bg-gradient-to-r from-emerald-500 to-teal-600 text-white shadow-md shadow-emerald-500/20'
-                      : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/50'
+                      ? 'bg-[#D4FF24] text-[#030407] shadow-[0_0_20px_rgba(212,255,36,0.25)]'
+                      : 'text-slate-400 hover:text-white hover:bg-[#1558C9]/15 border border-transparent hover:border-[#1558C9]/30'
                   }`}
                 >
                   <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -228,10 +229,10 @@ function App() {
 
                 <button
                   onClick={() => { setIsNotFound(false); setActiveTab('scam-board'); }}
-                  className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 whitespace-nowrap ${
+                  className={`px-4 py-2 rounded-full text-xs font-bold transition-all flex items-center gap-2 whitespace-nowrap ${
                     activeTab === 'scam-board'
-                      ? 'bg-gradient-to-r from-rose-500 to-orange-600 text-white shadow-md shadow-rose-500/20'
-                      : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/50'
+                      ? 'bg-[#D4FF24] text-[#030407] shadow-[0_0_20px_rgba(212,255,36,0.25)]'
+                      : 'text-slate-400 hover:text-white hover:bg-[#1558C9]/15 border border-transparent hover:border-[#1558C9]/30'
                   }`}
                 >
                   <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">

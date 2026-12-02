@@ -225,55 +225,58 @@ contracts with official registered corporate sources.
 
   return (
     <div className="min-h-screen relative py-12 px-4 sm:px-6 lg:px-8">
-      {/* Background Graphic with dark overlay */}
+      {/* Background Graphic with Midnight Black overlay */}
       <div 
-        className="fixed inset-0 -z-20 bg-cover bg-center bg-no-repeat opacity-20 pointer-events-none"
+        className="fixed inset-0 -z-20 bg-cover bg-center bg-no-repeat opacity-10 pointer-events-none"
         style={{ backgroundImage: `url(${bgImage})` }}
       />
-      <div className="fixed inset-0 -z-10 bg-gradient-to-b from-slate-950/80 via-slate-950/95 to-slate-950 pointer-events-none" />
+      <div className="fixed inset-0 -z-10 bg-gradient-to-b from-[#030407]/85 via-[#030407]/95 to-[#030407] pointer-events-none" />
 
       {/* Floating Notification Toast */}
       {showNotification && (
         <div className="fixed top-20 right-6 z-50 transition-all duration-300 transform translate-y-0">
-          <div className="backdrop-blur-xl bg-slate-900/95 border-l-4 border-emerald-500 text-emerald-300 p-4 rounded-xl shadow-2xl border border-slate-700/80 max-w-md flex items-center space-x-3">
-            <svg className="w-6 h-6 text-emerald-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+          <div className="backdrop-blur-xl bg-[#080B12]/95 border-l-4 border-[#D4FF24] text-[#D4FF24] p-4 rounded-xl shadow-2xl border border-[#1558C9]/40 max-w-md flex items-center space-x-3">
+            <svg className="w-6 h-6 text-[#D4FF24] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
               <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
               <path d="m9 12 2 2 4-4"/>
             </svg>
             <div>
               <p className="font-bold text-white text-sm">Verification Complete</p>
-              <p className="text-xs text-slate-300">AI ensemble, CIN lookup & rule diagnostics calculated.</p>
+              <p className="text-xs text-slate-300">AI ensemble, CIN lookup &amp; rule diagnostics calculated.</p>
             </div>
           </div>
         </div>
       )}
 
-      <div className="max-w-4xl mx-auto space-y-8">
-        {/* Hero Section */}
-        <div className="text-center space-y-3">
-          <div className="inline-flex items-center space-x-2 px-3.5 py-1.5 rounded-full bg-cyan-500/10 border border-cyan-500/30 text-cyan-300 text-xs font-semibold tracking-wide shadow-inner">
-            <span className="w-2 h-2 rounded-full bg-cyan-400 animate-ping"></span>
-            <span>AI-Powered Job Scam & Company Verification Core • v2.1</span>
+      <div className="max-w-4xl mx-auto space-y-8 relative">
+        {/* Hero Section with Electric Cobalt Ambient Halo */}
+        <div className="text-center space-y-4 relative">
+          <div className="absolute -top-10 left-1/2 -translate-x-1/2 w-[34rem] h-48 bg-[#1558C9]/20 rounded-full blur-[100px] pointer-events-none -z-10" />
+
+          <div className="inline-flex items-center space-x-2 px-3.5 py-1.5 rounded-full bg-[#1558C9]/15 border border-[#1558C9]/45 text-[#D4FF24] text-xs font-semibold tracking-wide shadow-inner">
+            <span className="w-2 h-2 rounded-full bg-[#D4FF24] animate-ping"></span>
+            <span>AI-Powered Job Scam &amp; Company Verification Core • v2.2</span>
           </div>
 
-          <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight text-white">
-            Verify Legitimacy Before You Apply
+          <h1 className="text-4xl sm:text-5xl md:text-6xl font-extrabold tracking-tight text-white leading-[1.1]">
+            <span className="font-serif italic font-semibold text-[#D4FF24] pr-2.5">Verify</span>
+            Legitimacy Before You Apply
           </h1>
-          <p className="text-base sm:text-lg text-slate-400 max-w-2xl mx-auto">
+          <p className="text-base sm:text-lg text-slate-400 max-w-2xl mx-auto leading-relaxed">
             Cross-reference job offers with MCA Corporate Identification Numbers (CIN), regional registries, TF-IDF NLP text classifiers, and live fraud databases.
           </p>
 
           {/* Key Security Pillars Badges */}
           <div className="flex flex-wrap items-center justify-center gap-2 pt-2">
-            <span className="text-xs font-medium px-3 py-1 bg-slate-800/80 border border-slate-700/70 rounded-lg text-slate-300 flex items-center space-x-1.5">
-              <svg className="w-3.5 h-3.5 text-cyan-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <span className="text-xs font-medium px-3 py-1.5 bg-[#080B12] border border-[#1558C9]/35 rounded-lg text-slate-300 flex items-center space-x-1.5">
+              <svg className="w-3.5 h-3.5 text-[#D4FF24]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M12 2H2v10l9.29 9.29c.94.94 2.48.94 3.42 0l6.58-6.58c.94-.94.94-2.48 0-3.42L12 2Z"/>
                 <path d="M7 7h.01"/>
               </svg>
               <span>Official MCA CIN Lookup</span>
             </span>
-            <span className="text-xs font-medium px-3 py-1 bg-emerald-500/10 border border-emerald-500/30 rounded-lg text-emerald-300 flex items-center space-x-1.5 font-semibold">
-              <svg className="w-3.5 h-3.5 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <span className="text-xs font-semibold px-3 py-1.5 bg-[#D4FF24]/10 border border-[#D4FF24]/35 rounded-lg text-[#D4FF24] flex items-center space-x-1.5">
+              <svg className="w-3.5 h-3.5 text-[#D4FF24]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <rect width="18" height="18" x="3" y="3" rx="2"/>
                 <path d="M7 7h10"/>
                 <path d="M7 12h10"/>
@@ -281,8 +284,8 @@ contracts with official registered corporate sources.
               </svg>
               <span>MCA South India Registry (8L+ Entities)</span>
             </span>
-            <span className="text-xs font-medium px-3 py-1 bg-slate-800/80 border border-slate-700/70 rounded-lg text-slate-300 flex items-center space-x-1.5">
-              <svg className="w-3.5 h-3.5 text-purple-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <span className="text-xs font-medium px-3 py-1.5 bg-[#1558C9]/15 border border-[#1558C9]/40 rounded-lg text-slate-200 flex items-center space-x-1.5">
+              <svg className="w-3.5 h-3.5 text-[#2D72E8]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <rect width="16" height="16" x="4" y="4" rx="2"/>
                 <rect width="6" height="6" x="9" y="9" rx="1"/>
                 <path d="M15 2v2"/>
@@ -296,8 +299,8 @@ contracts with official registered corporate sources.
               </svg>
               <span>NLP TF-IDF Ensemble (4 Models)</span>
             </span>
-            <span className="text-xs font-medium px-3 py-1 bg-slate-800/80 border border-slate-700/70 rounded-lg text-slate-300 flex items-center space-x-1.5">
-              <svg className="w-3.5 h-3.5 text-cyan-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <span className="text-xs font-medium px-3 py-1.5 bg-[#080B12] border border-[#1558C9]/35 rounded-lg text-slate-300 flex items-center space-x-1.5">
+              <svg className="w-3.5 h-3.5 text-[#D4FF24]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
               </svg>
               <span>Fraud Pattern Heuristics</span>
@@ -306,10 +309,10 @@ contracts with official registered corporate sources.
         </div>
 
         {/* 1-Click Job URL Auto-Fetcher (15+ Platforms Supported) */}
-        <div className="backdrop-blur-xl bg-slate-900/80 border border-cyan-500/30 rounded-2xl p-5 shadow-xl shadow-cyan-950/20 space-y-3.5">
+        <div className="backdrop-blur-xl bg-[#080B12]/90 border border-[#1558C9]/45 rounded-2xl p-5 shadow-xl shadow-[#1558C9]/15 space-y-3.5">
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-2">
-              <svg className="w-4 h-4 text-cyan-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <svg className="w-4 h-4 text-[#D4FF24]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <circle cx="12" cy="12" r="10"/>
                 <line x1="2" y1="12" x2="22" y2="12"/>
                 <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
@@ -318,12 +321,12 @@ contracts with official registered corporate sources.
                 1-Click Job URL Auto-Fetcher
               </h3>
             </div>
-            <span className="text-[10px] text-cyan-400 bg-cyan-500/10 px-2 py-0.5 rounded border border-cyan-500/20 font-mono">
+            <span className="text-[10px] text-[#D4FF24] bg-[#1558C9]/20 px-2.5 py-0.5 rounded-full border border-[#1558C9]/40 font-mono">
               SSRF &amp; Anti-Scrape Hardened
             </span>
           </div>
 
-          <form onSubmit={handleFetchJobUrl} className="flex flex-col sm:flex-row gap-2">
+          <form onSubmit={handleFetchJobUrl} className="flex flex-col sm:flex-row gap-2.5">
             <div className="relative flex-1">
               <input
                 type="text"
@@ -336,13 +339,13 @@ contracts with official registered corporate sources.
                 placeholder="Paste job link (e.g., LinkedIn, Naukri)"
                 autoComplete="off"
                 spellCheck={false}
-                className="w-full bg-slate-950/90 border border-slate-700/80 rounded-xl px-4 py-2.5 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:border-cyan-500 font-mono pr-8"
+                className="w-full bg-[#030407] border border-[#1558C9]/35 rounded-xl px-4 py-2.5 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-[#D4FF24]/40 focus:border-[#D4FF24] font-mono pr-8 transition"
               />
               {jobUrl && (
                 <button
                   type="button"
                   onClick={() => setJobUrl('')}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-200 p-0.5"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white p-0.5"
                   title="Clear URL"
                 >
                   <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -356,16 +359,16 @@ contracts with official registered corporate sources.
               type="submit"
               onClick={handleFetchJobUrl}
               disabled={fetchingUrl || !jobUrl.trim()}
-              className="px-5 py-2.5 rounded-xl text-xs font-bold text-white bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 disabled:opacity-50 transition-all flex items-center justify-center gap-1.5 shadow-md shadow-cyan-500/20 shrink-0 cursor-pointer disabled:cursor-not-allowed"
+              className="px-5 py-2.5 rounded-xl text-xs font-extrabold text-[#030407] bg-[#D4FF24] hover:bg-[#E0FF5C] disabled:opacity-50 transition-all flex items-center justify-center gap-1.5 shadow-[0_0_20px_rgba(212,255,36,0.2)] shrink-0 cursor-pointer disabled:cursor-not-allowed"
             >
               {fetchingUrl ? (
                 <>
-                  <div className="w-3.5 h-3.5 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
+                  <div className="w-3.5 h-3.5 border-2 border-[#030407]/30 border-t-[#030407] rounded-full animate-spin"></div>
                   <span>Extracting Details...</span>
                 </>
               ) : (
                 <>
-                  <svg className="w-3.5 h-3.5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <svg className="w-3.5 h-3.5 text-[#030407]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                     <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
                   </svg>
                   <span>Auto-Fill Form</span>
@@ -375,8 +378,8 @@ contracts with official registered corporate sources.
           </form>
 
           {urlSuccess && (
-            <div className="text-xs text-emerald-400 bg-emerald-950/40 border border-emerald-500/30 p-2.5 rounded-xl font-medium flex items-center gap-2 animate-fadeIn">
-              <svg className="w-4 h-4 text-emerald-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+            <div className="text-xs text-[#D4FF24] bg-[#D4FF24]/10 border border-[#D4FF24]/30 p-2.5 rounded-xl font-medium flex items-center gap-2 animate-fadeIn">
+              <svg className="w-4 h-4 text-[#D4FF24] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                 <polyline points="20 6 9 17 4 12"/>
               </svg>
               <span>{urlSuccess}</span>
@@ -385,10 +388,10 @@ contracts with official registered corporate sources.
         </div>
 
         {/* 1-Click Interactive Test Preset Loaders */}
-        <div className="backdrop-blur-xl bg-slate-900/60 border border-slate-800/80 rounded-2xl p-4 shadow-xl">
+        <div className="backdrop-blur-xl bg-[#080B12]/80 border border-[#1558C9]/30 rounded-2xl p-4 shadow-xl">
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
             <div className="flex items-center space-x-2 text-xs font-semibold text-slate-300 uppercase tracking-wider">
-              <svg className="w-4 h-4 text-cyan-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <svg className="w-4 h-4 text-[#D4FF24]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <circle cx="12" cy="12" r="10"/>
                 <line x1="12" y1="16" x2="12" y2="12"/>
                 <line x1="12" y1="8" x2="12.01" y2="8"/>
@@ -399,23 +402,23 @@ contracts with official registered corporate sources.
               <button
                 type="button"
                 onClick={() => handleLoadPreset('realCin')}
-                className="px-3 py-1.5 text-xs font-medium bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 rounded-lg transition duration-200 flex items-center space-x-1.5"
+                className="px-3 py-1.5 text-xs font-semibold bg-[#D4FF24]/10 hover:bg-[#D4FF24]/20 text-[#D4FF24] border border-[#D4FF24]/35 rounded-lg transition duration-200 flex items-center space-x-1.5"
               >
-                <span className="w-2 h-2 rounded-full bg-emerald-400"></span>
+                <span className="w-2 h-2 rounded-full bg-[#D4FF24]"></span>
                 <span>Real Job + CIN (Microsoft)</span>
               </button>
               <button
                 type="button"
                 onClick={() => handleLoadPreset('realNoEmailWeb')}
-                className="px-3 py-1.5 text-xs font-medium bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 rounded-lg transition duration-200 flex items-center space-x-1.5"
+                className="px-3 py-1.5 text-xs font-semibold bg-[#1558C9]/15 hover:bg-[#1558C9]/25 text-blue-300 border border-[#1558C9]/45 rounded-lg transition duration-200 flex items-center space-x-1.5"
               >
-                <span className="w-2 h-2 rounded-full bg-cyan-400"></span>
+                <span className="w-2 h-2 rounded-full bg-[#2D72E8]"></span>
                 <span>Real Job (No Email/Web)</span>
               </button>
               <button
                 type="button"
                 onClick={() => handleLoadPreset('scam')}
-                className="px-3 py-1.5 text-xs font-medium bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 border border-rose-500/30 rounded-lg transition duration-200 flex items-center space-x-1.5"
+                className="px-3 py-1.5 text-xs font-semibold bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 border border-rose-500/35 rounded-lg transition duration-200 flex items-center space-x-1.5"
               >
                 <span className="w-2 h-2 rounded-full bg-rose-400"></span>
                 <span>Scam Job (Data Entry)</span>
@@ -423,7 +426,7 @@ contracts with official registered corporate sources.
               <button
                 type="button"
                 onClick={handleClear}
-                className="px-2.5 py-1.5 text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-slate-200 border border-slate-700 rounded-lg transition flex items-center gap-1"
+                className="px-2.5 py-1.5 text-xs font-medium bg-[#030407] hover:bg-slate-900 text-slate-400 hover:text-white border border-[#1558C9]/30 rounded-lg transition flex items-center gap-1"
                 title="Clear all fields"
               >
                 <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -437,18 +440,18 @@ contracts with official registered corporate sources.
         </div>
 
         {/* Main Verification Card */}
-        <div className="backdrop-blur-2xl bg-slate-900/85 border border-slate-700/60 rounded-3xl p-6 sm:p-10 shadow-2xl shadow-cyan-950/20 relative overflow-hidden">
+        <div className="backdrop-blur-2xl bg-[#080B12]/95 border border-[#1558C9]/40 rounded-3xl p-6 sm:p-10 shadow-2xl shadow-[#1558C9]/15 relative overflow-hidden">
           {/* Top Accent Gradient */}
-          <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-blue-600 via-cyan-400 to-indigo-600"></div>
+          <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-[#1558C9] via-[#D4FF24] to-[#1558C9]"></div>
 
-          <div className="flex items-center justify-between mb-8 pb-4 border-b border-slate-800">
+          <div className="flex items-center justify-between mb-8 pb-4 border-b border-[#1558C9]/25">
             <div>
               <h2 className="text-2xl font-bold text-white flex items-center space-x-2.5">
-                <svg className="w-6 h-6 text-cyan-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <svg className="w-6 h-6 text-[#D4FF24]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                   <circle cx="11" cy="11" r="8"/>
                   <path d="m21 21-4.35-4.35"/>
                 </svg>
-                <span>Company & Job Verification Form</span>
+                <span>Company &amp; Job Verification Form</span>
               </h2>
               <p className="text-xs text-slate-400 mt-1">Company name, job title, and description are required. CIN, email, and website are optional.</p>
             </div>
@@ -464,8 +467,8 @@ contracts with official registered corporate sources.
                   <span className="text-[10px] text-slate-500 font-normal">Official / Trading Name</span>
                 </label>
                 <div className="relative">
-                  <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-500">
-                    <svg className="w-4 h-4 text-slate-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[#1558C9]">
+                    <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                       <rect width="16" height="20" x="4" y="2" rx="2" ry="2"/>
                       <path d="M9 22v-4h6v4"/>
                       <path d="M8 6h.01"/>
@@ -483,7 +486,7 @@ contracts with official registered corporate sources.
                     required
                     value={formData.company_name}
                     onChange={handleChange}
-                    className="w-full pl-10 pr-4 py-3 bg-slate-950/70 border border-slate-700/80 rounded-xl text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400 focus:ring-2 focus:ring-cyan-500/20 text-sm transition"
+                    className="w-full pl-10 pr-4 py-3 bg-[#030407] border border-[#1558C9]/35 rounded-xl text-white placeholder-slate-500 focus:outline-none focus:border-[#D4FF24] focus:ring-2 focus:ring-[#D4FF24]/20 text-sm transition"
                     placeholder="e.g., Microsoft India Private Limited"
                   />
                 </div>
@@ -496,8 +499,8 @@ contracts with official registered corporate sources.
                   <span className="text-[10px] text-slate-500 font-normal">Designation</span>
                 </label>
                 <div className="relative">
-                  <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-500">
-                    <svg className="w-4 h-4 text-slate-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[#1558C9]">
+                    <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                       <rect width="20" height="14" x="2" y="7" rx="2" ry="2"/>
                       <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>
                     </svg>
@@ -509,7 +512,7 @@ contracts with official registered corporate sources.
                     required
                     value={formData.title}
                     onChange={handleChange}
-                    className="w-full pl-10 pr-4 py-3 bg-slate-950/70 border border-slate-700/80 rounded-xl text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400 focus:ring-2 focus:ring-cyan-500/20 text-sm transition"
+                    className="w-full pl-10 pr-4 py-3 bg-[#030407] border border-[#1558C9]/35 rounded-xl text-white placeholder-slate-500 focus:outline-none focus:border-[#D4FF24] focus:ring-2 focus:ring-[#D4FF24]/20 text-sm transition"
                     placeholder="e.g., Software Development Engineer Intern"
                   />
                 </div>
@@ -520,17 +523,17 @@ contracts with official registered corporate sources.
             <div>
               <label htmlFor="cin" className="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-2 flex items-center justify-between">
                 <span className="flex items-center space-x-1.5">
-                  <svg className="w-3.5 h-3.5 text-cyan-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <svg className="w-3.5 h-3.5 text-[#D4FF24]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                     <path d="M12 2H2v10l9.29 9.29c.94.94 2.48.94 3.42 0l6.58-6.58c.94-.94.94-2.48 0-3.42L12 2Z"/>
                     <path d="M7 7h.01"/>
                   </svg>
                   <span>MCA CIN (Corporate Identification Number)</span>
-                  <span className="text-[10px] text-cyan-400 bg-cyan-500/10 px-2 py-0.5 rounded border border-cyan-500/30">Optional</span>
+                  <span className="text-[10px] text-[#D4FF24] bg-[#1558C9]/20 px-2 py-0.5 rounded border border-[#1558C9]/40">Optional</span>
                 </span>
                 <span className="text-[10px] text-slate-500 font-normal">21-character MCA Reg. No.</span>
               </label>
               <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-500 text-sm font-mono">
+                <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[#1558C9] text-sm font-mono">
                   #
                 </div>
                 <input
@@ -539,7 +542,7 @@ contracts with official registered corporate sources.
                   name="cin"
                   value={formData.cin || ''}
                   onChange={handleChange}
-                  className="w-full pl-10 pr-4 py-3 bg-slate-950/70 border border-slate-700/80 rounded-xl text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400 focus:ring-2 focus:ring-cyan-500/20 text-sm font-mono tracking-wider transition"
+                  className="w-full pl-10 pr-4 py-3 bg-[#030407] border border-[#1558C9]/35 rounded-xl text-white placeholder-slate-500 focus:outline-none focus:border-[#D4FF24] focus:ring-2 focus:ring-[#D4FF24]/20 text-sm font-mono tracking-wider transition"
                   placeholder="e.g., U74140DL1995PTC067938 or U72900TN2022PTC155100"
                 />
               </div>
@@ -549,16 +552,16 @@ contracts with official registered corporate sources.
             <div>
               <div className="flex justify-between items-center mb-2">
                 <label htmlFor="description" className="block text-xs font-semibold uppercase tracking-wider text-slate-300 flex items-center space-x-1.5">
-                  <svg className="w-3.5 h-3.5 text-cyan-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <svg className="w-3.5 h-3.5 text-[#D4FF24]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                     <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/>
                     <polyline points="14 2 14 8 20 8"/>
                   </svg>
-                  <span>Job Description & Offer Details <span className="text-rose-400">*</span></span>
+                  <span>Job Description &amp; Offer Details <span className="text-rose-400">*</span></span>
                 </label>
                 <span className={`text-[11px] font-mono px-2 py-0.5 rounded border ${
                   formData.description.length >= MAX_DESCRIPTION_LENGTH - 50
                     ? 'bg-rose-500/20 text-rose-300 border-rose-500/30'
-                    : 'bg-slate-800 text-slate-400 border-slate-700'
+                    : 'bg-[#030407] text-slate-400 border-[#1558C9]/35'
                 }`}>
                   {formData.description.length} / {MAX_DESCRIPTION_LENGTH} chars
                 </span>
@@ -570,13 +573,13 @@ contracts with official registered corporate sources.
                 value={formData.description}
                 onChange={handleChange}
                 rows={5}
-                className="w-full p-4 bg-slate-950/70 border border-slate-700/80 rounded-xl text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400 focus:ring-2 focus:ring-cyan-500/20 text-sm transition resize-y leading-relaxed font-sans"
+                className="w-full p-4 bg-[#030407] border border-[#1558C9]/35 rounded-xl text-white placeholder-slate-500 focus:outline-none focus:border-[#D4FF24] focus:ring-2 focus:ring-[#D4FF24]/20 text-sm transition resize-y leading-relaxed font-sans"
                 placeholder="Paste the complete job description, roles, requirements, salary claims, or offer letter excerpts here..."
               />
-              <div className="w-full bg-slate-800/80 rounded-full h-1 mt-2 overflow-hidden">
+              <div className="w-full bg-[#030407] rounded-full h-1.5 mt-2 overflow-hidden border border-[#1558C9]/20">
                 <div 
                   className={`h-full transition-all duration-300 ${
-                    formData.description.length > 300 ? 'bg-cyan-400' : 'bg-blue-500'
+                    formData.description.length > 300 ? 'bg-[#D4FF24]' : 'bg-[#1558C9]'
                   }`}
                   style={{ width: `${Math.min(100, (formData.description.length / 300) * 100)}%` }}
                 />
@@ -590,13 +593,13 @@ contracts with official registered corporate sources.
                 <label htmlFor="email" className="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-2 flex items-center justify-between">
                   <span className="flex items-center space-x-1.5">
                     <span>Contact Email</span>
-                    <span className="text-[10px] text-slate-400 bg-slate-800 px-1.5 py-0.2 rounded">Optional</span>
+                    <span className="text-[10px] text-slate-400 bg-[#030407] border border-[#1558C9]/30 px-1.5 py-0.2 rounded">Optional</span>
                   </span>
                   <span className="text-[10px] text-slate-500 font-normal">HR / Recruiter Email</span>
                 </label>
                 <div className="relative">
-                  <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-500">
-                    <svg className="w-4 h-4 text-slate-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[#1558C9]">
+                    <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                       <rect width="20" height="16" x="2" y="4" rx="2"/>
                       <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
                     </svg>
@@ -607,7 +610,7 @@ contracts with official registered corporate sources.
                     name="email"
                     value={formData.email || ''}
                     onChange={handleChange}
-                    className="w-full pl-10 pr-4 py-3 bg-slate-950/70 border border-slate-700/80 rounded-xl text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400 focus:ring-2 focus:ring-cyan-500/20 text-sm transition"
+                    className="w-full pl-10 pr-4 py-3 bg-[#030407] border border-[#1558C9]/35 rounded-xl text-white placeholder-slate-500 focus:outline-none focus:border-[#D4FF24] focus:ring-2 focus:ring-[#D4FF24]/20 text-sm transition"
                     placeholder="e.g., careers@microsoft.com (optional)"
                   />
                 </div>
@@ -618,13 +621,13 @@ contracts with official registered corporate sources.
                 <label htmlFor="website" className="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-2 flex items-center justify-between">
                   <span className="flex items-center space-x-1.5">
                     <span>Company Website</span>
-                    <span className="text-[10px] text-slate-400 bg-slate-800 px-1.5 py-0.2 rounded">Optional</span>
+                    <span className="text-[10px] text-slate-400 bg-[#030407] border border-[#1558C9]/30 px-1.5 py-0.2 rounded">Optional</span>
                   </span>
                   <span className="text-[10px] text-slate-500 font-normal">Official Domain URL</span>
                 </label>
                 <div className="relative">
-                  <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-500">
-                    <svg className="w-4 h-4 text-slate-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[#1558C9]">
+                    <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                       <circle cx="12" cy="12" r="10"/>
                       <line x1="2" y1="12" x2="22" y2="12"/>
                       <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
@@ -636,7 +639,7 @@ contracts with official registered corporate sources.
                     name="website"
                     value={formData.website || ''}
                     onChange={handleChange}
-                    className="w-full pl-10 pr-4 py-3 bg-slate-950/70 border border-slate-700/80 rounded-xl text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400 focus:ring-2 focus:ring-cyan-500/20 text-sm transition"
+                    className="w-full pl-10 pr-4 py-3 bg-[#030407] border border-[#1558C9]/35 rounded-xl text-white placeholder-slate-500 focus:outline-none focus:border-[#D4FF24] focus:ring-2 focus:ring-[#D4FF24]/20 text-sm transition"
                     placeholder="e.g., https://www.microsoft.com (optional)"
                   />
                 </div>
@@ -644,17 +647,17 @@ contracts with official registered corporate sources.
             </div>
 
             {/* Optional Resume Upload for Job-Fit Compatibility Analysis */}
-            <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-br from-indigo-950/40 via-slate-950/70 to-slate-900 border border-indigo-500/30 space-y-3">
+            <div className="p-4 sm:p-5 rounded-2xl bg-[#1558C9]/10 border border-[#1558C9]/35 space-y-3">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5">
-                <label className="text-xs font-semibold uppercase tracking-wider text-indigo-300 flex items-center gap-2">
-                  <svg className="w-4 h-4 text-indigo-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <label className="text-xs font-semibold uppercase tracking-wider text-slate-200 flex items-center gap-2">
+                  <svg className="w-4 h-4 text-[#D4FF24]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                     <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
                     <polyline points="14 2 14 8 20 8" />
                     <line x1="16" y1="13" x2="8" y2="13" />
                     <line x1="16" y1="17" x2="8" y2="17" />
                   </svg>
                   <span>Upload Resume for Job-Fit Compatibility</span>
-                  <span className="text-[10px] text-cyan-400 bg-cyan-500/10 px-2 py-0.5 rounded border border-cyan-500/30">Optional</span>
+                  <span className="text-[10px] text-[#D4FF24] bg-[#030407] px-2 py-0.5 rounded border border-[#1558C9]/40">Optional</span>
                 </label>
                 <span className="text-[11px] text-slate-400">
                   Checks if your resume matches this job opening
@@ -662,7 +665,7 @@ contracts with official registered corporate sources.
               </div>
 
               {!resumeFile ? (
-                <label className="border border-dashed border-indigo-500/40 hover:border-indigo-400/80 rounded-xl p-4 text-center cursor-pointer bg-indigo-950/10 hover:bg-indigo-950/20 transition flex flex-col sm:flex-row items-center justify-center gap-3 group">
+                <label className="border border-dashed border-[#1558C9]/50 hover:border-[#D4FF24]/80 rounded-xl p-4 text-center cursor-pointer bg-[#030407]/70 hover:bg-[#1558C9]/15 transition flex flex-col sm:flex-row items-center justify-center gap-3 group">
                   <input
                     type="file"
                     accept=".pdf,.docx,.doc,.txt"
@@ -673,15 +676,15 @@ contracts with official registered corporate sources.
                     }}
                     className="hidden"
                   />
-                  <div className="w-8 h-8 rounded-lg bg-indigo-500/20 text-indigo-400 border border-indigo-500/30 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
-                    <svg className="w-4 h-4 text-indigo-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <div className="w-8 h-8 rounded-lg bg-[#1558C9]/20 text-[#D4FF24] border border-[#1558C9]/40 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+                    <svg className="w-4 h-4 text-[#D4FF24]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                       <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
                       <polyline points="17 8 12 3 7 8"/>
                       <line x1="12" y1="3" x2="12" y2="15"/>
                     </svg>
                   </div>
                   <div className="text-left">
-                    <p className="text-xs font-bold text-slate-200 group-hover:text-indigo-300 transition-colors">
+                    <p className="text-xs font-bold text-slate-200 group-hover:text-[#D4FF24] transition-colors">
                       Attach your Resume (PDF, DOCX, or TXT)
                     </p>
                     <p className="text-[11px] text-slate-400">
@@ -690,9 +693,9 @@ contracts with official registered corporate sources.
                   </div>
                 </label>
               ) : (
-                <div className="flex items-center justify-between p-3 rounded-xl bg-indigo-950/40 border border-indigo-500/40">
+                <div className="flex items-center justify-between p-3 rounded-xl bg-[#030407] border border-[#D4FF24]/40">
                   <div className="flex items-center gap-2.5 overflow-hidden">
-                    <svg className="w-4 h-4 text-emerald-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <svg className="w-4 h-4 text-[#D4FF24] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                       <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
                       <polyline points="14 2 14 8 20 8"/>
                       <polyline points="9 15 11 17 15 13"/>
@@ -717,16 +720,16 @@ contracts with official registered corporate sources.
             <button
               type="submit"
               disabled={loading}
-              className="w-full relative group overflow-hidden bg-gradient-to-r from-blue-600 via-indigo-600 to-cyan-500 hover:from-blue-500 hover:to-cyan-400 disabled:opacity-50 text-white font-bold py-4 px-6 rounded-xl transition duration-300 shadow-xl shadow-cyan-500/20 flex items-center justify-center text-base tracking-wide"
+              className="w-full relative group overflow-hidden bg-[#D4FF24] hover:bg-[#E0FF5C] disabled:opacity-50 text-[#030407] font-extrabold py-4 px-6 rounded-xl transition duration-300 shadow-[0_0_28px_rgba(212,255,36,0.28)] flex items-center justify-center text-base tracking-wide"
             >
               {loading ? (
                 <div className="flex items-center space-x-3">
-                  <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
-                  <span>Running Deep ML, CIN & Registry Forensic Analysis...</span>
+                  <div className="w-5 h-5 border-2 border-[#030407]/30 border-t-[#030407] rounded-full animate-spin"></div>
+                  <span>Running Deep ML, CIN &amp; Registry Forensic Analysis...</span>
                 </div>
               ) : (
                 <div className="flex items-center space-x-2">
-                  <svg className="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                  <svg className="w-5 h-5 text-[#030407]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                     <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
                     <path d="m9 12 2 2 4-4"/>
                   </svg>
@@ -754,27 +757,27 @@ contracts with official registered corporate sources.
 
         {/* High-Tech Results Visualizer Card */}
         {result && (
-          <div className="backdrop-blur-2xl bg-slate-900/90 border border-slate-700/80 rounded-3xl p-6 sm:p-10 shadow-2xl relative overflow-hidden animate-fade-in space-y-8">
+          <div className="backdrop-blur-2xl bg-[#080B12]/95 border border-[#1558C9]/45 rounded-3xl p-6 sm:p-10 shadow-2xl shadow-[#1558C9]/20 relative overflow-hidden animate-fade-in space-y-8">
             {/* Ambient Result Glow */}
             <div className={`absolute top-0 right-0 w-80 h-80 rounded-full blur-3xl pointer-events-none -z-10 ${
-              result.prediction === 'REAL' ? 'bg-emerald-500/15' : 'bg-rose-500/15'
+              result.prediction === 'REAL' ? 'bg-[#D4FF24]/10' : 'bg-rose-500/15'
             }`} />
 
             {/* Result Header */}
-            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between pb-6 border-b border-slate-800 gap-4">
+            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between pb-6 border-b border-[#1558C9]/25 gap-4">
               <div>
-                <span className="text-xs font-semibold uppercase tracking-widest text-cyan-400">Security Audit Result</span>
+                <span className="text-xs font-semibold uppercase tracking-widest text-[#D4FF24]">Security Audit Result</span>
                 <h3 className="text-2xl sm:text-3xl font-extrabold text-white mt-1">{formData.company_name}</h3>
                 <p className="text-xs text-slate-400">{formData.title}</p>
               </div>
               <div className="flex items-center space-x-3">
-                <span className={`px-4 py-2 rounded-xl text-sm font-extrabold tracking-wide uppercase border flex items-center space-x-2 ${
+                <span className={`px-4 py-2 rounded-xl text-sm font-black tracking-wide uppercase border flex items-center space-x-2 ${
                   result.prediction === 'REAL'
-                    ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40 shadow-lg shadow-emerald-500/10'
+                    ? 'bg-[#D4FF24] text-[#030407] border-[#D4FF24] shadow-[0_0_20px_rgba(212,255,36,0.25)]'
                     : 'bg-rose-500/20 text-rose-300 border-rose-500/40 shadow-lg shadow-rose-500/10'
                 }`}>
                   {result.prediction === 'REAL' ? (
-                    <svg className="w-4 h-4 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                    <svg className="w-4 h-4 text-[#030407]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                       <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
                       <polyline points="22 4 12 14.01 9 11.01"/>
                     </svg>
@@ -793,18 +796,18 @@ contracts with official registered corporate sources.
             {/* Visual Confidence Gauge & Risk Level */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               {/* Confidence Meter */}
-              <div className="bg-slate-950/70 border border-slate-800/80 p-6 rounded-2xl flex flex-col justify-between">
+              <div className="bg-[#030407] border border-[#1558C9]/30 p-6 rounded-2xl flex flex-col justify-between">
                 <div>
                   <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">Legitimacy Confidence</span>
                   <div className="flex items-baseline space-x-2 mt-2">
-                    <span className="text-4xl font-extrabold text-cyan-400 font-mono">{confidencePct.toFixed(1)}%</span>
+                    <span className="text-4xl font-extrabold text-[#D4FF24] font-mono">{confidencePct.toFixed(1)}%</span>
                     <span className="text-xs text-slate-500">score</span>
                   </div>
                 </div>
-                <div className="w-full bg-slate-800 rounded-full h-2.5 mt-4 overflow-hidden">
+                <div className="w-full bg-slate-900 rounded-full h-2.5 mt-4 overflow-hidden">
                   <div 
                     className={`h-full rounded-full transition-all duration-500 ${
-                      confidencePct >= 70 ? 'bg-emerald-400' : confidencePct >= 40 ? 'bg-amber-400' : 'bg-rose-500'
+                      confidencePct >= 70 ? 'bg-[#D4FF24]' : confidencePct >= 40 ? 'bg-amber-400' : 'bg-rose-500'
                     }`}
                     style={{ width: `${confidencePct}%` }}
                   />
@@ -812,16 +815,16 @@ contracts with official registered corporate sources.
               </div>
 
               {/* Risk Level Badge */}
-              <div className="bg-slate-950/70 border border-slate-800/80 p-6 rounded-2xl flex flex-col justify-between">
+              <div className="bg-[#030407] border border-[#1558C9]/30 p-6 rounded-2xl flex flex-col justify-between">
                 <div>
                   <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">Threat / Risk Tier</span>
                   <div className="flex items-center space-x-3 mt-2">
                     <span className={`w-3.5 h-3.5 rounded-full shrink-0 ${
-                      result.risk_level === 'High' ? 'bg-rose-500' : result.risk_level === 'Medium' ? 'bg-amber-400' : 'bg-emerald-400'
+                      result.risk_level === 'High' ? 'bg-rose-500' : result.risk_level === 'Medium' ? 'bg-amber-400' : 'bg-[#D4FF24]'
                     }`}></span>
                     <div>
                       <p className={`text-2xl font-bold ${
-                        result.risk_level === 'High' ? 'text-rose-400' : result.risk_level === 'Medium' ? 'text-amber-400' : 'text-emerald-400'
+                        result.risk_level === 'High' ? 'text-rose-400' : result.risk_level === 'Medium' ? 'text-amber-400' : 'text-[#D4FF24]'
                       }`}>
                         {result.risk_level} Risk
                       </p>
@@ -829,19 +832,19 @@ contracts with official registered corporate sources.
                     </div>
                   </div>
                 </div>
-                <div className="text-xs text-slate-400 mt-3 pt-3 border-t border-slate-800/60 font-mono">
+                <div className="text-xs text-slate-400 mt-3 pt-3 border-t border-[#1558C9]/20 font-mono">
                   Suspicion Index: {result.suspicious_score} / 10
                 </div>
               </div>
 
               {/* MCA CIN & Registry Matrix */}
-              <div className="bg-slate-950/70 border border-slate-800/80 p-6 rounded-2xl flex flex-col justify-between">
+              <div className="bg-[#030407] border border-[#1558C9]/30 p-6 rounded-2xl flex flex-col justify-between">
                 <div>
                   <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">MCA CIN Verification</span>
                   <p className="text-sm font-semibold text-white mt-2 leading-snug">
                     {result.cin_verified === true ? (
-                      <span className="text-emerald-400 font-bold flex items-center gap-1.5">
-                        <svg className="w-4 h-4 text-emerald-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                      <span className="text-[#D4FF24] font-bold flex items-center gap-1.5">
+                        <svg className="w-4 h-4 text-[#D4FF24] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                           <polyline points="20 6 9 17 4 12"/>
                         </svg>
                         Verified Government MCA CIN
@@ -855,14 +858,14 @@ contracts with official registered corporate sources.
                     )}
                   </p>
                   {result.registered_company_name && (
-                    <p className="text-[11px] text-cyan-300 mt-1 truncate">
+                    <p className="text-[11px] text-blue-300 mt-1 truncate">
                       Entity: {result.registered_company_name}
                     </p>
                   )}
                 </div>
-                <div className="text-xs text-slate-400 mt-3 pt-3 border-t border-slate-800/60 flex items-center justify-between">
+                <div className="text-xs text-slate-400 mt-3 pt-3 border-t border-[#1558C9]/20 flex items-center justify-between">
                   <span>Registry Status:</span>
-                  <span className={`font-semibold ${result.tamil_nadu_registered === true ? 'text-emerald-400' : 'text-slate-400'}`}>
+                  <span className={`font-semibold ${result.tamil_nadu_registered === true ? 'text-[#D4FF24]' : 'text-slate-400'}`}>
                     {result.tamil_nadu_registered === true ? 'Registered' : (result.tamil_nadu_registered === false ? 'Not Found' : 'Unknown')}
                   </span>
                 </div>
@@ -870,9 +873,9 @@ contracts with official registered corporate sources.
             </div>
 
             {/* Key Diagnostic Signals */}
-            <div className="bg-slate-950/60 border border-slate-800/80 p-6 rounded-2xl space-y-4">
+            <div className="bg-[#030407] border border-[#1558C9]/30 p-6 rounded-2xl space-y-4">
               <h4 className="text-sm font-bold text-white uppercase tracking-wider flex items-center space-x-2">
-                <svg className="w-4 h-4 text-cyan-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <svg className="w-4 h-4 text-[#D4FF24]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                   <circle cx="11" cy="11" r="8"/>
                   <path d="m21 21-4.35-4.35"/>
                 </svg>
@@ -881,8 +884,8 @@ contracts with official registered corporate sources.
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {result.reasons && result.reasons.length > 0 ? (
                   result.reasons.map((reason, idx) => (
-                    <div key={idx} className="flex items-start space-x-2.5 bg-slate-900/80 p-3 rounded-xl border border-slate-800/60">
-                      <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 mt-1.5 shrink-0"></span>
+                    <div key={idx} className="flex items-start space-x-2.5 bg-[#080B12] p-3 rounded-xl border border-[#1558C9]/25">
+                      <span className="w-1.5 h-1.5 rounded-full bg-[#D4FF24] mt-1.5 shrink-0"></span>
                       <p className="text-xs text-slate-300 leading-relaxed">{reason}</p>
                     </div>
                   ))
@@ -893,13 +896,13 @@ contracts with official registered corporate sources.
             </div>
 
             {/* Action Bar */}
-            <div className="flex flex-col sm:flex-row gap-3 pt-4 border-t border-slate-800">
+            <div className="flex flex-col sm:flex-row gap-3 pt-4 border-t border-[#1558C9]/25">
               <button
                 type="button"
                 onClick={() => generateSecurityAuditPDF(formData, result)}
-                className="flex-1 bg-gradient-to-r from-cyan-500 via-blue-600 to-indigo-600 hover:from-cyan-400 hover:to-indigo-500 text-white font-bold py-3.5 px-6 rounded-xl transition shadow-lg shadow-cyan-950/30 flex items-center justify-center space-x-2 text-sm"
+                className="flex-1 bg-[#D4FF24] hover:bg-[#E0FF5C] text-[#030407] font-extrabold py-3.5 px-6 rounded-xl transition shadow-[0_0_20px_rgba(212,255,36,0.2)] flex items-center justify-center space-x-2 text-sm"
               >
-                <svg className="w-4 h-4 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <svg className="w-4 h-4 text-[#030407]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/>
                   <polyline points="14 2 14 8 20 8"/>
                 </svg>
@@ -908,10 +911,10 @@ contracts with official registered corporate sources.
               <button
                 type="button"
                 onClick={handleDownloadReport}
-                className="px-5 py-3.5 bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white font-semibold rounded-xl transition border border-slate-700 flex items-center justify-center space-x-2 text-xs"
+                className="px-5 py-3.5 bg-[#030407] hover:bg-[#1558C9]/15 text-slate-300 hover:text-white font-semibold rounded-xl transition border border-[#1558C9]/35 flex items-center justify-center space-x-2 text-xs"
                 title="Download raw forensic log"
               >
-                <svg className="w-4 h-4 text-slate-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <svg className="w-4 h-4 text-[#D4FF24]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                   <line x1="8" y1="6" x2="21" y2="6"/>
                   <line x1="8" y1="12" x2="21" y2="12"/>
                   <line x1="8" y1="18" x2="21" y2="18"/>
@@ -927,7 +930,7 @@ contracts with official registered corporate sources.
                   setResult(null);
                   handleClear();
                 }}
-                className="px-5 py-3.5 bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white font-semibold rounded-xl transition border border-slate-700 text-xs"
+                className="px-5 py-3.5 bg-[#030407] hover:bg-[#1558C9]/15 text-slate-300 hover:text-white font-semibold rounded-xl transition border border-[#1558C9]/35 text-xs"
               >
                 Verify Another Listing
               </button>
@@ -937,11 +940,11 @@ contracts with official registered corporate sources.
 
         {/* Optional Role & Resume Compatibility Card */}
         {result && resumeMatchResult && (
-          <div className="backdrop-blur-2xl bg-gradient-to-br from-indigo-950/60 via-slate-900/90 to-slate-950 border border-indigo-500/40 rounded-3xl p-6 sm:p-10 shadow-2xl space-y-6 animate-fadeIn">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-indigo-500/20">
+          <div className="backdrop-blur-2xl bg-[#080B12]/95 border border-[#1558C9]/50 rounded-3xl p-6 sm:p-10 shadow-2xl space-y-6 animate-fadeIn">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[#1558C9]/25">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-indigo-500/20 border border-indigo-500/30 flex items-center justify-center shrink-0">
-                  <svg className="w-5 h-5 text-indigo-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <div className="w-10 h-10 rounded-xl bg-[#1558C9]/20 border border-[#1558C9]/45 flex items-center justify-center shrink-0">
+                  <svg className="w-5 h-5 text-[#D4FF24]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                     <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
                     <polyline points="14 2 14 8 20 8" />
                     <line x1="16" y1="13" x2="8" y2="13" />
@@ -950,7 +953,7 @@ contracts with official registered corporate sources.
                 </div>
                 <div>
                   <div className="flex items-center gap-2">
-                    <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 font-mono">
+                    <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#1558C9]/20 text-[#D4FF24] border border-[#1558C9]/40 font-mono">
                       AI Job &amp; Resume Compatibility Analysis
                     </span>
                     <span className="text-xs text-slate-400 font-mono truncate max-w-[200px]">{resumeFile?.name}</span>
@@ -962,14 +965,14 @@ contracts with official registered corporate sources.
               </div>
 
               {/* Match Score Badge */}
-              <div className="flex items-center gap-3 bg-slate-950/80 px-4 py-2.5 rounded-2xl border border-indigo-500/30 shrink-0">
+              <div className="flex items-center gap-3 bg-[#030407] px-4 py-2.5 rounded-2xl border border-[#1558C9]/40 shrink-0">
                 <div className="text-right">
                   <div className="text-[10px] text-slate-400 uppercase font-bold">Fit Level</div>
                   <div className="text-xs font-bold text-slate-200">
                     {resumeMatchResult.job_match?.fit_label || resumeMatchResult.grade}
                   </div>
                 </div>
-                <div className="text-2xl font-black text-cyan-400 font-mono">
+                <div className="text-2xl font-black text-[#D4FF24] font-mono">
                   {resumeMatchResult.job_match?.match_score ?? resumeMatchResult.overall_score}%
                 </div>
               </div>
@@ -978,10 +981,10 @@ contracts with official registered corporate sources.
             {/* Match Summary Grid */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {/* Matching Skills */}
-              <div className="p-4 rounded-2xl bg-slate-950/60 border border-slate-800 space-y-2">
-                <div className="flex items-center justify-between text-xs font-bold text-emerald-400 uppercase">
+              <div className="p-4 rounded-2xl bg-[#030407] border border-[#1558C9]/30 space-y-2">
+                <div className="flex items-center justify-between text-xs font-bold text-[#D4FF24] uppercase">
                   <span className="flex items-center gap-1.5">
-                    <svg className="w-3.5 h-3.5 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                    <svg className="w-3.5 h-3.5 text-[#D4FF24]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                       <polyline points="20 6 9 17 4 12"/>
                     </svg>
                     <span>Skills Matching This Job Description</span>
@@ -993,7 +996,7 @@ contracts with official registered corporate sources.
                     ? resumeMatchResult.job_match.matched_skills
                     : resumeMatchResult.skills.slice(0, 8)
                   ).map((skill, idx) => (
-                    <span key={idx} className="px-2.5 py-1 rounded-lg text-xs font-medium bg-emerald-500/10 text-emerald-300 border border-emerald-500/20">
+                    <span key={idx} className="px-2.5 py-1 rounded-lg text-xs font-medium bg-[#D4FF24]/10 text-[#D4FF24] border border-[#D4FF24]/30">
                       {skill}
                     </span>
                   ))}
@@ -1001,7 +1004,7 @@ contracts with official registered corporate sources.
               </div>
 
               {/* Missing Skills from Job Description */}
-              <div className="p-4 rounded-2xl bg-slate-950/60 border border-slate-800 space-y-2">
+              <div className="p-4 rounded-2xl bg-[#030407] border border-[#1558C9]/30 space-y-2">
                 <div className="flex items-center justify-between text-xs font-bold text-amber-400 uppercase">
                   <span className="flex items-center gap-1.5">
                     <svg className="w-3.5 h-3.5 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -1029,8 +1032,8 @@ contracts with official registered corporate sources.
 
             {/* Recommendations */}
             {resumeMatchResult.improvements && resumeMatchResult.improvements.length > 0 && (
-              <div className="p-4 rounded-2xl bg-indigo-950/30 border border-indigo-500/20 space-y-1.5">
-                <p className="text-xs font-bold text-indigo-300 uppercase tracking-wide">
+              <div className="p-4 rounded-2xl bg-[#1558C9]/10 border border-[#1558C9]/30 space-y-1.5">
+                <p className="text-xs font-bold text-[#D4FF24] uppercase tracking-wide">
                   Strategic Advice to Get Shortlisted for This Opening:
                 </p>
                 <ul className="space-y-1 text-xs text-slate-300 list-disc list-inside">

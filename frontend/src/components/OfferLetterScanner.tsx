@@ -175,13 +175,13 @@ export const OfferLetterScanner: React.FC<Props> = ({ initialDocumentType = 'off
     return (
       <div className="w-full max-w-4xl mx-auto space-y-6 animate-fadeIn">
         {/* Top Segmented Mode Switcher */}
-        <div className="flex p-1.5 bg-slate-900/90 border border-slate-800 rounded-2xl gap-2 shadow-xl backdrop-blur-xl">
+        <div className="flex p-1.5 bg-[#080B12]/95 border border-[#1558C9]/35 rounded-2xl gap-2 shadow-xl backdrop-blur-xl">
           <button
             type="button"
             onClick={() => setDocType('offer-letter')}
-            className="flex-1 py-3 px-4 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition-all text-slate-400 hover:text-slate-200 hover:bg-slate-800/50"
+            className="flex-1 py-3 px-4 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition-all text-slate-400 hover:text-white hover:bg-[#1558C9]/15"
           >
-            <svg className="w-4 h-4 text-cyan-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <svg className="w-4 h-4 text-[#D4FF24]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/>
               <polyline points="14 2 14 8 20 8"/>
             </svg>
@@ -190,9 +190,9 @@ export const OfferLetterScanner: React.FC<Props> = ({ initialDocumentType = 'off
           <button
             type="button"
             onClick={() => setDocType('resume-score')}
-            className="flex-1 py-3 px-4 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition-all bg-gradient-to-r from-indigo-500 to-cyan-500 text-white shadow-lg shadow-indigo-500/25"
+            className="flex-1 py-3 px-4 rounded-xl text-xs sm:text-sm font-extrabold flex items-center justify-center gap-2 transition-all bg-[#D4FF24] text-[#030407] shadow-[0_0_20px_rgba(212,255,36,0.25)]"
           >
-            <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
               <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
               <polyline points="14 2 14 8 20 8"/>
               <line x1="16" y1="13" x2="8" y2="13"/>
@@ -210,13 +210,13 @@ export const OfferLetterScanner: React.FC<Props> = ({ initialDocumentType = 'off
   return (
     <div className="w-full max-w-4xl mx-auto space-y-6">
       {/* Top Segmented Mode Switcher */}
-      <div className="flex p-1.5 bg-slate-900/90 border border-slate-800 rounded-2xl gap-2 shadow-xl backdrop-blur-xl">
+      <div className="flex p-1.5 bg-[#080B12]/95 border border-[#1558C9]/35 rounded-2xl gap-2 shadow-xl backdrop-blur-xl">
         <button
           type="button"
           onClick={() => setDocType('offer-letter')}
-          className="flex-1 py-3 px-4 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition-all bg-gradient-to-r from-cyan-500 to-blue-600 text-white shadow-lg shadow-cyan-500/25"
+          className="flex-1 py-3 px-4 rounded-xl text-xs sm:text-sm font-extrabold flex items-center justify-center gap-2 transition-all bg-[#D4FF24] text-[#030407] shadow-[0_0_20px_rgba(212,255,36,0.25)]"
         >
-          <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
             <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/>
             <polyline points="14 2 14 8 20 8"/>
           </svg>
@@ -228,9 +228,9 @@ export const OfferLetterScanner: React.FC<Props> = ({ initialDocumentType = 'off
             if (onSwitchToResume) onSwitchToResume();
             setDocType('resume-score');
           }}
-          className="flex-1 py-3 px-4 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition-all text-slate-400 hover:text-slate-200 hover:bg-slate-800/50"
+          className="flex-1 py-3 px-4 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition-all text-slate-400 hover:text-white hover:bg-[#1558C9]/15"
         >
-          <svg className="w-4 h-4 text-indigo-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <svg className="w-4 h-4 text-[#2D72E8]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
             <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
             <polyline points="14 2 14 8 20 8"/>
             <line x1="16" y1="13" x2="8" y2="13"/>
@@ -241,17 +241,19 @@ export const OfferLetterScanner: React.FC<Props> = ({ initialDocumentType = 'off
       </div>
 
       {/* Header Banner */}
-      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-slate-900 via-slate-900 to-cyan-950/40 border border-slate-800 p-6 sm:p-8 shadow-2xl">
+      <div className="relative overflow-hidden rounded-3xl bg-[#080B12] border border-[#1558C9]/45 p-6 sm:p-8 shadow-2xl shadow-[#1558C9]/15">
+        <div className="absolute -top-20 -right-20 w-64 h-64 bg-[#1558C9]/20 rounded-full blur-3xl pointer-events-none" />
         <div className="relative z-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
           <div className="space-y-2">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-cyan-500/10 text-cyan-400 border border-cyan-500/20">
-              <svg className="w-3.5 h-3.5 text-cyan-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-[#1558C9]/15 text-[#D4FF24] border border-[#1558C9]/40">
+              <svg className="w-3.5 h-3.5 text-[#D4FF24]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/>
                 <polyline points="14 2 14 8 20 8"/>
               </svg>
               <span>AI Document Forensics</span>
             </div>
-            <h2 className="text-2xl sm:text-3xl font-black text-slate-100 tracking-tight">
+            <h2 className="text-2xl sm:text-3xl font-black text-white tracking-tight">
+              <span className="font-serif italic font-semibold text-[#D4FF24] pr-1.5">Forensic</span>
               Offer Letter Fraud Scanner
             </h2>
             <p className="text-sm text-slate-400 max-w-xl">
@@ -259,13 +261,13 @@ export const OfferLetterScanner: React.FC<Props> = ({ initialDocumentType = 'off
             </p>
           </div>
 
-          <div className="flex items-center gap-2 bg-slate-950/60 p-1.5 rounded-xl border border-slate-800 self-stretch sm:self-auto">
+          <div className="flex items-center gap-2 bg-[#030407] p-1.5 rounded-xl border border-[#1558C9]/35 self-stretch sm:self-auto">
             <button
               onClick={() => { setActiveMode('upload'); setError(null); }}
               className={`flex-1 sm:flex-initial px-4 py-2 rounded-lg text-xs font-bold transition-all ${
                 activeMode === 'upload'
-                  ? 'bg-gradient-to-r from-cyan-500 to-blue-600 text-white shadow-lg shadow-cyan-500/25'
-                  : 'text-slate-400 hover:text-slate-200'
+                  ? 'bg-[#D4FF24] text-[#030407] shadow-[0_0_16px_rgba(212,255,36,0.2)]'
+                  : 'text-slate-400 hover:text-white'
               }`}
             >
               Upload PDF / Photo
@@ -274,8 +276,8 @@ export const OfferLetterScanner: React.FC<Props> = ({ initialDocumentType = 'off
               onClick={() => { setActiveMode('paste'); setError(null); }}
               className={`flex-1 sm:flex-initial px-4 py-2 rounded-lg text-xs font-bold transition-all ${
                 activeMode === 'paste'
-                  ? 'bg-gradient-to-r from-cyan-500 to-blue-600 text-white shadow-lg shadow-cyan-500/25'
-                  : 'text-slate-400 hover:text-slate-200'
+                  ? 'bg-[#D4FF24] text-[#030407] shadow-[0_0_16px_rgba(212,255,36,0.2)]'
+                  : 'text-slate-400 hover:text-white'
               }`}
             >
               Paste Text
@@ -286,10 +288,10 @@ export const OfferLetterScanner: React.FC<Props> = ({ initialDocumentType = 'off
 
       {/* Switch to Resume Scorer Banner */}
       {onSwitchToResume && (
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-2xl bg-gradient-to-r from-indigo-950/40 via-slate-900 to-indigo-950/40 border border-indigo-500/20 shadow-lg">
-          <div className="flex items-center gap-3 text-indigo-200">
-            <div className="w-8 h-8 rounded-xl bg-indigo-500/20 border border-indigo-500/30 flex items-center justify-center shrink-0">
-              <svg className="w-4 h-4 text-indigo-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-2xl bg-[#080B12] border border-[#1558C9]/35 shadow-lg">
+          <div className="flex items-center gap-3 text-slate-200">
+            <div className="w-8 h-8 rounded-xl bg-[#1558C9]/20 border border-[#1558C9]/40 flex items-center justify-center shrink-0">
+              <svg className="w-4 h-4 text-[#D4FF24]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
                 <polyline points="14 2 14 8 20 8"/>
                 <line x1="16" y1="13" x2="8" y2="13"/>
@@ -304,7 +306,7 @@ export const OfferLetterScanner: React.FC<Props> = ({ initialDocumentType = 'off
           <button
             type="button"
             onClick={onSwitchToResume}
-            className="px-3.5 py-2 rounded-xl bg-indigo-600/30 hover:bg-indigo-600/50 text-indigo-200 border border-indigo-500/30 text-xs font-bold transition flex items-center justify-center gap-1.5 shrink-0"
+            className="px-3.5 py-2 rounded-xl bg-[#1558C9]/20 hover:bg-[#D4FF24] text-[#D4FF24] hover:text-[#030407] border border-[#1558C9]/45 hover:border-[#D4FF24] text-xs font-bold transition flex items-center justify-center gap-1.5 shrink-0"
           >
             <span>Score Resume</span>
             <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -316,7 +318,7 @@ export const OfferLetterScanner: React.FC<Props> = ({ initialDocumentType = 'off
 
       {!result ? (
         /* Upload / Input Card */
-        <div className="bg-slate-900/90 backdrop-blur-xl border border-slate-800/80 rounded-2xl p-6 sm:p-8 shadow-xl space-y-6">
+        <div className="bg-[#080B12]/95 backdrop-blur-xl border border-[#1558C9]/40 rounded-3xl p-6 sm:p-8 shadow-xl space-y-6">
           {error && (
             <div className="p-4 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-300 text-sm flex items-start gap-3 animate-fadeIn">
               <svg className="w-5 h-5 text-rose-400 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -344,16 +346,16 @@ export const OfferLetterScanner: React.FC<Props> = ({ initialDocumentType = 'off
                 onClick={() => fileInputRef.current?.click()}
                 className={`border-2 border-dashed rounded-2xl p-6 sm:p-10 text-center cursor-pointer transition-all duration-300 flex flex-col items-center justify-center gap-4 ${
                   isDragging
-                    ? 'border-cyan-400 bg-cyan-950/20 scale-[0.99]'
+                    ? 'border-[#D4FF24] bg-[#D4FF24]/5 scale-[0.99]'
                     : selectedFile
-                    ? 'border-emerald-500/50 bg-emerald-950/10'
-                    : 'border-slate-700/80 bg-slate-950/50 hover:border-cyan-500/50 hover:bg-slate-950/80'
+                    ? 'border-[#D4FF24]/60 bg-[#D4FF24]/5'
+                    : 'border-[#1558C9]/45 bg-[#030407]/70 hover:border-[#D4FF24]/70 hover:bg-[#1558C9]/10'
                 }`}
               >
                 {selectedFile && imagePreviewUrl ? (
                   /* Photo / Image Preview Thumbnail */
                   <div className="space-y-4 max-w-sm mx-auto">
-                    <div className="relative rounded-xl overflow-hidden border border-slate-700/80 shadow-2xl bg-slate-950 max-h-56 flex items-center justify-center">
+                    <div className="relative rounded-xl overflow-hidden border border-[#1558C9]/40 shadow-2xl bg-[#030407] max-h-56 flex items-center justify-center">
                       <img
                         src={imagePreviewUrl}
                         alt="Offer Letter Document Preview"
@@ -365,15 +367,15 @@ export const OfferLetterScanner: React.FC<Props> = ({ initialDocumentType = 'off
                         {selectedFile.name}
                       </p>
                       <div className="flex items-center justify-center gap-2 flex-wrap">
-                        <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-cyan-500/10 text-cyan-400 border border-cyan-500/20">
+                        <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#1558C9]/20 text-[#D4FF24] border border-[#1558C9]/40">
                           Photo / Image Document
                         </span>
                         {imageDimensions && (
-                          <span className="px-2 py-0.5 rounded-full text-[10px] font-medium bg-slate-800 text-slate-300 border border-slate-700">
+                          <span className="px-2 py-0.5 rounded-full text-[10px] font-medium bg-[#030407] text-slate-300 border border-[#1558C9]/30">
                             {imageDimensions.width}x{imageDimensions.height} px
                           </span>
                         )}
-                        <span className="px-2 py-0.5 rounded-full text-[10px] font-medium bg-slate-800 text-slate-300 border border-slate-700">
+                        <span className="px-2 py-0.5 rounded-full text-[10px] font-medium bg-[#030407] text-slate-300 border border-[#1558C9]/30">
                           {(selectedFile.size / 1024).toFixed(1)} KB
                         </span>
                       </div>
@@ -385,15 +387,15 @@ export const OfferLetterScanner: React.FC<Props> = ({ initialDocumentType = 'off
                 ) : selectedFile ? (
                   /* Document File (PDF / TXT) */
                   <>
-                    <div className="w-16 h-16 rounded-2xl flex items-center justify-center shadow-lg bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
-                      <svg className="w-8 h-8 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <div className="w-16 h-16 rounded-2xl flex items-center justify-center shadow-lg bg-[#D4FF24]/15 text-[#D4FF24] border border-[#D4FF24]/40">
+                      <svg className="w-8 h-8 text-[#D4FF24]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                         <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/>
                         <polyline points="14 2 14 8 20 8"/>
                         <path d="m9 15 2 2 4-4"/>
                       </svg>
                     </div>
                     <div className="space-y-1">
-                      <p className="text-base font-bold text-slate-200">
+                      <p className="text-base font-bold text-white">
                         {selectedFile.name}
                       </p>
                       <p className="text-xs text-slate-400">
@@ -404,8 +406,8 @@ export const OfferLetterScanner: React.FC<Props> = ({ initialDocumentType = 'off
                 ) : (
                   /* Empty Dropzone: Supports PDF and Photos */
                   <>
-                    <div className="w-16 h-16 rounded-2xl flex items-center justify-center shadow-lg bg-gradient-to-tr from-cyan-500/20 to-blue-500/20 text-cyan-400 border border-cyan-500/30">
-                      <svg className="w-8 h-8 text-cyan-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <div className="w-16 h-16 rounded-2xl flex items-center justify-center shadow-lg bg-[#1558C9]/15 text-[#D4FF24] border border-[#1558C9]/45">
+                      <svg className="w-8 h-8 text-[#D4FF24]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                         <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
                         <circle cx="8.5" cy="8.5" r="1.5"/>
                         <polyline points="21 15 16 10 5 21"/>
@@ -413,7 +415,7 @@ export const OfferLetterScanner: React.FC<Props> = ({ initialDocumentType = 'off
                     </div>
                     <div className="space-y-1">
                       <p className="text-base font-bold text-slate-200">
-                        Click to upload or drag & drop Offer Letter or Photo
+                        Click to upload or drag &amp; drop Offer Letter or Photo
                       </p>
                       <p className="text-xs text-slate-400">
                         Supports PDF (.pdf), Photos / Screenshots (.jpg, .png, .jpeg, .webp), and Plain Text (.txt) up to 10MB
@@ -452,10 +454,10 @@ export const OfferLetterScanner: React.FC<Props> = ({ initialDocumentType = 'off
                 onChange={(e) => setPastedText(e.target.value)}
                 placeholder="Paste the full offer letter content, salary details, joining instructions, and recruiter email address here..."
                 rows={10}
-                className="w-full bg-slate-950 border border-slate-700/80 rounded-xl p-4 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:border-cyan-500 transition-all font-mono leading-relaxed"
+                className="w-full bg-[#030407] border border-[#1558C9]/35 rounded-xl p-4 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-[#D4FF24]/30 focus:border-[#D4FF24] transition-all font-mono leading-relaxed"
               />
               <div className="flex justify-between items-center text-xs text-slate-500 px-1">
-                <span>Supports full offer letters, email transcripts & joining letters</span>
+                <span>Supports full offer letters, email transcripts &amp; joining letters</span>
                 <span>{pastedText.length} characters</span>
               </div>
             </div>
@@ -465,21 +467,21 @@ export const OfferLetterScanner: React.FC<Props> = ({ initialDocumentType = 'off
             <button
               onClick={handleScan}
               disabled={loading}
-              className="w-full py-3.5 px-6 rounded-xl font-bold text-sm tracking-wide text-white bg-gradient-to-r from-cyan-500 via-blue-600 to-indigo-600 hover:from-cyan-400 hover:to-indigo-500 focus:ring-4 focus:ring-cyan-500/20 disabled:opacity-50 disabled:cursor-not-allowed shadow-lg shadow-cyan-500/20 transition-all duration-300 flex flex-col items-center justify-center gap-1.5"
+              className="w-full py-3.5 px-6 rounded-xl font-extrabold text-sm tracking-wide text-[#030407] bg-[#D4FF24] hover:bg-[#E0FF5C] focus:ring-4 focus:ring-[#D4FF24]/25 disabled:opacity-50 disabled:cursor-not-allowed shadow-[0_0_24px_rgba(212,255,36,0.25)] transition-all duration-300 flex flex-col items-center justify-center gap-1.5"
             >
               {loading ? (
                 <>
                   <div className="flex items-center gap-2">
-                    <svg className="animate-spin h-4 w-4 text-white" fill="none" viewBox="0 0 24 24">
+                    <svg className="animate-spin h-4 w-4 text-[#030407]" fill="none" viewBox="0 0 24 24">
                       <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
                       <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
                     </svg>
                     <span>{ocrStatusText || 'Forensic AI Engine Scanning Offer Letter...'}</span>
                   </div>
                   {ocrProgress > 0 && (
-                    <div className="w-full max-w-xs bg-slate-900/80 rounded-full h-1.5 overflow-hidden">
+                    <div className="w-full max-w-xs bg-[#030407]/40 rounded-full h-1.5 overflow-hidden">
                       <div
-                        className="bg-cyan-400 h-full transition-all duration-300"
+                        className="bg-[#030407] h-full transition-all duration-300"
                         style={{ width: `${ocrProgress}%` }}
                       />
                     </div>
@@ -487,7 +489,7 @@ export const OfferLetterScanner: React.FC<Props> = ({ initialDocumentType = 'off
                 </>
               ) : (
                 <div className="flex items-center gap-2">
-                  <svg className="w-4 h-4 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                  <svg className="w-4 h-4 text-[#030407]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                     <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
                     <path d="m9 12 2 2 4-4"/>
                   </svg>
@@ -506,14 +508,14 @@ export const OfferLetterScanner: React.FC<Props> = ({ initialDocumentType = 'off
                 <div
                   className={`p-5 rounded-2xl border flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-2xl transition-all ${
                     isReal
-                      ? 'bg-gradient-to-r from-emerald-950/90 via-slate-900 to-emerald-950/60 border-emerald-500/60 text-emerald-200 shadow-emerald-950/50'
-                      : 'bg-gradient-to-r from-rose-950/95 via-slate-900 to-rose-950/70 border-rose-500/60 text-rose-200 shadow-rose-950/50'
+                      ? 'bg-[#080B12] border-[#D4FF24]/60 text-white shadow-[#D4FF24]/10'
+                      : 'bg-gradient-to-r from-rose-950/95 via-[#080B12] to-rose-950/70 border-rose-500/60 text-rose-200 shadow-rose-950/50'
                   }`}
                 >
                   <div className="flex items-center gap-3.5">
                     <div
                       className={`w-12 h-12 rounded-xl flex items-center justify-center shrink-0 shadow-lg ${
-                        isReal ? 'bg-emerald-500 text-slate-950' : 'bg-rose-500 text-white'
+                        isReal ? 'bg-[#D4FF24] text-[#030407]' : 'bg-rose-500 text-white'
                       }`}
                     >
                       {isReal ? (
@@ -530,7 +532,7 @@ export const OfferLetterScanner: React.FC<Props> = ({ initialDocumentType = 'off
                       )}
                     </div>
                     <div>
-                      <div className="text-[11px] font-extrabold uppercase tracking-widest opacity-80">
+                      <div className={`text-[11px] font-extrabold uppercase tracking-widest ${isReal ? 'text-[#D4FF24]' : 'opacity-80'}`}>
                         Definitive Verification Verdict
                       </div>
                       <h3 className="text-xl sm:text-2xl font-black tracking-tight text-white">
@@ -543,7 +545,7 @@ export const OfferLetterScanner: React.FC<Props> = ({ initialDocumentType = 'off
                     <span
                       className={`px-4 py-2 rounded-xl text-xs font-black uppercase tracking-wider shadow-md ${
                         isReal
-                          ? 'bg-emerald-500 text-slate-950'
+                          ? 'bg-[#D4FF24] text-[#030407]'
                           : 'bg-rose-500 text-white animate-pulse'
                       }`}
                     >
@@ -557,17 +559,17 @@ export const OfferLetterScanner: React.FC<Props> = ({ initialDocumentType = 'off
                   {/* Left Column: Offer Details, Compensation Breakdown & Market Benchmarking (5 cols) */}
                   <div className="lg:col-span-5 space-y-6">
                     {/* Compensation Structure Card */}
-                    <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-6 shadow-2xl relative overflow-hidden space-y-5">
-                      <div className="flex items-start justify-between gap-3 border-b border-slate-800 pb-4">
+                    <div className="bg-[#080B12]/95 border border-[#1558C9]/35 rounded-2xl p-6 shadow-2xl relative overflow-hidden space-y-5">
+                      <div className="flex items-start justify-between gap-3 border-b border-[#1558C9]/25 pb-4">
                         <div>
-                          <span className="text-[10px] font-extrabold uppercase tracking-widest text-cyan-400">
+                          <span className="text-[10px] font-extrabold uppercase tracking-widest text-[#D4FF24]">
                             Offer Summary
                           </span>
                           <h3 className="text-xl font-black text-white mt-0.5">
                             {result.extracted_details.job_title || 'Offered Position'}
                           </h3>
                           <div className="text-sm font-semibold text-slate-300 mt-1 flex items-center gap-1.5">
-                            <svg className="w-4 h-4 text-slate-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                            <svg className="w-4 h-4 text-[#2D72E8] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                               <rect x="2" y="7" width="20" height="14" rx="2" ry="2"/>
                               <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>
                             </svg>
@@ -576,8 +578,8 @@ export const OfferLetterScanner: React.FC<Props> = ({ initialDocumentType = 'off
                         </div>
 
                         <div className="flex flex-col items-end gap-1.5 shrink-0">
-                          <span className="px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700/80 text-[11px] font-medium text-slate-300 flex items-center gap-1">
-                            <svg className="w-3 h-3 text-cyan-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                          <span className="px-2.5 py-1 rounded-lg bg-[#030407] border border-[#1558C9]/35 text-[11px] font-medium text-slate-300 flex items-center gap-1">
+                            <svg className="w-3 h-3 text-[#D4FF24]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                               <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
                               <circle cx="12" cy="10" r="3"/>
                             </svg>
@@ -599,39 +601,39 @@ export const OfferLetterScanner: React.FC<Props> = ({ initialDocumentType = 'off
                       <div className="space-y-3">
                         <div className="flex items-center justify-between text-xs font-bold uppercase tracking-wider text-slate-400">
                           <span>Compensation Breakdown</span>
-                          <span className="text-[10px] text-cyan-400 font-mono">INR Currency</span>
+                          <span className="text-[10px] text-[#D4FF24] font-mono">INR Currency</span>
                         </div>
 
-                        <div className="space-y-2 bg-slate-950/70 border border-slate-800/80 rounded-xl p-3.5">
-                          <div className="flex items-center justify-between py-1 border-b border-slate-800/60 text-xs">
+                        <div className="space-y-2 bg-[#030407] border border-[#1558C9]/30 rounded-xl p-3.5">
+                          <div className="flex items-center justify-between py-1 border-b border-[#1558C9]/20 text-xs">
                             <span className="text-slate-400">Base Salary</span>
                             <span className="font-bold text-slate-200">
                               {result.compensation?.base_salary || result.extracted_details.salary || 'Not Specified'}
                             </span>
                           </div>
 
-                          <div className="flex items-center justify-between py-1 border-b border-slate-800/60 text-xs">
+                          <div className="flex items-center justify-between py-1 border-b border-[#1558C9]/20 text-xs">
                             <span className="text-slate-400">Performance Bonus</span>
                             <span className="font-bold text-slate-200">
                               {result.compensation?.bonus || 'Rs. 0'}
                             </span>
                           </div>
 
-                          <div className="flex items-center justify-between py-1 border-b border-slate-800/60 text-xs">
+                          <div className="flex items-center justify-between py-1 border-b border-[#1558C9]/20 text-xs">
                             <span className="text-slate-400">Signing / Joining Bonus</span>
                             <span className="font-bold text-slate-200">
                               {result.compensation?.signing_bonus || 'Rs. 0'}
                             </span>
                           </div>
 
-                          <div className="flex items-center justify-between py-1 border-b border-slate-800/60 text-xs">
+                          <div className="flex items-center justify-between py-1 border-b border-[#1558C9]/20 text-xs">
                             <span className="text-slate-400">Total Stocks / Equity</span>
                             <span className="font-bold text-slate-200">
                               {result.compensation?.total_stocks || 'Rs. 0'}
                             </span>
                           </div>
 
-                          <div className="flex items-center justify-between py-1 border-b border-slate-800/60 text-xs">
+                          <div className="flex items-center justify-between py-1 border-b border-[#1558C9]/20 text-xs">
                             <span className="text-slate-400">Stocks Vesting</span>
                             <span className="font-mono text-slate-300">
                               {result.compensation?.stocks_vesting || 'N/A'}
@@ -639,8 +641,8 @@ export const OfferLetterScanner: React.FC<Props> = ({ initialDocumentType = 'off
                           </div>
 
                           <div className="flex items-center justify-between pt-2 text-sm font-black">
-                            <span className="text-cyan-300">Total CTC (Cost to Company)</span>
-                            <span className="text-base text-emerald-400">
+                            <span className="text-slate-200">Total CTC (Cost to Company)</span>
+                            <span className="text-base text-[#D4FF24]">
                               {result.compensation?.ctc || result.extracted_details.salary || 'Not Specified'}
                             </span>
                           </div>
@@ -650,10 +652,10 @@ export const OfferLetterScanner: React.FC<Props> = ({ initialDocumentType = 'off
 
                     {/* Market Benchmark & Salary Anomaly Card */}
                     {result.market_benchmark && (
-                      <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-6 shadow-2xl space-y-4">
+                      <div className="bg-[#080B12]/95 border border-[#1558C9]/35 rounded-2xl p-6 shadow-2xl space-y-4">
                         <div className="flex items-center justify-between">
                           <div className="flex items-center gap-2">
-                            <div className="w-7 h-7 rounded-lg bg-indigo-500/20 border border-indigo-500/30 flex items-center justify-center text-indigo-400">
+                            <div className="w-7 h-7 rounded-lg bg-[#1558C9]/20 border border-[#1558C9]/40 flex items-center justify-center text-[#D4FF24]">
                               <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                                 <line x1="18" y1="20" x2="18" y2="10"/>
                                 <line x1="12" y1="20" x2="12" y2="4"/>
@@ -669,7 +671,7 @@ export const OfferLetterScanner: React.FC<Props> = ({ initialDocumentType = 'off
                           <span className={`px-2.5 py-1 rounded-full text-[11px] font-black uppercase tracking-wider ${
                             result.market_benchmark.is_below_market
                               ? 'bg-rose-500/20 text-rose-300 border border-rose-500/30'
-                              : 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'
+                              : 'bg-[#D4FF24]/15 text-[#D4FF24] border border-[#D4FF24]/35'
                           }`}>
                             {result.market_benchmark.salary_gap_percent !== 0
                               ? `${result.market_benchmark.salary_gap_percent}% vs Market`
@@ -678,13 +680,13 @@ export const OfferLetterScanner: React.FC<Props> = ({ initialDocumentType = 'off
                         </div>
 
                         <div className="grid grid-cols-2 gap-3 pt-1">
-                          <div className="bg-slate-950/70 border border-slate-800/80 rounded-xl p-3">
+                          <div className="bg-[#030407] border border-[#1558C9]/30 rounded-xl p-3">
                             <div className="text-[11px] text-slate-400">Market Median Base</div>
                             <div className="text-sm font-bold text-slate-100 mt-0.5">
                               {result.market_benchmark.median_base_display}
                             </div>
                           </div>
-                          <div className="bg-slate-950/70 border border-slate-800/80 rounded-xl p-3">
+                          <div className="bg-[#030407] border border-[#1558C9]/30 rounded-xl p-3">
                             <div className="text-[11px] text-slate-400">Market Median CTC</div>
                             <div className="text-sm font-bold text-slate-100 mt-0.5">
                               {result.market_benchmark.median_ctc_display}
@@ -714,22 +716,22 @@ export const OfferLetterScanner: React.FC<Props> = ({ initialDocumentType = 'off
 
                   {/* Right Column: Numbered AI Offer Analysis & Negotiation Intelligence (7 cols) */}
                   <div className="lg:col-span-7 space-y-4">
-                    <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-6 shadow-2xl space-y-5">
-                      <div className="flex items-center justify-between border-b border-slate-800 pb-4">
+                    <div className="bg-[#080B12]/95 border border-[#1558C9]/35 rounded-2xl p-6 shadow-2xl space-y-5">
+                      <div className="flex items-center justify-between border-b border-[#1558C9]/25 pb-4">
                         <div className="space-y-0.5">
                           <div className="flex items-center gap-2">
-                            <span className="text-[10px] font-black uppercase tracking-widest px-2 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300 border border-cyan-500/30">
+                            <span className="text-[10px] font-black uppercase tracking-widest px-2 py-0.5 rounded-full bg-[#1558C9]/20 text-[#D4FF24] border border-[#1558C9]/40">
                               OfferRAise Engine
                             </span>
                             <span className="text-[10px] font-bold text-slate-400">Offer Analysis AI</span>
                           </div>
                           <h3 className="text-lg sm:text-xl font-black text-white">
-                            AI Offer Analysis & Intelligence
+                            AI Offer Analysis &amp; Intelligence
                           </h3>
                         </div>
 
-                        <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 to-cyan-500 flex items-center justify-center text-white shadow-lg shadow-cyan-500/20 shrink-0">
-                          <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                        <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#1558C9] to-[#D4FF24] flex items-center justify-center text-[#030407] shadow-lg shrink-0">
+                          <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                             <path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/>
                           </svg>
                         </div>
@@ -751,10 +753,10 @@ export const OfferLetterScanner: React.FC<Props> = ({ initialDocumentType = 'off
                           return (
                             <div
                               key={idx}
-                              className="p-4 bg-slate-950/70 border border-slate-800/80 rounded-xl space-y-1.5 transition-all hover:border-slate-700/80"
+                              className="p-4 bg-[#030407] border border-[#1558C9]/30 rounded-xl space-y-1.5 transition-all hover:border-[#D4FF24]/45"
                             >
                               <div className="flex items-center gap-2.5">
-                                <div className="w-6 h-6 rounded-lg bg-cyan-500/10 border border-cyan-500/30 flex items-center justify-center text-cyan-400 text-xs font-black shrink-0">
+                                <div className="w-6 h-6 rounded-lg bg-[#1558C9]/20 border border-[#1558C9]/45 flex items-center justify-center text-[#D4FF24] text-xs font-black shrink-0">
                                   {idx + 1}
                                 </div>
                                 <h5 className="text-xs font-bold text-slate-200">
@@ -776,8 +778,8 @@ export const OfferLetterScanner: React.FC<Props> = ({ initialDocumentType = 'off
                 <div
                   className={`rounded-2xl p-6 sm:p-8 border shadow-2xl relative overflow-hidden ${
                     isReal
-                      ? 'bg-gradient-to-br from-emerald-950/70 via-slate-900 to-slate-950 border-emerald-500/40 shadow-emerald-950/30'
-                      : 'bg-gradient-to-br from-rose-950/80 via-slate-900 to-slate-950 border-rose-500/40 shadow-rose-950/40'
+                      ? 'bg-[#080B12] border-[#D4FF24]/50 shadow-[#D4FF24]/10'
+                      : 'bg-gradient-to-br from-rose-950/80 via-[#080B12] to-[#030407] border-rose-500/40 shadow-rose-950/40'
                   }`}
                 >
                   <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 relative z-10">
@@ -785,7 +787,7 @@ export const OfferLetterScanner: React.FC<Props> = ({ initialDocumentType = 'off
                       <div className="flex items-center gap-2">
                         <span
                           className={`inline-block w-3 h-3 rounded-full animate-pulse ${
-                            isReal ? 'bg-emerald-400' : 'bg-rose-400'
+                            isReal ? 'bg-[#D4FF24]' : 'bg-rose-400'
                           }`}
                         />
                         <span className="text-xs font-bold tracking-wider uppercase text-slate-400">
@@ -798,7 +800,7 @@ export const OfferLetterScanner: React.FC<Props> = ({ initialDocumentType = 'off
                       </div>
                       <h3
                         className={`text-2xl sm:text-3xl font-black tracking-tight ${
-                          isReal ? 'text-emerald-300' : 'text-rose-300'
+                          isReal ? 'text-[#D4FF24]' : 'text-rose-300'
                         }`}
                       >
                         {isReal
@@ -842,7 +844,7 @@ export const OfferLetterScanner: React.FC<Props> = ({ initialDocumentType = 'off
                     </div>
 
                     {/* Legitimacy Score Circle */}
-                    <div className="flex items-center gap-4 bg-slate-950/80 p-4 rounded-2xl border border-slate-800 shrink-0">
+                    <div className="flex items-center gap-4 bg-[#030407] p-4 rounded-2xl border border-[#1558C9]/35 shrink-0">
                       <div className="relative w-20 h-20 flex items-center justify-center">
                         <svg className="w-full h-full transform -rotate-90" viewBox="0 0 36 36">
                           <path
@@ -853,7 +855,7 @@ export const OfferLetterScanner: React.FC<Props> = ({ initialDocumentType = 'off
                             d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
                           />
                           <path
-                            className={isReal ? 'text-emerald-400' : 'text-rose-400'}
+                            className={isReal ? 'text-[#D4FF24]' : 'text-rose-400'}
                             strokeDasharray={`${result.legitimacy_score}, 100`}
                             strokeWidth="3.5"
                             strokeLinecap="round"
@@ -870,7 +872,7 @@ export const OfferLetterScanner: React.FC<Props> = ({ initialDocumentType = 'off
                       </div>
                       <div>
                         <div className="text-xs font-semibold text-slate-400 uppercase">Legitimacy Score</div>
-                        <div className="text-sm font-bold text-slate-200">
+                        <div className={`text-sm font-bold ${isReal ? 'text-[#D4FF24]' : 'text-rose-300'}`}>
                           {isReal
                             ? 'Verified Legitimate'
                             : 'Severe Fraud Risk (Fake)'}
@@ -881,37 +883,37 @@ export const OfferLetterScanner: React.FC<Props> = ({ initialDocumentType = 'off
                 </div>
 
           {/* Extracted Details Grid */}
-          <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-6 shadow-xl space-y-4">
+          <div className="bg-[#080B12]/90 border border-[#1558C9]/35 rounded-2xl p-6 shadow-xl space-y-4">
             <h4 className="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center gap-2">
-              <svg className="w-4 h-4 text-cyan-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <svg className="w-4 h-4 text-[#D4FF24]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>
                 <rect x="8" y="2" width="8" height="4" rx="1" ry="1"/>
               </svg>
               <span>Extracted Document Entities</span>
             </h4>
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
-              <div className="p-3.5 bg-slate-950/60 border border-slate-800/80 rounded-xl">
+              <div className="p-3.5 bg-[#030407] border border-[#1558C9]/30 rounded-xl">
                 <div className="text-xs text-slate-400">Issuer / Company</div>
                 <div className="text-sm font-semibold text-slate-100 mt-1 truncate">
                   {result.extracted_details.company_name || 'Not Detected'}
                 </div>
               </div>
 
-              <div className="p-3.5 bg-slate-950/60 border border-slate-800/80 rounded-xl">
+              <div className="p-3.5 bg-[#030407] border border-[#1558C9]/30 rounded-xl">
                 <div className="text-xs text-slate-400">Role / Designation</div>
                 <div className="text-sm font-semibold text-slate-100 mt-1 truncate">
                   {result.extracted_details.job_title || 'Not Specified'}
                 </div>
               </div>
 
-              <div className="p-3.5 bg-slate-950/60 border border-slate-800/80 rounded-xl">
+              <div className="p-3.5 bg-[#030407] border border-[#1558C9]/30 rounded-xl">
                 <div className="text-xs text-slate-400">Offered CTC / Salary</div>
-                <div className="text-sm font-semibold text-emerald-400 mt-1 truncate">
+                <div className="text-sm font-semibold text-[#D4FF24] mt-1 truncate">
                   {result.extracted_details.salary || 'Not Mentioned'}
                 </div>
               </div>
 
-              <div className="p-3.5 bg-slate-950/60 border border-slate-800/80 rounded-xl">
+              <div className="p-3.5 bg-[#030407] border border-[#1558C9]/30 rounded-xl">
                 <div className="text-xs text-slate-400">Detected Recruiter Email</div>
                 <div className="text-sm font-semibold text-slate-100 mt-1 truncate">
                   {result.extracted_details.emails.length > 0
@@ -920,15 +922,15 @@ export const OfferLetterScanner: React.FC<Props> = ({ initialDocumentType = 'off
                 </div>
               </div>
 
-              <div className="p-3.5 bg-slate-950/60 border border-slate-800/80 rounded-xl">
+              <div className="p-3.5 bg-[#030407] border border-[#1558C9]/30 rounded-xl">
                 <div className="text-xs text-slate-400">Government MCA CIN</div>
                 <div className="text-sm font-semibold text-slate-100 mt-1 truncate">
                   {result.extracted_details.cin || 'No CIN In Letter'}
                 </div>
               </div>
 
-              <div className="p-3.5 bg-slate-950/60 border border-slate-800/80 rounded-xl">
-                <div className="text-xs text-slate-400">Document Size & Format</div>
+              <div className="p-3.5 bg-[#030407] border border-[#1558C9]/30 rounded-xl">
+                <div className="text-xs text-slate-400">Document Size &amp; Format</div>
                 <div className="text-sm font-semibold text-slate-100 mt-1 truncate">
                   {result.extracted_details.file_size_kb
                     ? `${result.extracted_details.file_size_kb} KB ${
@@ -948,10 +950,10 @@ export const OfferLetterScanner: React.FC<Props> = ({ initialDocumentType = 'off
 
           {/* Extracted OCR Text Preview Toggle */}
           {(extractedOcrText || (result.raw_text_preview && !result.raw_text_preview.startsWith('['))) && (
-            <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-6 shadow-xl space-y-3">
+            <div className="bg-[#080B12]/90 border border-[#1558C9]/35 rounded-2xl p-6 shadow-xl space-y-3">
               <div className="flex items-center justify-between">
                 <h4 className="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center gap-2">
-                  <svg className="w-4 h-4 text-cyan-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <svg className="w-4 h-4 text-[#D4FF24]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                     <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
                     <line x1="9" y1="9" x2="15" y2="9"/>
                     <line x1="9" y1="13" x2="15" y2="13"/>
@@ -962,14 +964,14 @@ export const OfferLetterScanner: React.FC<Props> = ({ initialDocumentType = 'off
                 <button
                   type="button"
                   onClick={() => setShowOcrText(!showOcrText)}
-                  className="px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold transition"
+                  className="px-3 py-1 rounded-lg bg-[#030407] hover:bg-[#1558C9]/20 border border-[#1558C9]/35 text-slate-300 text-xs font-semibold transition"
                 >
                   {showOcrText ? 'Hide Text' : 'View Extracted Text'}
                 </button>
               </div>
 
               {showOcrText && (
-                <div className="p-4 bg-slate-950 rounded-xl border border-slate-800/80 text-xs font-mono text-slate-300 max-h-60 overflow-y-auto whitespace-pre-wrap leading-relaxed animate-fadeIn">
+                <div className="p-4 bg-[#030407] rounded-xl border border-[#1558C9]/30 text-xs font-mono text-slate-300 max-h-60 overflow-y-auto whitespace-pre-wrap leading-relaxed animate-fadeIn">
                   {extractedOcrText || result.raw_text_preview}
                 </div>
               )}
@@ -979,14 +981,14 @@ export const OfferLetterScanner: React.FC<Props> = ({ initialDocumentType = 'off
           {/* Red & Green Flags Breakdown */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {/* Red Flags */}
-            <div className="bg-slate-900/80 border border-rose-500/20 rounded-2xl p-6 shadow-xl space-y-4">
+            <div className="bg-[#080B12]/90 border border-rose-500/25 rounded-2xl p-6 shadow-xl space-y-4">
               <h4 className="text-sm font-bold text-rose-400 flex items-center gap-2">
                 <svg className="w-4 h-4 text-rose-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                   <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/>
                   <line x1="12" y1="9" x2="12" y2="13"/>
                   <line x1="12" y1="17" x2="12.01" y2="17"/>
                 </svg>
-                <span>Red Flags & Suspicious Signals ({result.red_flags.length})</span>
+                <span>Red Flags &amp; Suspicious Signals ({result.red_flags.length})</span>
               </h4>
               {result.red_flags.length > 0 ? (
                 <ul className="space-y-2.5">
@@ -1004,16 +1006,16 @@ export const OfferLetterScanner: React.FC<Props> = ({ initialDocumentType = 'off
                   ))}
                 </ul>
               ) : (
-                <div className="text-xs text-slate-400 bg-slate-950 p-4 rounded-xl text-center">
+                <div className="text-xs text-slate-400 bg-[#030407] p-4 rounded-xl text-center border border-[#1558C9]/20">
                   No explicit red flags detected in scanned text.
                 </div>
               )}
             </div>
 
             {/* Green Flags */}
-            <div className="bg-slate-900/80 border border-emerald-500/20 rounded-2xl p-6 shadow-xl space-y-4">
-              <h4 className="text-sm font-bold text-emerald-400 flex items-center gap-2">
-                <svg className="w-4 h-4 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+            <div className="bg-[#080B12]/90 border border-[#D4FF24]/30 rounded-2xl p-6 shadow-xl space-y-4">
+              <h4 className="text-sm font-bold text-[#D4FF24] flex items-center gap-2">
+                <svg className="w-4 h-4 text-[#D4FF24]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
                   <polyline points="22 4 12 14.01 9 11.01"/>
                 </svg>
@@ -1024,9 +1026,9 @@ export const OfferLetterScanner: React.FC<Props> = ({ initialDocumentType = 'off
                   {result.green_flags.map((flag, idx) => (
                     <li
                       key={idx}
-                      className="text-xs text-emerald-200 bg-emerald-950/30 border border-emerald-900/40 p-3 rounded-xl flex items-start gap-2.5"
+                      className="text-xs text-slate-200 bg-[#030407] border border-[#D4FF24]/25 p-3 rounded-xl flex items-start gap-2.5"
                     >
-                      <svg className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                      <svg className="w-4 h-4 text-[#D4FF24] shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                         <polyline points="20 6 9 17 4 12"/>
                       </svg>
                       <span className="leading-relaxed">{flag}</span>
@@ -1034,7 +1036,7 @@ export const OfferLetterScanner: React.FC<Props> = ({ initialDocumentType = 'off
                   ))}
                 </ul>
               ) : (
-                <div className="text-xs text-slate-400 bg-slate-950 p-4 rounded-xl text-center">
+                <div className="text-xs text-slate-400 bg-[#030407] p-4 rounded-xl text-center border border-[#1558C9]/20">
                   Limited positive signals found. Proceed with standard verification.
                 </div>
               )}
@@ -1057,15 +1059,15 @@ export const OfferLetterScanner: React.FC<Props> = ({ initialDocumentType = 'off
                 </h4>
               </div>
               <p className="text-xs text-slate-300 leading-relaxed pl-11">
-                If this document mentions a well-known company like <strong>L&T, Tata, Infosys, Reliance, Wipro, or Microsoft</strong>, please note that while the company itself is 100% genuine and listed on Google, fraudsters routinely copy legitimate corporate names, logos, and registered addresses to trick job seekers. Authentic enterprises <strong>never issue scanned paper photos</strong>, <strong>never communicate via personal WhatsApp / Telegram</strong>, and <strong>never demand security deposits, laptop fees, or registration charges</strong>.
+                If this document mentions a well-known company like <strong>L&amp;T, Tata, Infosys, Reliance, Wipro, or Microsoft</strong>, please note that while the company itself is 100% genuine and listed on Google, fraudsters routinely copy legitimate corporate names, logos, and registered addresses to trick job seekers. Authentic enterprises <strong>never issue scanned paper photos</strong>, <strong>never communicate via personal WhatsApp / Telegram</strong>, and <strong>never demand security deposits, laptop fees, or registration charges</strong>.
               </p>
             </div>
           )}
 
           {/* Actionable Recommendations */}
-          <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-6 shadow-xl space-y-3">
-            <h4 className="text-sm font-bold text-cyan-400 flex items-center gap-2">
-              <svg className="w-4 h-4 text-cyan-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <div className="bg-[#080B12]/90 border border-[#1558C9]/35 rounded-2xl p-6 shadow-xl space-y-3">
+            <h4 className="text-sm font-bold text-[#D4FF24] flex items-center gap-2">
+              <svg className="w-4 h-4 text-[#D4FF24]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <circle cx="12" cy="12" r="10"/>
                 <line x1="12" y1="16" x2="12" y2="12"/>
                 <line x1="12" y1="8" x2="12.01" y2="8"/>
@@ -1076,7 +1078,7 @@ export const OfferLetterScanner: React.FC<Props> = ({ initialDocumentType = 'off
               {result.recommendations.map((rec, idx) => (
                 <div
                   key={idx}
-                  className="p-3 bg-slate-950/80 border border-slate-800 rounded-xl text-xs font-medium text-slate-300 leading-relaxed"
+                  className="p-3 bg-[#030407] border border-[#1558C9]/30 rounded-xl text-xs font-medium text-slate-300 leading-relaxed"
                 >
                   {rec}
                 </div>
@@ -1085,10 +1087,10 @@ export const OfferLetterScanner: React.FC<Props> = ({ initialDocumentType = 'off
           </div>
 
           {/* 6 Core AI Forensic Inspection Security Parameters */}
-          <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-6 shadow-xl space-y-4">
+          <div className="bg-[#080B12]/90 border border-[#1558C9]/35 rounded-2xl p-6 shadow-xl space-y-4">
             <div className="space-y-1">
               <h4 className="text-sm font-bold text-slate-200 flex items-center gap-2">
-                <svg className="w-4 h-4 text-cyan-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <svg className="w-4 h-4 text-[#D4FF24]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
                   <polyline points="9 12 11 14 15 10"/>
                 </svg>
@@ -1100,13 +1102,13 @@ export const OfferLetterScanner: React.FC<Props> = ({ initialDocumentType = 'off
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3.5 pt-1">
-              <div className="p-3.5 bg-slate-950/70 border border-slate-800/90 rounded-xl space-y-1.5">
+              <div className="p-3.5 bg-[#030407] border border-[#1558C9]/30 rounded-xl space-y-1.5">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-bold text-slate-200">1. Financial Demands</span>
                   <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
                     result.red_flags.some(r => r.toLowerCase().includes('demand') || r.toLowerCase().includes('fee') || r.toLowerCase().includes('payment'))
                       ? 'bg-rose-500/20 text-rose-300 border border-rose-500/30'
-                      : 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'
+                      : 'bg-[#D4FF24]/15 text-[#D4FF24] border border-[#D4FF24]/35'
                   }`}>
                     {result.red_flags.some(r => r.toLowerCase().includes('demand') || r.toLowerCase().includes('fee') || r.toLowerCase().includes('payment')) ? 'Fee Flagged' : 'Zero Fee Checked'}
                   </span>
@@ -1116,13 +1118,13 @@ export const OfferLetterScanner: React.FC<Props> = ({ initialDocumentType = 'off
                 </p>
               </div>
 
-              <div className="p-3.5 bg-slate-950/70 border border-slate-800/90 rounded-xl space-y-1.5">
+              <div className="p-3.5 bg-[#030407] border border-[#1558C9]/30 rounded-xl space-y-1.5">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-slate-200">2. Email & Domain Check</span>
+                  <span className="text-xs font-bold text-slate-200">2. Email &amp; Domain Check</span>
                   <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
                     result.red_flags.some(r => r.toLowerCase().includes('webmail') || r.toLowerCase().includes('gmail'))
                       ? 'bg-rose-500/20 text-rose-300 border border-rose-500/30'
-                      : 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'
+                      : 'bg-[#D4FF24]/15 text-[#D4FF24] border border-[#D4FF24]/35'
                   }`}>
                     {result.red_flags.some(r => r.toLowerCase().includes('webmail') || r.toLowerCase().includes('gmail')) ? 'Public Webmail' : 'Domain Verified'}
                   </span>
@@ -1132,15 +1134,15 @@ export const OfferLetterScanner: React.FC<Props> = ({ initialDocumentType = 'off
                 </p>
               </div>
 
-              <div className="p-3.5 bg-slate-950/70 border border-slate-800/90 rounded-xl space-y-1.5">
+              <div className="p-3.5 bg-[#030407] border border-[#1558C9]/30 rounded-xl space-y-1.5">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-bold text-slate-200">3. Document Layer Forensics</span>
                   <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
                     result.is_scanned_image && !result.ocr_extracted
                       ? 'bg-rose-500/20 text-rose-300 border border-rose-500/30'
                       : result.ocr_extracted
-                      ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/30'
-                      : 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'
+                      ? 'bg-[#1558C9]/20 text-blue-300 border border-[#1558C9]/45'
+                      : 'bg-[#D4FF24]/15 text-[#D4FF24] border border-[#D4FF24]/35'
                   }`}>
                     {result.is_scanned_image && !result.ocr_extracted ? 'Scanned Evasion' : result.ocr_extracted ? 'OCR Document Verified' : 'Digital Vector ATS'}
                   </span>
@@ -1150,13 +1152,13 @@ export const OfferLetterScanner: React.FC<Props> = ({ initialDocumentType = 'off
                 </p>
               </div>
 
-              <div className="p-3.5 bg-slate-950/70 border border-slate-800/90 rounded-xl space-y-1.5">
+              <div className="p-3.5 bg-[#030407] border border-[#1558C9]/30 rounded-xl space-y-1.5">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-bold text-slate-200">4. MCA CIN Registry</span>
                   <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
                     result.extracted_details.cin && result.extracted_details.cin !== 'Not Found' && !result.extracted_details.cin.includes('No CIN')
-                      ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'
-                      : 'bg-slate-800 text-slate-400'
+                      ? 'bg-[#D4FF24]/15 text-[#D4FF24] border border-[#D4FF24]/35'
+                      : 'bg-[#080B12] text-slate-400 border border-[#1558C9]/30'
                   }`}>
                     {result.extracted_details.cin && result.extracted_details.cin !== 'Not Found' && !result.extracted_details.cin.includes('No CIN') ? 'CIN Verified' : 'No CIN In Letter'}
                   </span>
@@ -1166,29 +1168,29 @@ export const OfferLetterScanner: React.FC<Props> = ({ initialDocumentType = 'off
                 </p>
               </div>
 
-              <div className="p-3.5 bg-slate-950/70 border border-slate-800/90 rounded-xl space-y-1.5">
+              <div className="p-3.5 bg-[#030407] border border-[#1558C9]/30 rounded-xl space-y-1.5">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-slate-200">5. Pressure & Threats</span>
+                  <span className="text-xs font-bold text-slate-200">5. Pressure &amp; Threats</span>
                   <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
                     result.red_flags.some(r => r.toLowerCase().includes('threat') || r.toLowerCase().includes('pressure') || r.toLowerCase().includes('hours'))
                       ? 'bg-rose-500/20 text-rose-300 border border-rose-500/30'
-                      : 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'
+                      : 'bg-[#D4FF24]/15 text-[#D4FF24] border border-[#D4FF24]/35'
                   }`}>
                     {result.red_flags.some(r => r.toLowerCase().includes('threat') || r.toLowerCase().includes('pressure') || r.toLowerCase().includes('hours')) ? 'Threat Clauses' : 'Clean Terms'}
                   </span>
                 </div>
                 <p className="text-[11px] text-slate-400 leading-relaxed">
-                  Scans for high-pressure extortion language ("pay within 24 hours or face police complaint/legal notice").
+                  Scans for high-pressure extortion language (&quot;pay within 24 hours or face police complaint/legal notice&quot;).
                 </p>
               </div>
 
-              <div className="p-3.5 bg-slate-950/70 border border-slate-800/90 rounded-xl space-y-1.5">
+              <div className="p-3.5 bg-[#030407] border border-[#1558C9]/30 rounded-xl space-y-1.5">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-bold text-slate-200">6. Brand Impersonation</span>
                   <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
                     result.red_flags.some(r => r.toLowerCase().includes('impersonation') || r.toLowerCase().includes('scanned'))
                       ? 'bg-rose-500/20 text-rose-300 border border-rose-500/30'
-                      : 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'
+                      : 'bg-[#D4FF24]/15 text-[#D4FF24] border border-[#D4FF24]/35'
                   }`}>
                     {result.red_flags.some(r => r.toLowerCase().includes('impersonation') || r.toLowerCase().includes('scanned')) ? 'Impersonation Risk' : 'Authentic Alignment'}
                   </span>
@@ -1204,9 +1206,9 @@ export const OfferLetterScanner: React.FC<Props> = ({ initialDocumentType = 'off
           <div className="pt-2 text-center">
             <button
               onClick={handleReset}
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold tracking-wide transition-all border border-slate-700 shadow-md"
+              className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#080B12] hover:bg-[#D4FF24] text-slate-200 hover:text-[#030407] text-xs font-bold tracking-wide transition-all border border-[#1558C9]/45 hover:border-[#D4FF24] shadow-md"
             >
-              <svg className="w-4 h-4 text-slate-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/>
                 <path d="M21 3v5h-5"/>
                 <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/>

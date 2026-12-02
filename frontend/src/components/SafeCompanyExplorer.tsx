@@ -113,24 +113,27 @@ export const SafeCompanyExplorer: React.FC<SafeCompanyExplorerProps> = ({ onSele
   return (
     <div className="max-w-6xl mx-auto space-y-6">
       {/* Hero Header */}
-      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-slate-900 via-slate-800 to-indigo-950/80 border border-slate-700/80 p-6 sm:p-8 shadow-2xl">
-        <div className="absolute -top-16 -right-16 w-64 h-64 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none"></div>
-        <div className="absolute -bottom-16 -left-16 w-64 h-64 bg-cyan-500/10 rounded-full blur-3xl pointer-events-none"></div>
+      <div className="relative overflow-hidden rounded-3xl bg-[#080B12] border border-[#1558C9]/45 p-6 sm:p-8 shadow-2xl shadow-[#1558C9]/15">
+        <div className="absolute -top-16 -right-16 w-64 h-64 bg-[#D4FF24]/10 rounded-full blur-3xl pointer-events-none"></div>
+        <div className="absolute -bottom-16 -left-16 w-64 h-64 bg-[#1558C9]/25 rounded-full blur-3xl pointer-events-none"></div>
 
         <div className="relative z-10 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
           <div className="space-y-2">
-            <div className="inline-flex items-center space-x-2 px-3 py-1 bg-emerald-500/10 border border-emerald-500/30 rounded-full text-xs font-semibold text-emerald-400">
-              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            <div className="inline-flex items-center space-x-2 px-3 py-1 bg-[#1558C9]/15 border border-[#1558C9]/45 rounded-full text-xs font-semibold text-[#D4FF24]">
+              <span className="w-2 h-2 rounded-full bg-[#D4FF24] animate-pulse"></span>
               <span>7,99,439+ Official MCA Verified Entities</span>
             </div>
-            <h1 className="text-2xl sm:text-3xl font-black text-white tracking-tight flex items-center gap-3">
-              <svg className="w-7 h-7 text-emerald-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <h1 className="text-2xl sm:text-4xl font-black text-white tracking-tight flex items-center gap-3">
+              <svg className="w-7 h-7 text-[#D4FF24] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <rect width="18" height="18" x="3" y="3" rx="2"/>
                 <path d="M7 7h10"/>
                 <path d="M7 12h10"/>
                 <path d="M7 17h10"/>
               </svg>
-              <span>Verified Safe Companies Directory</span>
+              <span>
+                <span className="font-serif italic font-semibold text-[#D4FF24] pr-1.5">Verified</span>
+                Safe Companies Directory
+              </span>
             </h1>
             <p className="text-slate-300 text-sm max-w-2xl leading-relaxed">
               Search and explore Government-registered companies across South India &amp; Union Territories (TN, KA, TG, KL, AP, PY, LD).
@@ -139,13 +142,13 @@ export const SafeCompanyExplorer: React.FC<SafeCompanyExplorerProps> = ({ onSele
           </div>
 
           {/* Regional Summary Badge */}
-          <div className="flex flex-col sm:flex-row md:flex-col gap-2 bg-slate-950/70 border border-slate-700/60 p-4 rounded-xl backdrop-blur-md">
+          <div className="flex flex-col sm:flex-row md:flex-col gap-2 bg-[#030407] border border-[#1558C9]/40 p-4 rounded-2xl backdrop-blur-md">
             <div className="text-xs text-slate-400">Total Registered Employers:</div>
-            <div className="text-2xl font-black text-emerald-400 font-mono">
+            <div className="text-2xl font-black text-[#D4FF24] font-mono">
               {stats.total.toLocaleString()}
             </div>
             <div className="text-[11px] text-slate-400 flex items-center gap-1.5">
-              <svg className="w-3.5 h-3.5 text-emerald-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+              <svg className="w-3.5 h-3.5 text-[#D4FF24] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                 <polyline points="20 6 9 17 4 12"/>
               </svg>
               <span>5 States + 2 UTs Covered</span>
@@ -154,19 +157,19 @@ export const SafeCompanyExplorer: React.FC<SafeCompanyExplorerProps> = ({ onSele
         </div>
 
         {/* State Breakdown Pills */}
-        <div className="mt-6 pt-5 border-t border-slate-700/60 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-7 gap-2.5">
+        <div className="mt-6 pt-5 border-t border-[#1558C9]/25 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-7 gap-2.5">
           {Object.entries(stats.breakdown).map(([stName, count]) => (
             <div
               key={stName}
               onClick={() => setSelectedState(stName)}
-              className={`p-2.5 rounded-lg border cursor-pointer transition flex flex-col justify-between ${
+              className={`p-2.5 rounded-xl border cursor-pointer transition flex flex-col justify-between ${
                 selectedState === stName
-                  ? 'bg-emerald-500/15 border-emerald-400 text-emerald-300 shadow-md shadow-emerald-500/10'
-                  : 'bg-slate-900/60 border-slate-800 text-slate-300 hover:border-slate-700 hover:bg-slate-800/60'
+                  ? 'bg-[#D4FF24] border-[#D4FF24] text-[#030407] shadow-[0_0_20px_rgba(212,255,36,0.2)]'
+                  : 'bg-[#030407] border-[#1558C9]/30 text-slate-300 hover:border-[#1558C9]/65'
               }`}
             >
-              <div className="text-[11px] font-medium truncate">{stName}</div>
-              <div className="text-sm font-bold font-mono text-white mt-1">
+              <div className={`text-[11px] font-semibold truncate ${selectedState === stName ? 'text-[#030407]' : 'text-slate-300'}`}>{stName}</div>
+              <div className={`text-sm font-bold font-mono mt-1 ${selectedState === stName ? 'text-[#030407]' : 'text-white'}`}>
                 {(count || 0).toLocaleString()}
               </div>
             </div>
@@ -175,11 +178,11 @@ export const SafeCompanyExplorer: React.FC<SafeCompanyExplorerProps> = ({ onSele
       </div>
 
       {/* Search & Filters Toolbar */}
-      <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 sm:p-6 backdrop-blur-xl shadow-xl space-y-4">
+      <div className="bg-[#080B12]/90 border border-[#1558C9]/35 rounded-2xl p-4 sm:p-6 backdrop-blur-xl shadow-xl space-y-4">
         {/* Main Search Bar */}
         <div className="flex flex-col sm:flex-row gap-3">
           <div className="relative flex-1">
-            <span className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+            <span className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[#1558C9]">
               <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <circle cx="11" cy="11" r="8"/>
                 <path d="m21 21-4.35-4.35"/>
@@ -190,12 +193,12 @@ export const SafeCompanyExplorer: React.FC<SafeCompanyExplorerProps> = ({ onSele
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search by Company Name (e.g. Zoho, Infosys) or 21-digit CIN..."
-              className="w-full pl-10 pr-10 py-3 bg-slate-950/80 border border-slate-700/80 rounded-xl text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-emerald-400 focus:ring-2 focus:ring-emerald-400/20 transition"
+              className="w-full pl-10 pr-10 py-3 bg-[#030407] border border-[#1558C9]/35 rounded-xl text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-[#D4FF24] focus:ring-2 focus:ring-[#D4FF24]/20 transition"
             />
             {query && (
               <button
                 onClick={() => setQuery('')}
-                className="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-200"
+                className="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-white"
               >
                 <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M18 6 6 18"/>
@@ -209,10 +212,10 @@ export const SafeCompanyExplorer: React.FC<SafeCompanyExplorerProps> = ({ onSele
           <select
             value={selectedState}
             onChange={(e) => setSelectedState(e.target.value)}
-            className="px-4 py-3 bg-slate-950/80 border border-slate-700/80 rounded-xl text-sm text-slate-200 focus:outline-none focus:border-emerald-400 transition"
+            className="px-4 py-3 bg-[#030407] border border-[#1558C9]/35 rounded-xl text-sm text-slate-200 focus:outline-none focus:border-[#D4FF24] transition"
           >
             {SOUTH_STATES.map((st) => (
-              <option key={st.id} value={st.id} className="bg-slate-900 text-slate-200">
+              <option key={st.id} value={st.id} className="bg-[#080B12] text-slate-200">
                 {st.name}
               </option>
             ))}
@@ -222,17 +225,17 @@ export const SafeCompanyExplorer: React.FC<SafeCompanyExplorerProps> = ({ onSele
           <select
             value={selectedStatus}
             onChange={(e) => setSelectedStatus(e.target.value)}
-            className="px-4 py-3 bg-slate-950/80 border border-slate-700/80 rounded-xl text-sm text-slate-200 focus:outline-none focus:border-emerald-400 transition"
+            className="px-4 py-3 bg-[#030407] border border-[#1558C9]/35 rounded-xl text-sm text-slate-200 focus:outline-none focus:border-[#D4FF24] transition"
           >
-            <option value="Active" className="bg-slate-900">Active Companies Only</option>
-            <option value="All" className="bg-slate-900">All Registry Statuses</option>
+            <option value="Active" className="bg-[#080B12]">Active Companies Only</option>
+            <option value="All" className="bg-[#080B12]">All Registry Statuses</option>
           </select>
         </div>
 
         {/* Popular Quick-Search Tags */}
         <div className="flex flex-wrap items-center gap-1.5 text-xs text-slate-400 pt-1">
           <span className="font-semibold text-slate-300 mr-1 flex items-center gap-1">
-            <svg className="w-3.5 h-3.5 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <svg className="w-3.5 h-3.5 text-[#D4FF24]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
             </svg>
             Quick Picks:
@@ -241,7 +244,7 @@ export const SafeCompanyExplorer: React.FC<SafeCompanyExplorerProps> = ({ onSele
             <button
               key={pick}
               onClick={() => setQuery(pick)}
-              className="px-2.5 py-1 bg-slate-800/80 hover:bg-slate-700 border border-slate-700/60 rounded-lg text-slate-300 hover:text-emerald-300 transition"
+              className="px-2.5 py-1 bg-[#030407] hover:bg-[#1558C9]/20 border border-[#1558C9]/30 hover:border-[#D4FF24]/50 rounded-lg text-slate-300 hover:text-[#D4FF24] transition"
             >
               {pick}
             </button>
@@ -257,7 +260,7 @@ export const SafeCompanyExplorer: React.FC<SafeCompanyExplorerProps> = ({ onSele
               <span>Searching official records...</span>
             ) : query ? (
               <span>
-                Found <strong className="text-emerald-400 font-mono">{totalMatches.toLocaleString()}</strong> verified matching companies
+                Found <strong className="text-[#D4FF24] font-mono">{totalMatches.toLocaleString()}</strong> verified matching companies
               </span>
             ) : (
               <span>
@@ -266,18 +269,18 @@ export const SafeCompanyExplorer: React.FC<SafeCompanyExplorerProps> = ({ onSele
             )}
           </div>
           {selectedState !== 'All' && (
-            <span className="text-emerald-400 font-medium">Filtering: {selectedState}</span>
+            <span className="text-[#D4FF24] font-medium">Filtering: {selectedState}</span>
           )}
         </div>
 
         {loading ? (
           <div className="py-16 text-center space-y-3">
-            <div className="w-10 h-10 border-4 border-emerald-500/30 border-t-emerald-400 rounded-full animate-spin mx-auto"></div>
+            <div className="w-10 h-10 border-4 border-[#1558C9]/30 border-t-[#D4FF24] rounded-full animate-spin mx-auto"></div>
             <p className="text-sm text-slate-400">Scanning 8 Lakh MCA South Indian company records...</p>
           </div>
         ) : companies.length === 0 ? (
-          <div className="py-16 text-center bg-slate-900/50 border border-slate-800 rounded-2xl p-8 space-y-3">
-            <div className="w-12 h-12 mx-auto rounded-full bg-slate-800/80 border border-slate-700 flex items-center justify-center text-slate-400">
+          <div className="py-16 text-center bg-[#080B12]/70 border border-[#1558C9]/30 rounded-2xl p-8 space-y-3">
+            <div className="w-12 h-12 mx-auto rounded-full bg-[#030407] border border-[#1558C9]/40 flex items-center justify-center text-[#D4FF24]">
               <svg className="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <circle cx="11" cy="11" r="8"/>
                 <path d="m21 21-4.35-4.35"/>
@@ -294,14 +297,14 @@ export const SafeCompanyExplorer: React.FC<SafeCompanyExplorerProps> = ({ onSele
             {companies.map((comp, idx) => (
               <div
                 key={comp.cin || idx}
-                className="bg-slate-900/80 border border-slate-800 hover:border-slate-700 rounded-xl p-4 sm:p-5 transition hover:shadow-lg hover:shadow-emerald-500/5 flex flex-col justify-between space-y-3 group"
+                className="bg-[#080B12]/90 border border-[#1558C9]/30 hover:border-[#D4FF24]/50 rounded-2xl p-4 sm:p-5 transition hover:shadow-lg hover:shadow-[#1558C9]/15 flex flex-col justify-between space-y-3 group"
               >
                 <div className="space-y-2">
                   <div className="flex items-start justify-between gap-2">
-                    <h3 className="text-sm sm:text-base font-bold text-white group-hover:text-emerald-300 transition line-clamp-2">
+                    <h3 className="text-sm sm:text-base font-bold text-white group-hover:text-[#D4FF24] transition line-clamp-2">
                       {comp.company_name}
                     </h3>
-                    <span className="shrink-0 inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 rounded-full">
+                    <span className="shrink-0 inline-flex items-center gap-1 text-[10px] font-bold px-2.5 py-0.5 bg-[#D4FF24]/10 text-[#D4FF24] border border-[#D4FF24]/35 rounded-full">
                       <svg className="w-2.5 h-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
                         <polyline points="20 6 9 17 4 12"/>
                       </svg>
@@ -319,23 +322,23 @@ export const SafeCompanyExplorer: React.FC<SafeCompanyExplorerProps> = ({ onSele
                       {comp.state}
                     </span>
 
-                    <span className="px-2 py-0.5 rounded-md bg-slate-800 border border-slate-700 text-slate-300 text-[11px]">
-                      Status: <strong className="text-emerald-400">{comp.status || 'Active'}</strong>
+                    <span className="px-2 py-0.5 rounded-md bg-[#030407] border border-[#1558C9]/30 text-slate-300 text-[11px]">
+                      Status: <strong className="text-[#D4FF24]">{comp.status || 'Active'}</strong>
                     </span>
                   </div>
 
                   {/* CIN with copy button */}
                   {comp.cin && comp.cin !== 'N/A' && (
-                    <div className="flex items-center justify-between bg-slate-950/60 border border-slate-800/80 rounded-lg px-3 py-1.5 text-xs">
+                    <div className="flex items-center justify-between bg-[#030407] border border-[#1558C9]/30 rounded-lg px-3 py-1.5 text-xs">
                       <span className="text-slate-400 font-mono text-[11px]">CIN: {comp.cin}</span>
                       <button
                         onClick={() => handleCopyCin(comp.cin)}
-                        className="text-slate-400 hover:text-emerald-400 text-[11px] transition flex items-center gap-1"
+                        className="text-slate-400 hover:text-[#D4FF24] text-[11px] transition flex items-center gap-1"
                         title="Copy CIN"
                       >
                         {copiedCin === comp.cin ? (
                           <>
-                            <svg className="w-3 h-3 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                            <svg className="w-3 h-3 text-[#D4FF24]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                               <polyline points="20 6 9 17 4 12"/>
                             </svg>
                             Copied
@@ -358,9 +361,9 @@ export const SafeCompanyExplorer: React.FC<SafeCompanyExplorerProps> = ({ onSele
                 {onSelectCompany && (
                   <button
                     onClick={() => onSelectCompany(comp.company_name, comp.cin)}
-                    className="w-full mt-2 py-2 px-3 bg-slate-800/80 hover:bg-emerald-600 hover:text-slate-950 text-slate-300 border border-slate-700/80 hover:border-emerald-400 rounded-lg text-xs font-semibold transition flex items-center justify-center gap-1.5"
+                    className="w-full mt-2 py-2.5 px-3 bg-[#030407] hover:bg-[#D4FF24] hover:text-[#030407] text-slate-200 border border-[#1558C9]/40 hover:border-[#D4FF24] rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 group/btn"
                   >
-                    <svg className="w-3.5 h-3.5 text-cyan-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <svg className="w-3.5 h-3.5 text-[#D4FF24] group-hover/btn:text-[#030407]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                       <circle cx="12" cy="12" r="10"/>
                       <polyline points="12 6 12 12 14 14"/>
                     </svg>
