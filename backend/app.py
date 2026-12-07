@@ -1697,10 +1697,11 @@ class SafeRedirectHandler(urllib.request.HTTPRedirectHandler):
 FEE_KEYWORDS_REGEX = re.compile(
     r'\b(?:'
     r'registration\s+fee|training\s+fee|security\s+deposit|laptop\s+deposit|caution\s+deposit|'
-    r'courier\s+charges?|stamp\s+paper|refundable\s+(?:fee|deposit|amount)|processing\s+fee|'
+    r'courier\s+charges?|refundable\s+(?:fee|deposit|amount)|processing\s+fee|'
     r'documentation\s+fee|medical\s+(?:checkup|test)\s+fee|id\s+card\s+fee|uniform\s+fee|'
     r'bank\s+verification\s+fee|joining\s+kit\s+charge|pay\s+(?:rs\.?|inr|₹|\$)\s*\d+|'
-    r'deposit\s+(?:rs\.?|inr|₹|\$)\s*\d+|send\s+money|transfer\s+to\s+upi|gpay|phonepe|paytm'
+    r'deposit\s+(?:rs\.?|inr|₹|\$)\s*\d+|send\s+money|transfer\s+to\s+upi|gpay|phonepe|paytm|'
+    r'(?:pay|deposit|transfer|charge|fee)[^.\n]{0,40}\bstamp\s+paper|\bstamp\s+paper\s+(?:fee|charge|charges|deposit|cost|amount)'
     r')\b',
     re.IGNORECASE
 )
@@ -1776,8 +1777,16 @@ def analyze_offer_letter_text(raw_text: str) -> dict:
     risk_score = 0
     credibility_bonus = 0
 
-    # 1. Look for fee demands (The #1 definitive signature of job offer fraud)
-    fee_matches = list(set(FEE_KEYWORDS_REGEX.findall(text_lower)))
+    # 1. Look for fee demands (The #1 definitive signature of job offer fraud, context-filtered for zero-fee policy negations)
+    fee_negation_phrases = ('does not charge any fee', 'do not charge any fee', 'no fee from candidates', 'never charge', 'zero fee', 'free of cost', 'birth affidavit')
+    fee_matches = []
+    for fm in FEE_KEYWORDS_REGEX.finditer(text_lower):
+        f_ctx = text_lower[max(0, fm.start() - 140):min(len(text_lower), fm.end() + 140)]
+        if any(np_phrase in f_ctx for np_phrase in fee_negation_phrases):
+            continue
+        matched_str = fm.group(0).strip()
+        if matched_str not in fee_matches:
+            fee_matches.append(matched_str)
     if fee_matches:
         risk_score += 55
         red_flags.append(f"Financial demand detected: References upfront payment/deposit keywords ({', '.join(fee_matches[:4])})")
@@ -1811,9 +1820,22 @@ def analyze_offer_letter_text(raw_text: str) -> dict:
         credibility_bonus += 20
         green_flags.append(f"Official corporate email domain verified ({corporate_emails[0]}).")
 
-    # 3. Urgency and threats
+    # 3. Urgency and threats (context-aware to avoid flagging standard HR asset-return/NDA/conduct clauses)
     urgent_keywords = ['within 24 hours', 'immediate payment', 'legal action', 'court notice', 'police complaint', 'forfeit offer', 'non-refundable']
-    urgent_found = [uk for uk in urgent_keywords if uk in text_lower]
+    hr_policy_terms = ('return of property', 'company property', 'company assets', 'all assets', 'confidentiality', 'proprietary', 'resignation', 'termination', 'misconduct', 'code of conduct', 'salary deductions', 'law enforcement')
+    extortion_terms = ('pay', 'fee', 'deposit', 'upi', 'gpay', 'phonepe', 'paytm', 'transfer', 'within 24 hours', 'immediate payment', 'refundable')
+    urgent_found = []
+    for uk in urgent_keywords:
+        matched_real = False
+        for um in re.finditer(re.escape(uk), text_lower):
+            if uk in ('legal action', 'court notice', 'police complaint'):
+                u_ctx = text_lower[max(0, um.start() - 220):min(len(text_lower), um.end() + 160)]
+                if any(hp in u_ctx for hp in hr_policy_terms) and not any(et in u_ctx for et in extortion_terms):
+                    continue
+            matched_real = True
+            break
+        if matched_real:
+            urgent_found.append(uk)
     if urgent_found:
         risk_score += 25
         red_flags.append(f"High-pressure / coercive language detected: '{', '.join(urgent_found)}'")
@@ -1841,18 +1863,22 @@ def analyze_offer_letter_text(raw_text: str) -> dict:
     extracted_title = ""
 
     comp_patterns = [
-        r'(?:welcome\s+you\s+to|offer\s+from|employment\s+with)\s+([A-Z][a-zA-Z0-9&.,\s]{2,55}?(?:Pvt\.?\s*Ltd\.?|Private\s+Limited|Limited|Corporation|Enterprises|Technologies|Solutions))',
-        r'([A-Z][a-zA-Z0-9&.,\s]{2,50}?(?:Pvt\.?\s*Ltd\.?|Private\s+Limited|Limited|Corporation|Enterprises|Technologies|Solutions))'
+        r'(?:position\s+(?:of|for)\s+[A-Za-z0-9\s/&-]{2,45}?\s+at|welcome\s+you\s+to|offer\s+from|employment\s+with)\s+([A-Z][a-zA-Z0-9&.,\s-]{2,60}?(?:Pvt\.?\s*Ltd\.?|Private\s+Limited|Limited|Corporation|Enterprises|Technologies|Solutions|Inc\.?|LLC|LLP)(?:\s+(?:LLC|LLP|Inc\.?|Pvt\.?\s*Ltd\.?))?)',
+        r'([A-Z][a-zA-Z0-9&.,\s-]{2,50}?(?:Pvt\.?\s*Ltd\.?|Private\s+Limited|Limited|Corporation|Enterprises|Technologies|Solutions|Inc\.?|LLC|LLP)(?:\s+(?:LLC|LLP|Inc\.?|Pvt\.?\s*Ltd\.?))?)'
     ]
-    for cp in comp_patterns:
+    for idx_cp, cp in enumerate(comp_patterns):
         cm = re.search(cp, clean_text[:2500])
-        if cm and not any(w in cm.group(1).lower() for w in ['offer', 'employment', 'confidential', 'annexure', 'dear', 'effective']):
-            extracted_company = cm.group(1).strip()
-            break
+        if cm:
+            cand_comp = cm.group(1).strip()
+            if idx_cp > 0 and re.search(r'\s+at\s+', cand_comp, re.IGNORECASE):
+                cand_comp = re.split(r'\s+at\s+', cand_comp, maxsplit=1, flags=re.IGNORECASE)[-1].strip()
+            if not any(w in cand_comp.lower() for w in ['offer', 'employment', 'confidential', 'annexure', 'dear', 'effective']):
+                extracted_company = cand_comp
+                break
 
     if not extracted_company:
         for line in lines[:10]:
-            if len(line) < 60 and any(w in line.lower() for w in ['ltd', 'private', 'pvt', 'inc', 'technologies', 'solutions', 'corporation', 'services', 'systems', 'consultancy', 'enterprises']):
+            if len(line) < 60 and any(w in line.lower() for w in ['ltd', 'private', 'pvt', 'inc', 'llc', 'llp', 'technologies', 'solutions', 'corporation', 'services', 'systems', 'consultancy', 'enterprises']):
                 extracted_company = line
                 break
     if not extracted_company and lines:
@@ -1863,9 +1889,12 @@ def analyze_offer_letter_text(raw_text: str) -> dict:
         if not extracted_company:
             extracted_company = lines[0][:50]
 
-    role_pattern = re.search(r'(?:designation\s+(?:will\s+be|is)|role\s*:|position\s*(?:of|:))\s*([A-Za-z\s/&-]{3,50}?)(?:,\s*G\d+|\s*-\s*Analyst|\s+contributing|\.|\n)', clean_text, re.IGNORECASE)
+    role_pattern = re.search(r'(?:designation\s+(?:will\s+be|is)|role\s*:|position\s*(?:of|:))\s*([A-Za-z0-9\s/&-]{3,50}?)(?:\s+(?:at|in|with)\s+|,\s*G\d+|\s*-\s*Analyst|\s+contributing|\.|\n)', clean_text, re.IGNORECASE)
+    header_role_m = re.search(r'(?:offer\s+of\s+employment|provisional\s+letter\s+of\s+offer)\s*[:\-—]\s*([A-Za-z][A-Za-z0-9\s/&-]{2,45}?)(?:\s+(?:at|in|with|for)\s+|\s+Reference\b|\s+Date\b|\n|\.|,)', clean_text[:1200], re.IGNORECASE)
     if role_pattern and len(role_pattern.group(1).strip()) > 3:
         extracted_title = role_pattern.group(1).strip()
+    elif header_role_m and len(header_role_m.group(1).strip()) > 3:
+        extracted_title = header_role_m.group(1).strip()
     else:
         for line in lines[:15]:
             pos_m = re.search(r'(?:position|role|designation|post)\s+(?:of\s+)?([a-zA-Z\s/&-]+?)(?:\s+(?:at|in|with|for)\s+.*|$)', line, re.IGNORECASE)
@@ -1879,7 +1908,7 @@ def analyze_offer_letter_text(raw_text: str) -> dict:
     # Clean extracted company name and title
     extracted_company = re.sub(r'^(?:offer\s+of\s+employment|appointment\s+letter|letter\s+of\s+intent|job\s+offer)\s*[-:]*\s*', '', extracted_company, flags=re.IGNORECASE).strip()
     extracted_title = re.sub(r'^(?:your\s+designation\s+(?:will\s+be|is)\s*|position\s*[:\-]*\s*(?:of\s+)?|role\s*[:\-]*\s*|designation\s*[:\-]*\s*)', '', extracted_title, flags=re.IGNORECASE).strip()
-    extracted_title = re.sub(r'\s+(?:at|in|with)\s+.*$', '', extracted_title, flags=re.IGNORECASE).strip()
+    extracted_title = re.sub(r'\s+(?:at|in|with)(?:\s+.*)?$', '', extracted_title, flags=re.IGNORECASE).strip()
 
     # Extract Location
     detected_location = "India (Metro / Corporate)"
@@ -1911,12 +1940,24 @@ def analyze_offer_letter_text(raw_text: str) -> dict:
     salary_match = re.findall(r'(?:ctc|salary|stipend|package|inr|rs\.?|₹)\s*[:\-]?\s*([0-9,]+(?:\s*(?:lpa|per\s+month|pm|per\s+annum|lac|lakh|lakhs))?)', clean_text, re.IGNORECASE)
     extracted_salary = salary_match[0] if salary_match else "Not explicitly specified"
 
-    # Deep Base / Bonus / Signing / Stocks Extraction
-    base_m = re.search(r'(?:basic|base)\s*(?:salary|pay)?\s*(?:will\s+be|is|:|-)?\s*(?:rs\.?|inr|₹)?\s*([0-9.,]+(?:\s*(?:lakhs?|lpa|k|pm|per\s+month|per\s+annum))?)', clean_text, re.IGNORECASE)
-    raw_base = base_m.group(1).strip() if base_m else ""
+    # Deep Base / Bonus / Signing / Stocks Extraction (handles Monthly | Annual two-column tables cleanly)
+    def _pick_annual_raw(match_obj, default_val=""):
+        if not match_obj:
+            return default_val
+        v1 = match_obj.group(1).strip()
+        v2 = match_obj.group(2).strip() if match_obj.lastindex and match_obj.lastindex >= 2 and match_obj.group(2) else ""
+        if v2:
+            n1 = parse_salary_value_to_lakhs(v1)
+            n2 = parse_salary_value_to_lakhs(v2)
+            if n2 > n1 and 'lpa' not in v1.lower() and 'lakh' not in v1.lower():
+                return v2
+        return v1
 
-    bonus_m = re.search(r'(?:performance\s+bonus|annual\s+bonus|variable\s+pay|statutory\s+bonus|bonus)\s*(?:will\s+be|is|:|-)?\s*(?:rs\.?|inr|₹)?\s*([0-9.,]+(?:\s*(?:lakhs?|lpa|k))?|nil|none|n/?a|0)', clean_text, re.IGNORECASE)
-    raw_bonus = bonus_m.group(1).strip() if bonus_m else "NIL"
+    base_m = re.search(r'(?:basic|base)\s*(?:salary|pay)?\s*(?:will\s+be|is|:|-)?\s*(?:rs\.?|inr|₹)?\s*([0-9.,]+(?:\s*(?:lakhs?|lpa|k|pm|per\s+month|per\s+annum))?)(?:[ \t]+(?:rs\.?|inr|₹)?\s*([0-9.,]+(?:\s*(?:lakhs?|lpa|k|pm|per\s+month|per\s+annum))?))?', clean_text, re.IGNORECASE)
+    raw_base = _pick_annual_raw(base_m, "")
+
+    bonus_m = re.search(r'(?:variable\s*(?:/\s*performance)?\s*pay|performance\s+bonus|annual\s+bonus|statutory\s+bonus|bonus)\s*(?:will\s+be|is|:|-)?\s*(?:rs\.?|inr|₹)?\s*([0-9.,]+(?:\s*(?:lakhs?|lpa|k))?|nil|none|n/?a|0)(?:[ \t]+(?:rs\.?|inr|₹)?\s*([0-9.,]+(?:\s*(?:lakhs?|lpa|k))?))?', clean_text, re.IGNORECASE)
+    raw_bonus = _pick_annual_raw(bonus_m, "NIL")
 
     signing_m = re.search(r'(?:signing|joining)\s*bonus\s*(?:will\s+be|is|:|-)?\s*(?:rs\.?|inr|₹)?\s*([0-9.,]+(?:\s*(?:lakhs?|lpa|k))?|nil|none|n/?a|0)', clean_text, re.IGNORECASE)
     raw_signing = signing_m.group(1).strip() if signing_m else "NIL"
@@ -1924,14 +1965,20 @@ def analyze_offer_letter_text(raw_text: str) -> dict:
     stocks_m = re.search(r'(?:total\s+stocks|stocks|esops?|equity|rsu)\s*(?:will\s+be|is|:|-)?\s*(?:rs\.?|inr|₹|\$)?\s*([0-9.,]+(?:\s*(?:lakhs?|lpa|usd|k))?|nil|none|n/?a|0)', clean_text, re.IGNORECASE)
     raw_stocks = stocks_m.group(1).strip() if stocks_m else "NIL"
 
-    ctc_m = re.search(r'(?:annual\s+ctc|total\s+ctc|cost\s+to\s+company|ctc|annual\s+salary|package|gross\s+annual)\s*(?:will\s+be|is|:|-)?\s*(?:rs\.?|inr|₹)?\s*([0-9.,]+(?:\s*(?:lakhs?|lpa|lac|lakhs|per\s+annum))?)', clean_text, re.IGNORECASE)
-    raw_ctc = ctc_m.group(1).strip() if ctc_m else (extracted_salary if extracted_salary != "Not explicitly specified" else "")
+    ctc_m = re.search(r'(?:annual\s+cost\s+to\s+company(?:\s*\(ctc\))?|cost\s+to\s+company(?:\s*\(ctc\))?|annual\s+ctc|total\s+ctc|ctc|annual\s+salary|package|gross\s+annual)\s*(?:will\s+be|is|:|-)?\s*(?:rs\.?|inr|₹)?\s*([0-9.,]+(?:\s*(?:lakhs?|lpa|lac|lakhs|per\s+annum))?)(?:[ \t]+(?:rs\.?|inr|₹)?\s*([0-9.,]+(?:\s*(?:lakhs?|lpa|lac|lakhs|per\s+annum))?))?', clean_text, re.IGNORECASE)
+    raw_ctc = _pick_annual_raw(ctc_m, extracted_salary if extracted_salary != "Not explicitly specified" else "")
 
     base_num = parse_salary_value_to_lakhs(raw_base)
     ctc_num = parse_salary_value_to_lakhs(raw_ctc)
     bonus_num = parse_salary_value_to_lakhs(raw_bonus)
     signing_num = parse_salary_value_to_lakhs(raw_signing)
     stocks_num = parse_salary_value_to_lakhs(raw_stocks)
+
+    # Convert obvious monthly base figures into annualized base when an annual CTC is present
+    if base_num > 0 and base_num < 1.2 and ctc_num >= 2.0:
+        annualized_base = round(base_num * 12, 2)
+        if 0.2 <= (annualized_base / ctc_num) <= 0.98:
+            base_num = annualized_base
 
     # Derive missing values with reasonable logic
     if ctc_num == 0.0 and base_num > 0.0:
@@ -1954,10 +2001,19 @@ def analyze_offer_letter_text(raw_text: str) -> dict:
             bench = v
             break
 
-    # Calculate Salary Gap vs Market Median
-    ref_base = base_num if base_num > 0 else (ctc_num if ctc_num > 0 else 0.0)
-    if ref_base > 0:
-        gap_percent = round(((ref_base - bench['median_base']) / bench['median_base']) * 100)
+    # Calculate Salary Gap vs Market Median (compare CTC vs median_ctc when CTC is specified so statutory Basic breakdowns don't distort)
+    if ctc_num > 0:
+        ref_pkg = ctc_num
+        ref_median = bench.get('median_ctc', bench['median_base'])
+    elif base_num > 0:
+        ref_pkg = base_num
+        ref_median = bench['median_base']
+    else:
+        ref_pkg = 0.0
+        ref_median = bench['median_base']
+
+    if ref_pkg > 0:
+        gap_percent = round(((ref_pkg - ref_median) / ref_median) * 100)
     else:
         gap_percent = 0
 
@@ -1966,16 +2022,16 @@ def analyze_offer_letter_text(raw_text: str) -> dict:
     anomaly_severity = "NORMAL"
     anomaly_reason = f"Offered compensation aligns with competitive market standards for {bench['title']}."
 
-    if ref_base > 0 and gap_percent <= -50:
+    if ref_pkg > 0 and (ref_pkg < 1.8 or gap_percent <= -75):
         salary_anomaly_detected = True
         anomaly_severity = "CRITICAL"
-        anomaly_reason = f"CRITICAL SALARY ANOMALY: Offered package ({base_display}) is {abs(gap_percent)}% below the market median of Rs. {bench['median_base']} Lakhs. In corporate Indian enterprises like {extracted_company or 'Top MNCs'}, sub-1 LPA / sub-standard packages frequently indicate unauthorized recruitment scam operations, commission-only third parties, or fake trainee traps."
-        red_flags.append(f"Severe Compensation Anomaly: Offered base salary is {abs(gap_percent)}% below the Indian market median (Rs. {bench['median_base']}L) for {bench['title']}.")
-    elif ref_base > 0 and gap_percent <= -25:
+        anomaly_reason = f"CRITICAL SALARY ANOMALY: Offered package ({ctc_display}) is {abs(gap_percent)}% below the market median of Rs. {ref_median} Lakhs. Sub-1.8 LPA or severely below-standard packages frequently indicate unauthorized recruitment scam operations, commission-only third parties, or fake trainee traps."
+        red_flags.append(f"Severe Compensation Anomaly: Offered compensation ({ctc_display}) is {abs(gap_percent)}% below the Indian market median (Rs. {ref_median}L) for {bench['title']}.")
+    elif ref_pkg > 0 and gap_percent <= -30:
         salary_anomaly_detected = True
         anomaly_severity = "MODERATE"
-        anomaly_reason = f"Below Market Average: Offered compensation is {abs(gap_percent)}% below standard market benchmark (Rs. {bench['median_base']} Lakhs) for {bench['title']}."
-    elif ref_base > 0:
+        anomaly_reason = f"Below Market Average: Offered compensation ({ctc_display}) is {abs(gap_percent)}% below standard market median (Rs. {ref_median} Lakhs) for {bench['title']} (typical for entry-level or junior roles)."
+    elif ref_pkg > 0:
         green_flags.append(f"Compensation verified: Salary offer ({ctc_display}) is competitive and aligns with market benchmarks ({bench['title']}).")
 
     # 8. Generate 5-Point AI Offer Analysis & Negotiation Intelligence (6figr Style)
