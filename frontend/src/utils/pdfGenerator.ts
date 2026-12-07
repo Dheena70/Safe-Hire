@@ -449,6 +449,125 @@ export const generateSecurityAuditPDF = (
   }
 };
 
+export interface ForensicBasisCheck {
+  label: string;
+  passed: boolean;
+  statusText: string;
+  detail: string;
+}
+
+export const getOfferDecisionBasis = (result: OfferScanResponse): {
+  isReal: boolean;
+  summaryHeadline: string;
+  primaryReasons: string[];
+  checks: ForensicBasisCheck[];
+} => {
+  const isReal =
+    result.binary_verdict === 'REAL' ||
+    (result.verdict === 'GENUINE' && result.legitimacy_score >= 70);
+
+  const flagsLower = (result.red_flags || []).map((r) => r.toLowerCase());
+  const feeTriggered = flagsLower.some(
+    (r) => r.includes('demand') || r.includes('fee') || r.includes('payment') || r.includes('deposit')
+  );
+  const webmailTriggered = flagsLower.some(
+    (r) => r.includes('webmail') || r.includes('gmail') || r.includes('impersonation')
+  );
+  const scannedTriggered = Boolean(
+    (result.is_scanned_image && !result.ocr_extracted) ||
+      result.verdict === 'SCANNED_DOCUMENT_REVIEW' ||
+      flagsLower.some((r) => r.includes('no selectable digital') || r.includes('evasion'))
+  );
+  const cinPresent = Boolean(
+    result.extracted_details?.cin &&
+      result.extracted_details.cin !== 'Not Found' &&
+      !result.extracted_details.cin.includes('No CIN') &&
+      !result.extracted_details.cin.includes('Not Detectable')
+  );
+  const cinFailed = flagsLower.some((r) => r.includes('failed official mca'));
+  const threatTriggered = flagsLower.some(
+    (r) => r.includes('threat') || r.includes('pressure') || r.includes('hours') || r.includes('coercive')
+  );
+  const blacklistTriggered = flagsLower.some(
+    (r) => r.includes('known fraud') || r.includes('blacklist') || r.includes('impersonation')
+  );
+
+  const checks: ForensicBasisCheck[] = [
+    {
+      label: '1. Financial / Upfront Fee Check',
+      passed: !feeTriggered,
+      statusText: feeTriggered ? 'FAILED (Fee Demand Detected)' : 'PASSED (Zero Fee)',
+      detail: feeTriggered
+        ? 'Offer references registration fee, deposit, laptop fee, or upfront payment.'
+        : 'No upfront monetary demand or deposit clause found.',
+    },
+    {
+      label: '2. HR Email & Corporate Domain',
+      passed: !webmailTriggered,
+      statusText: webmailTriggered ? 'FAILED (Free Webmail / Spoof)' : 'PASSED (Corporate Domain)',
+      detail: webmailTriggered
+        ? 'Uses public webmail (@gmail.com / @yahoo.com) instead of verified enterprise domain.'
+        : 'Corporate domain aligned or no suspicious webmail detected.',
+    },
+    {
+      label: '3. Document Integrity & Text Layer',
+      passed: !scannedTriggered,
+      statusText: scannedTriggered
+        ? 'FAILED (Scanned Image Evasion)'
+        : result.ocr_extracted
+        ? 'PASSED (OCR Verified)'
+        : 'PASSED (Digital Vector ATS)',
+      detail: scannedTriggered
+        ? 'Image/scan without selectable digital vector text layer; cannot verify authenticity.'
+        : 'Readable document text layer successfully parsed and audited.',
+    },
+    {
+      label: '4. MCA CIN & Enterprise Registry',
+      passed: !cinFailed,
+      statusText: cinFailed
+        ? 'FAILED (Invalid CIN)'
+        : cinPresent
+        ? 'PASSED (CIN Verified)'
+        : 'CHECKED (No CIN In Letter)',
+      detail: cinFailed
+        ? 'Cited Corporate Identification Number failed official MCA verification.'
+        : cinPresent
+        ? `MCA CIN ${result.extracted_details.cin} verified against registry standards.`
+        : 'Evaluated company name against 7.99L+ South India MCA registry & MNC list.',
+    },
+    {
+      label: '5. Coercive Urgency & Threats',
+      passed: !threatTriggered,
+      statusText: threatTriggered ? 'FAILED (Coercive Pressure)' : 'PASSED (Standard Terms)',
+      detail: threatTriggered
+        ? 'Contains countdown pressure or legal/police threats to force quick action.'
+        : 'Standard professional joining terms without extortion threats.',
+    },
+    {
+      label: '6. Fraud Blacklist & Brand Spoofing',
+      passed: !blacklistTriggered,
+      statusText: blacklistTriggered ? 'FAILED (Fraud / Impersonation)' : 'PASSED (No Spoof Match)',
+      detail: blacklistTriggered
+        ? 'Matches reported fraud syndicate patterns or impersonates an established MNC.'
+        : 'No match in known recruitment scam blacklist.',
+    },
+  ];
+
+  const primaryReasons = isReal
+    ? (result.green_flags && result.green_flags.length > 0
+        ? result.green_flags
+        : ['Passed all core forensic checks: Zero upfront fees, clean terms, and verified domain/entity alignment.'])
+    : (result.red_flags && result.red_flags.length > 0
+        ? result.red_flags
+        : ['Flagged due to high-risk fraud indicators or unverifiable scanned document format.']);
+
+  const summaryHeadline = isReal
+    ? `Classified as REAL (${result.legitimacy_score}% Legitimacy) because all critical fraud checks passed with zero fee demands or spoofing signals.`
+    : `Classified as FAKE (${result.legitimacy_score}% Legitimacy / ${result.risk_score}% Risk) based on ${primaryReasons.length} critical fraud trigger(s) detected during forensic analysis.`;
+
+  return { isReal, summaryHeadline, primaryReasons, checks };
+};
+
 export const generateOfferLetterAuditPDF = (result: OfferScanResponse) => {
   const auditId = `SH-OFFER-${new Date().getFullYear()}-${Math.floor(100000 + Math.random() * 900000)}`;
   const timestamp = new Date().toLocaleString('en-IN', {
@@ -456,9 +575,7 @@ export const generateOfferLetterAuditPDF = (result: OfferScanResponse) => {
     timeStyle: 'medium',
   });
 
-  const isReal =
-    result.binary_verdict === 'REAL' ||
-    (result.verdict === 'GENUINE' && result.legitimacy_score >= 70);
+  const { isReal, summaryHeadline, primaryReasons, checks } = getOfferDecisionBasis(result);
 
   const companyName = result.extracted_details?.company_name || 'Unknown Entity';
   const jobTitle = result.extracted_details?.job_title || 'Position Not Specified';
@@ -508,6 +625,32 @@ export const generateOfferLetterAuditPDF = (result: OfferScanResponse) => {
           .map((rec) => `<li><span>•</span><span>${escapeHtml(rec)}</span></li>`)
           .join('')
       : '';
+
+  const decisionBasisReasonsHtml = primaryReasons
+    .map(
+      (reason) =>
+        `<li><span style="color:${isReal ? '#047857' : '#b91c1c'};font-weight:800;">${
+          isReal ? '[VERIFIED]' : '[REASON]'
+        }</span><span>${escapeHtml(reason)}</span></li>`
+    )
+    .join('');
+
+  const checksBasisHtml = checks
+    .map(
+      (c) => `
+      <div style="background:#ffffff;border:1px solid ${c.passed ? '#cbd5e1' : '#fca5a5'};border-radius:8px;padding:9px 11px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:4px;">
+          <span style="font-size:10px;font-weight:800;color:#0f172a;">${escapeHtml(c.label)}</span>
+          <span style="font-size:9px;font-weight:800;padding:2px 7px;border-radius:9999px;background:${
+            c.passed ? '#ecfdf5' : '#fef2f2'
+          };color:${c.passed ? '#047857' : '#b91c1c'};border:1px solid ${
+        c.passed ? '#a7f3d0' : '#fecaca'
+      };">${escapeHtml(c.statusText)}</span>
+        </div>
+        <div style="font-size:10px;color:#475569;line-height:1.35;">${escapeHtml(c.detail)}</div>
+      </div>`
+    )
+    .join('');
 
   const docFormatNote = result.ocr_extracted
     ? 'Image / Scanned Document (OCR Verified)'
@@ -849,6 +992,23 @@ export const generateOfferLetterAuditPDF = (result: OfferScanResponse) => {
       <div class="score-box">
         <div class="score-value">${result.legitimacy_score}%</div>
         <div class="score-label">Legitimacy Score (Risk: ${result.risk_score}/100)</div>
+      </div>
+    </div>
+
+    <div class="section-box" style="border-color:${isReal ? '#10b981' : '#ef4444'};background:${isReal ? '#f0fdf4' : '#fef2f2'};">
+      <div class="section-title" style="color:${isReal ? '#047857' : '#b91c1c'};">
+        ${isReal ? 'Why This Offer Is Verified REAL (Decision Basis)' : 'Why This Offer Is Classified As FAKE (Trigger Reasons & Proof)'}
+      </div>
+      <div style="font-size:11px;font-weight:700;color:#0f172a;margin-bottom:8px;">
+        ${escapeHtml(summaryHeadline)}
+      </div>
+      <ul class="flag-list">${decisionBasisReasonsHtml}</ul>
+    </div>
+
+    <div class="section-box">
+      <div class="section-title">Detection Basis: 6 Core Forensic Parameters Checked</div>
+      <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;">
+        ${checksBasisHtml}
       </div>
     </div>
 

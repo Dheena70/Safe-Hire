@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import Tesseract from 'tesseract.js';
 import { scanOfferLetter, OfferScanResponse, describeApiError } from '../services/api';
-import { generateOfferLetterAuditPDF } from '../utils/pdfGenerator';
+import { generateOfferLetterAuditPDF, getOfferDecisionBasis } from '../utils/pdfGenerator';
 import { ResumeScorer } from './ResumeScorer';
 
 interface Props {
@@ -174,9 +174,7 @@ export const OfferLetterScanner: React.FC<Props> = ({ initialDocumentType = 'off
 
   const handleDownloadTextReport = () => {
     if (!result) return;
-    const isReal =
-      result.binary_verdict === 'REAL' ||
-      (result.verdict === 'GENUINE' && result.legitimacy_score >= 70);
+    const { isReal, summaryHeadline, primaryReasons, checks } = getOfferDecisionBasis(result);
     const companyName = result.extracted_details?.company_name || 'Unknown Entity';
     const jobTitle = result.extracted_details?.job_title || 'Position Not Specified';
 
@@ -204,6 +202,17 @@ Status Label:      ${result.status_label}
 Legitimacy Score:  ${result.legitimacy_score}%
 Risk Score:        ${result.risk_score} / 100
 OCR Extracted:     ${result.ocr_extracted ? 'Yes' : 'No'}
+
+-----------------------------------------------------
+${isReal ? 'WHY IT IS VERIFIED AS REAL (DECISION BASIS)' : 'WHY IT IS FLAGGED AS FAKE (TRIGGER REASONS & PROOF)'}
+-----------------------------------------------------
+Summary: ${summaryHeadline}
+${primaryReasons.map((reason, i) => `${i + 1}. ${reason}`).join('\n')}
+
+-----------------------------------------------------
+DETECTION BASIS: 6 FORENSIC PARAMETERS EVALUATED
+-----------------------------------------------------
+${checks.map((c) => `- ${c.label}: [${c.statusText}] -> ${c.detail}`).join('\n')}
 
 -----------------------------------------------------
 COMPENSATION & BENCHMARK SUMMARY
@@ -593,7 +602,8 @@ or pay deposits for job offers.
           </div>
         </div>
       ) : (() => {
-        const isReal = result.binary_verdict === 'REAL' || (result.verdict === 'GENUINE' && result.legitimacy_score >= 70);
+        const decisionBasis = getOfferDecisionBasis(result);
+        const isReal = decisionBasis.isReal;
         return (
           /* Results View */
           <div className="space-y-6 animate-fadeIn">
@@ -669,6 +679,80 @@ or pay deposits for job offers.
                     >
                       {isReal ? 'TRUE / VERIFIED REAL' : 'FALSE / REJECT (FAKE)'}
                     </span>
+                  </div>
+                </div>
+
+                {/* Explicit Decision Basis Summary: Why FAKE / REAL & On What Basis */}
+                <div
+                  className={`rounded-2xl p-5 border shadow-xl space-y-4 ${
+                    isReal
+                      ? 'bg-[#080B12]/95 border-[#D4FF24]/35'
+                      : 'bg-[#080B12]/95 border-rose-500/45'
+                  }`}
+                >
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[#1558C9]/20 pb-3">
+                    <div className="space-y-0.5">
+                      <span
+                        className={`text-[10px] font-black uppercase tracking-widest ${
+                          isReal ? 'text-[#D4FF24]' : 'text-rose-400'
+                        }`}
+                      >
+                        {isReal
+                          ? 'Decision Basis: Why Verified As Real'
+                          : 'Decision Basis: Why Flagged As Fake & Proof'}
+                      </span>
+                      <p className="text-xs sm:text-sm font-bold text-white">
+                        {decisionBasis.summaryHeadline}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="space-y-2">
+                    {decisionBasis.primaryReasons.slice(0, 4).map((reason, idx) => (
+                      <div
+                        key={idx}
+                        className={`p-3 rounded-xl border text-xs flex items-start gap-2.5 ${
+                          isReal
+                            ? 'bg-[#030407] border-[#D4FF24]/25 text-slate-200'
+                            : 'bg-rose-950/30 border-rose-500/30 text-rose-200'
+                        }`}
+                      >
+                        <span
+                          className={`px-1.5 py-0.5 rounded text-[10px] font-black uppercase shrink-0 mt-0.5 ${
+                            isReal
+                              ? 'bg-[#D4FF24]/15 text-[#D4FF24]'
+                              : 'bg-rose-500/20 text-rose-300'
+                          }`}
+                        >
+                          {isReal ? 'PASS' : `REASON ${idx + 1}`}
+                        </span>
+                        <span className="leading-relaxed">{reason}</span>
+                      </div>
+                    ))}
+                  </div>
+
+                  <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 pt-1">
+                    {decisionBasis.checks.map((chk, idx) => (
+                      <div
+                        key={idx}
+                        className={`p-2.5 rounded-xl border text-left ${
+                          chk.passed
+                            ? 'bg-[#030407] border-[#1558C9]/30'
+                            : 'bg-rose-950/30 border-rose-500/40'
+                        }`}
+                      >
+                        <div className="text-[10px] font-bold text-slate-400 truncate">
+                          {chk.label.replace(/^[0-9]+\.\s*/, '')}
+                        </div>
+                        <div
+                          className={`text-[10px] font-extrabold mt-1 truncate ${
+                            chk.passed ? 'text-[#D4FF24]' : 'text-rose-400'
+                          }`}
+                        >
+                          {chk.statusText}
+                        </div>
+                      </div>
+                    ))}
                   </div>
                 </div>
 
