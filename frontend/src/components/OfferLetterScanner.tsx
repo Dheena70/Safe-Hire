@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import Tesseract from 'tesseract.js';
 import { scanOfferLetter, OfferScanResponse, describeApiError } from '../services/api';
+import { generateOfferLetterAuditPDF } from '../utils/pdfGenerator';
 import { ResumeScorer } from './ResumeScorer';
 
 interface Props {
@@ -169,6 +170,98 @@ export const OfferLetterScanner: React.FC<Props> = ({ initialDocumentType = 'off
     if (fileInputRef.current) {
       fileInputRef.current.value = '';
     }
+  };
+
+  const handleDownloadTextReport = () => {
+    if (!result) return;
+    const isReal =
+      result.binary_verdict === 'REAL' ||
+      (result.verdict === 'GENUINE' && result.legitimacy_score >= 70);
+    const companyName = result.extracted_details?.company_name || 'Unknown Entity';
+    const jobTitle = result.extracted_details?.job_title || 'Position Not Specified';
+
+    const reportText = `=====================================================
+SAFE HIRE - OFFER LETTER FORENSIC AUDIT REPORT
+=====================================================
+Generated At: ${new Date().toLocaleString()}
+File Scanned: ${result.filename || 'Offer Letter Text'}
+Company Name: ${companyName}
+Role / Title: ${jobTitle}
+Location:     ${result.extracted_details?.location || 'India'}
+Offer Date:   ${result.extracted_details?.offer_date || 'Recent'}
+MCA CIN:      ${result.extracted_details?.cin || 'Not Found'}
+Recruiter Email(s): ${
+      result.extracted_details?.emails && result.extracted_details.emails.length > 0
+        ? result.extracted_details.emails.join(', ')
+        : 'None Detected'
+    }
+
+-----------------------------------------------------
+FORENSIC VERIFICATION VERDICT
+-----------------------------------------------------
+Final Verdict:     ${isReal ? 'REAL (GENUINE OFFER)' : 'FAKE (FRAUD / SCAM RISK)'}
+Status Label:      ${result.status_label}
+Legitimacy Score:  ${result.legitimacy_score}%
+Risk Score:        ${result.risk_score} / 100
+OCR Extracted:     ${result.ocr_extracted ? 'Yes' : 'No'}
+
+-----------------------------------------------------
+COMPENSATION & BENCHMARK SUMMARY
+-----------------------------------------------------
+Base Salary:       ${result.compensation?.base_salary || result.extracted_details?.salary || 'Not Specified'}
+Performance Bonus: ${result.compensation?.bonus || 'Rs. 0'}
+Signing Bonus:     ${result.compensation?.signing_bonus || 'Rs. 0'}
+Total Equity:      ${result.compensation?.total_stocks || 'Rs. 0'}
+Total CTC:         ${result.compensation?.ctc || result.extracted_details?.salary || 'Not Specified'}
+${
+  result.market_benchmark
+    ? `Market Benchmark (${result.market_benchmark.benchmark_role}): Median Base ${result.market_benchmark.median_base_display} | Median CTC ${result.market_benchmark.median_ctc_display} (${result.market_benchmark.salary_gap_percent}% vs Market)`
+    : ''
+}
+
+-----------------------------------------------------
+LEGITIMATE INDICATORS (${result.green_flags?.length ?? 0})
+-----------------------------------------------------
+${
+  result.green_flags && result.green_flags.length > 0
+    ? result.green_flags.map((g, i) => `${i + 1}. ${g}`).join('\n')
+    : 'Limited positive signals detected.'
+}
+
+-----------------------------------------------------
+RED FLAGS & SUSPICIOUS SIGNALS (${result.red_flags?.length ?? 0})
+-----------------------------------------------------
+${
+  result.red_flags && result.red_flags.length > 0
+    ? result.red_flags.map((r, i) => `${i + 1}. ${r}`).join('\n')
+    : 'No explicit fraud red flags detected.'
+}
+
+-----------------------------------------------------
+RECOMMENDED CANDIDATE ACTIONS
+-----------------------------------------------------
+${
+  result.recommendations && result.recommendations.length > 0
+    ? result.recommendations.map((rec, i) => `${i + 1}. ${rec}`).join('\n')
+    : 'Cross-verify employment formalities via the official employer portal.'
+}
+
+=====================================================
+DISCLAIMER: SAFE HIRE provides automated forensic
+risk signals for advisory purposes. Never transfer money
+or pay deposits for job offers.
+=====================================================`;
+
+    const blob = new Blob([reportText], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    const sanitizedName = companyName.replace(/[^a-z0-9]/gi, '_').toLowerCase() || 'offer_letter';
+    link.download = `safe_hire_offer_audit_${sanitizedName}.txt`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
   };
 
   if (docType === 'resume-score') {
@@ -541,11 +634,36 @@ export const OfferLetterScanner: React.FC<Props> = ({ initialDocumentType = 'off
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-2 self-stretch sm:self-auto justify-end">
+                  <div className="flex flex-wrap items-center gap-2 self-stretch sm:self-auto justify-end">
+                    <button
+                      type="button"
+                      onClick={() => generateOfferLetterAuditPDF(result)}
+                      className="px-3.5 py-2 rounded-xl text-xs font-extrabold tracking-wide text-[#030407] bg-[#D4FF24] hover:bg-[#E0FF5C] shadow-[0_0_16px_rgba(212,255,36,0.25)] transition flex items-center gap-1.5"
+                      title="Download Official PDF Forensic Report"
+                    >
+                      <svg className="w-3.5 h-3.5 text-[#030407]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                        <polyline points="7 10 12 15 17 10"/>
+                        <line x1="12" y1="15" x2="12" y2="3"/>
+                      </svg>
+                      <span>Download Report (PDF)</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleDownloadTextReport}
+                      className="px-3 py-2 rounded-xl text-xs font-bold tracking-wide text-slate-200 bg-[#030407] hover:bg-[#1558C9]/20 border border-[#1558C9]/45 transition flex items-center gap-1.5"
+                      title="Download Forensic Audit Log (.txt)"
+                    >
+                      <svg className="w-3.5 h-3.5 text-[#D4FF24]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                        <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/>
+                        <polyline points="14 2 14 8 20 8"/>
+                      </svg>
+                      <span>.TXT Log</span>
+                    </button>
                     <span
                       className={`px-4 py-2 rounded-xl text-xs font-black uppercase tracking-wider shadow-md ${
                         isReal
-                          ? 'bg-[#D4FF24] text-[#030407]'
+                          ? 'bg-[#D4FF24]/15 text-[#D4FF24] border border-[#D4FF24]/45'
                           : 'bg-rose-500 text-white animate-pulse'
                       }`}
                     >
@@ -1202,13 +1320,41 @@ export const OfferLetterScanner: React.FC<Props> = ({ initialDocumentType = 'off
             </div>
           </div>
 
-          {/* Reset Button */}
-          <div className="pt-2 text-center">
+          {/* Report Download & Reset Action Bar */}
+          <div className="pt-4 border-t border-[#1558C9]/25 flex flex-col sm:flex-row gap-3">
             <button
-              onClick={handleReset}
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#080B12] hover:bg-[#D4FF24] text-slate-200 hover:text-[#030407] text-xs font-bold tracking-wide transition-all border border-[#1558C9]/45 hover:border-[#D4FF24] shadow-md"
+              type="button"
+              onClick={() => generateOfferLetterAuditPDF(result)}
+              className="flex-1 bg-[#D4FF24] hover:bg-[#E0FF5C] text-[#030407] font-extrabold py-3.5 px-6 rounded-xl transition shadow-[0_0_20px_rgba(212,255,36,0.22)] flex items-center justify-center gap-2 text-sm"
             >
-              <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <svg className="w-4 h-4 text-[#030407]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="7 10 12 15 17 10"/>
+                <line x1="12" y1="15" x2="12" y2="3"/>
+              </svg>
+              <span>Download Official Forensic Report (PDF)</span>
+            </button>
+            <button
+              type="button"
+              onClick={handleDownloadTextReport}
+              className="px-5 py-3.5 bg-[#080B12] hover:bg-[#1558C9]/20 text-slate-200 hover:text-white font-semibold rounded-xl transition border border-[#1558C9]/45 flex items-center justify-center gap-2 text-xs"
+            >
+              <svg className="w-4 h-4 text-[#D4FF24]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <line x1="8" y1="6" x2="21" y2="6"/>
+                <line x1="8" y1="12" x2="21" y2="12"/>
+                <line x1="8" y1="18" x2="21" y2="18"/>
+                <line x1="3" y1="6" x2="3.01" y2="6"/>
+                <line x1="3" y1="12" x2="3.01" y2="12"/>
+                <line x1="3" y1="18" x2="3.01" y2="18"/>
+              </svg>
+              <span>Download Audit Log (.txt)</span>
+            </button>
+            <button
+              type="button"
+              onClick={handleReset}
+              className="inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-[#080B12] hover:bg-[#1558C9]/20 text-slate-200 hover:text-white text-xs font-bold tracking-wide transition-all border border-[#1558C9]/45 shadow-md"
+            >
+              <svg className="w-4 h-4 text-[#D4FF24]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/>
                 <path d="M21 3v5h-5"/>
                 <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/>
