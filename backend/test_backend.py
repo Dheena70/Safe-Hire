@@ -423,6 +423,100 @@ with users_lock:
     filtered = [u for u in current_users if (u.get('email') or '').lower() != "fresh_google_candidate@gmail.com"]
     save_users_list(filtered)
 
+# 18. Deep Anti-False-Positive & Anti-Evasion Regression Tests
+print("\n[Test 18] Testing Deep Regression Cases (Candidate Gmail, Lookalike Domains, Startups, Interns, Predatory Pay)...")
+limiter.requests.clear()
+
+# 18.1 Genuine Offer with Candidate Gmail + Birth Affidavit Stamp Paper + HR Asset Return Legal Clause + Non-Refundable Relocation Allowance
+genuine_complex_offer = """
+STANVORN IT SOLUTIONS LLC
+PROVISIONAL OFFER LETTER - Offer of Employment: Python Developer
+Candidate Name: Anuciya Srinivasan
+Candidate Email: anuciya.personal@gmail.com
+Dear Anuciya,
+We are pleased to offer you the position of Python Developer at Stanvorn IT Solutions LLC.
+Basic Salary: Rs. 32,825 (Monthly) / Rs. 3,93,900 (Annual)
+Annual Cost to Company (CTC): INR 6,80,000 per annum.
+You are eligible for a non-refundable relocation allowance of Rs. 25,000 upon joining.
+Documents required: Birth Affidavit on Rs. 100 stamp paper only if birth certificate is not in English.
+The Company does not charge any fee from candidates at any stage of recruitment.
+ANNEXURE A - Return of Company Property: Upon resignation or termination, you must return all Company property. Failure to do so may result in salary deductions, legal action or law enforcement reporting.
+For queries, contact Official HR Desk: alex.hr@stanvornitsolutions.com
+"""
+r_complex = client.post('/api/scan-offer-letter', json={"text": genuine_complex_offer})
+assert r_complex.status_code == 200
+d_complex = r_complex.json
+assert d_complex['binary_verdict'] == 'REAL', f"False positive on genuine complex offer! Got {d_complex['verdict']}, flags: {d_complex['red_flags']}"
+assert d_complex['extracted_details']['company_name'] == 'Stanvorn IT Solutions LLC', f"Got company: {d_complex['extracted_details']['company_name']}"
+assert d_complex['extracted_details']['job_title'] == 'Python Developer', f"Got role: {d_complex['extracted_details']['job_title']}"
+assert d_complex['extracted_details']['emails'][0] == 'alex.hr@stanvornitsolutions.com'
+
+# 18.2 Legitimate Intern Stipend Offer (1.5 LPA should NOT be flagged as CRITICAL scam)
+intern_offer = """
+ACME CLOUD SYSTEMS PRIVATE LIMITED
+INTERNSHIP OFFER LETTER
+Dear Candidate, we offer you the position of Software Engineer Intern at Acme Cloud Systems Private Limited.
+Monthly Stipend: Rs. 12,500 per month (Annual equivalent Rs. 1,50,000).
+Contact HR: campus@acmecloud.io
+"""
+r_intern = client.post('/api/scan-offer-letter', json={"text": intern_offer})
+assert r_intern.status_code == 200 and r_intern.json['binary_verdict'] == 'REAL', f"Intern false positive: {r_intern.json}"
+
+# 18.3 MNC Lookalike Domain Offer (no upfront fee word, but fake hr@tcs-careers-india.com domain)
+lookalike_offer = """
+TATA CONSULTANCY SERVICES (TCS)
+OFFER OF APPOINTMENT
+We offer you the position of Systems Engineer at TCS with CTC Rs. 7,00,000 per annum.
+Confirm acceptance to HR: hr@tcs-careers-india.com
+"""
+r_look = client.post('/api/scan-offer-letter', json={"text": lookalike_offer})
+assert r_look.status_code == 200 and r_look.json['binary_verdict'] == 'FAKE', f"Lookalike domain missed! {r_look.json}"
+assert r_look.json['verdict'] == 'HIGH_RISK_FRAUD'
+
+# 18.4 Caution Money + Telegram Scam Phrase Evasion
+evasion_offer = """
+GLOBAL DIGITAL SOLUTIONS
+APPOINTMENT CONFIRMATION
+Role: Back Office Executive | CTC: Rs. 4,80,000 per annum.
+Kindly remit Rs. 2,500 caution money for portal activation and join Telegram group @hr_verify_desk immediately.
+Contact: verify@careers-fast.xyz
+"""
+r_evasion = client.post('/api/scan-offer-letter', json={"text": evasion_offer})
+assert r_evasion.status_code == 200 and r_evasion.json['binary_verdict'] == 'FAKE', f"Caution money / Telegram scam missed! {r_evasion.json}"
+
+# 18.5 Predatory Sub-Minimum Full-Time Salary (0.6 LPA without corporate email)
+predatory_offer = """
+UNKNOWN VENTURES
+Position: Full Stack Developer
+Annual Salary: Rs. 60,000 per annum.
+"""
+r_pred = client.post('/api/scan-offer-letter', json={"text": predatory_offer})
+assert r_pred.status_code == 200 and r_pred.json['binary_verdict'] == 'FAKE', f"Predatory full-time salary missed! {r_pred.json}"
+
+# 18.6 Genuine Remote Startup Posting on /predict ("urgent" + "work from home" with corporate email & technical stack)
+limiter.requests.clear()
+startup_pred = client.post('/predict', json={
+    "company_name": "Kestrel Analytics Private Limited",
+    "title": "Backend Python Engineer",
+    "description": "Urgent immediate hiring for our work from home engineering team. Responsibilities include backend API development using Python, Flask, SQL databases, cloud infrastructure, automated testing, agile collaboration, and microservices architecture. Bachelor degree required.",
+    "email": "talent@kestrelanalytics.io",
+    "website": "https://kestrelanalytics.io"
+})
+assert startup_pred.status_code == 200
+assert startup_pred.json['prediction'] == 'REAL', f"Startup WFH false positive: {startup_pred.json}"
+
+# 18.7 Lookalike MNC Domain on /predict even when matching fake website is supplied
+lookalike_pred = client.post('/predict', json={
+    "company_name": "Infosys Limited",
+    "title": "Software Engineer",
+    "description": "Hiring software developers for cloud computing and backend microservices engineering.",
+    "email": "hr@infosys-recruitment.xyz",
+    "website": "https://infosys-recruitment.xyz"
+})
+assert lookalike_pred.status_code == 200
+assert lookalike_pred.json['prediction'] == 'FAKE', f"Lookalike MNC missed in /predict: {lookalike_pred.json}"
+print("  [PASS] All 7 deep anti-false-positive and anti-evasion regression checks passed!")
+
 print("\n" + "=" * 65)
-print("ALL 17 COMPREHENSIVE SECURITY & FEATURE TESTS PASSED! [100% OK]")
+print("ALL 18 COMPREHENSIVE SECURITY & FEATURE TESTS PASSED! [100% OK]")
 print("=" * 65)

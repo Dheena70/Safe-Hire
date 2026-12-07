@@ -498,8 +498,9 @@ def check_tamil_nadu_registry(company_name):
         if row:
             return True
 
-        # 2. Tokenized match for major distinct words
-        tokens = [t for t in re.findall(r'[a-z0-9]+', normalized_name) if t not in GENERIC_CORP_SUFFIXES]
+        # 2. Tokenized match for major distinct words (ignore overly generic scam-bait tokens)
+        generic_noise = GENERIC_CORP_SUFFIXES | {'global', 'apex', 'india', 'tech', 'smart', 'digital', 'new', 'best', 'prime', 'fast', 'quick', 'money', 'easy', 'online', 'work', 'future', 'world', 'group'}
+        tokens = [t for t in re.findall(r'[a-z0-9]+', normalized_name) if t not in generic_noise and len(t) >= 3]
         if len(tokens) >= 2:
             token_phrase = ' '.join(tokens)
             cur.execute("SELECT company_name FROM companies WHERE name_lower LIKE ? LIMIT 1", (f"%{token_phrase}%",))
@@ -519,6 +520,60 @@ def check_tamil_nadu_registry(company_name):
 # Load databases on startup
 load_scam_database()
 load_company_databases()
+
+# ============================================================================
+# OFFICIAL MNC DOMAIN REGISTRY & LOOKALIKE IMPERSONATION DETECTOR
+# ============================================================================
+OFFICIAL_MNC_DOMAINS = {
+    'tcs': {'tcs.com'},
+    'tata consultancy services': {'tcs.com'},
+    'infosys': {'infosys.com'},
+    'wipro': {'wipro.com'},
+    'hcl': {'hcltech.com', 'hcl.com'},
+    'cognizant': {'cognizant.com'},
+    'accenture': {'accenture.com'},
+    'google': {'google.com'},
+    'microsoft': {'microsoft.com'},
+    'amazon': {'amazon.com', 'amazon.jobs'},
+    'ibm': {'ibm.com'},
+    'capgemini': {'capgemini.com'},
+    'tech mahindra': {'techmahindra.com'},
+    'zoho': {'zohocorp.com', 'zoho.com'},
+    'oracle': {'oracle.com'},
+    'deloitte': {'deloitte.com'},
+    'l&t': {'larsentoubro.com', 'ltimindtree.com', 'ltts.com'},
+    'larsentoubro': {'larsentoubro.com', 'ltimindtree.com', 'ltts.com'},
+}
+SUSPICIOUS_SCAM_TLDS = ('.xyz', '.top', '.click', '.tk', '.ml', '.ga', '.cf', '.gq', '.pw', '.buzz')
+
+def inspect_email_domain(domain: str, company_text: str = '') -> str | None:
+    """Detect lookalike/typosquatted MNC domains and high-risk scam hiring domains."""
+    if not domain or '.' not in domain:
+        return None
+    dom = domain.lower().strip()
+    sld_part = dom.rsplit('.', 1)[0]
+    dom_tokens = set(re.split(r'[.\-_]+', sld_part))
+    comp_lower = (company_text or '').lower()
+
+    # Check if domain mimics an official MNC without matching its verified corporate domain
+    for mnc, official_set in OFFICIAL_MNC_DOMAINS.items():
+        if any(dom == off or dom.endswith('.' + off) for off in official_set):
+            continue
+        mnc_compact = re.sub(r'[^a-z0-9]', '', mnc)
+        domain_embeds_mnc = (
+            mnc in dom_tokens or
+            (len(mnc_compact) >= 5 and mnc_compact in sld_part) or
+            bool(re.search(rf'(?:^|[.\-_]){re.escape(mnc_compact)}(?:careers?|jobs?|hiring|hr|offer|recruit|india|portal)', sld_part))
+        )
+        company_is_mnc = bool(re.search(rf'\b{re.escape(mnc)}\b', comp_lower))
+        if domain_embeds_mnc or (company_is_mnc and any(kw in sld_part for kw in ('career', 'job', 'hiring', 'recruit', 'offer', 'hr'))):
+            return f"Lookalike / Impersonation Domain Alert: '{dom}' mimics '{mnc.upper()}' instead of verified official domain ({', '.join(sorted(official_set))})."
+
+    # Check high-risk disposable TLDs paired with recruitment keywords
+    if dom.endswith(SUSPICIOUS_SCAM_TLDS) and any(kw in sld_part for kw in ('career', 'job', 'hiring', 'recruit', 'offer', 'hr', 'talent', 'intern')):
+        return f"Suspicious Recruitment Domain Alert: '{dom}' combines hiring keywords with high-risk unverified TLD."
+
+    return None
 
 # ============================================================================
 # FRAUD DETECTOR WITH HYBRID ML + RULE-BASED ENGINE
@@ -604,38 +659,57 @@ class JobFraudDetector:
         clean_title = self.preprocess_text(title)
         clean_company = self.preprocess_text(company_name)
 
-        # Keyword counts
-        features['suspicious_keyword_count'] = sum(1 for kw in self.suspicious_keywords if kw in clean_desc)
-        features['professional_keyword_count'] = sum(1 for kw in self.professional_keywords if kw in clean_desc)
+        # Keyword counts (separate hard financial/scam terms from benign startup buzzwords like remote/urgent)
+        hard_scam_terms = {
+            'earn money', 'quick money', 'easy money', 'payment required', 'training fee',
+            'deposit', 'investment', 'unlimited earning', 'guaranteed job', 'no interview',
+            'weekly payment', 'daily payment', 'data entry', 'form filling', 'ad posting',
+            'click ads', 'survey', 'registration fee', 'earn per day', 'zero investment',
+            'processing fee', 'security deposit', 'wire transfer', 'crypto', 'gift card'
+        }
+        hard_count = sum(1 for kw in hard_scam_terms if kw in clean_desc)
+        all_susp_count = sum(1 for kw in self.suspicious_keywords if kw in clean_desc)
+        prof_count = sum(1 for kw in self.professional_keywords if kw in clean_desc)
+
+        # Free email provider & lookalike domain check
+        free_domains = {'gmail.com', 'yahoo.com', 'hotmail.com', 'outlook.com', 'rediff.com', 'rediffmail.com', 'aol.com', 'mail.com', 'yopmail.com', 'protonmail.com'}
+        email_str = str(email or '').strip().lower()
+        email_domain = email_str.split('@')[-1].strip() if (email_str and '@' in email_str) else ''
+        if email_domain:
+            features['is_free_email'] = 1 if email_domain in free_domains else 0
+            features['email_provided'] = 1
+        else:
+            features['is_free_email'] = 0
+            features['email_provided'] = 0
+
+        # If a role has strong professional technical context, corporate email, and ZERO hard scam terms,
+        # dampen benign buzzwords ('urgent', 'work from home', 'immediate') so startups aren't false-flagged
+        if prof_count >= 4 and hard_count == 0 and features['is_free_email'] == 0:
+            features['suspicious_keyword_count'] = 0
+        else:
+            features['suspicious_keyword_count'] = all_susp_count
+        features['hard_scam_keyword_count'] = hard_count
+        features['professional_keyword_count'] = prof_count
 
         # Text lengths
         features['description_length'] = len(str(description or ''))
         features['title_length'] = len(str(title or ''))
         features['company_name_length'] = len(str(company_name or ''))
 
-        # Free email provider check
-        free_domains = {'gmail.com', 'yahoo.com', 'hotmail.com', 'outlook.com', 'rediff.com', 'aol.com', 'mail.com'}
-        email_str = str(email or '').strip().lower()
-        if email_str and '@' in email_str:
-            domain = email_str.split('@')[-1]
-            features['is_free_email'] = 1 if domain in free_domains else 0
-            features['email_provided'] = 1
-        else:
-            features['is_free_email'] = 0
-            features['email_provided'] = 0
-
         # Website check
         web_str = str(website or '').strip().lower()
         has_web = 1 if web_str and web_str not in {'none', 'null', 'n/a', ''} else 0
         features['has_website'] = has_web
 
-        # Domain mismatch check
+        # Domain mismatch & MNC lookalike check
         if features['email_provided'] and has_web:
-            email_domain = email_str.split('@')[-1].strip()
             clean_web = web_str.replace('https://', '').replace('http://', '').replace('www.', '').split('/')[0].strip()
             features['domain_mismatch'] = 0 if (email_domain in clean_web or clean_web in email_domain) else 1
         else:
             features['domain_mismatch'] = 0
+
+        lookalike_issue = inspect_email_domain(email_domain, company_name) if email_domain else None
+        features['lookalike_domain_reason'] = lookalike_issue or ''
 
         # Generic company check
         generic_patterns = {'consulting', 'services', 'solutions', 'technologies', 'global', 'hub', 'centre', 'enterprises'}
@@ -677,8 +751,11 @@ class JobFraudDetector:
         elif cin_status is False:
             reasons.append("Provided CIN does not match standard 21-character MCA CIN format")
 
-        # 3. Email diagnostics
-        if features.get('email_provided'):
+        # 3. Email & Lookalike Domain diagnostics
+        if features.get('lookalike_domain_reason'):
+            score += 6
+            reasons.append(features['lookalike_domain_reason'])
+        elif features.get('email_provided'):
             if features['is_free_email']:
                 score += 2
                 reasons.append("Contact email uses a free/public email provider (e.g. Gmail/Yahoo) instead of corporate domain")
@@ -776,7 +853,10 @@ class JobFraudDetector:
             else:
                 combined_fake_prob = heuristic_score / 10.0
 
-            if cin_status is True and not scam_match:
+            if features.get('lookalike_domain_reason') and not scam_match:
+                combined_fake_prob = max(combined_fake_prob, 0.85)
+
+            if cin_status is True and not scam_match and not features.get('lookalike_domain_reason'):
                 combined_fake_prob = min(combined_fake_prob, 0.20)
 
             if scam_match:
@@ -1696,12 +1776,16 @@ class SafeRedirectHandler(urllib.request.HTTPRedirectHandler):
 # ============================================================================
 FEE_KEYWORDS_REGEX = re.compile(
     r'\b(?:'
-    r'registration\s+fee|training\s+fee|security\s+deposit|laptop\s+deposit|caution\s+deposit|'
-    r'courier\s+charges?|refundable\s+(?:fee|deposit|amount)|processing\s+fee|'
-    r'documentation\s+fee|medical\s+(?:checkup|test)\s+fee|id\s+card\s+fee|uniform\s+fee|'
-    r'bank\s+verification\s+fee|joining\s+kit\s+charge|pay\s+(?:rs\.?|inr|₹|\$)\s*\d+|'
-    r'deposit\s+(?:rs\.?|inr|₹|\$)\s*\d+|send\s+money|transfer\s+to\s+upi|gpay|phonepe|paytm|'
-    r'(?:pay|deposit|transfer|charge|fee)[^.\n]{0,40}\bstamp\s+paper|\bstamp\s+paper\s+(?:fee|charge|charges|deposit|cost|amount)'
+    r'registration\s+fee|training\s+fee|security\s+deposit|laptop\s+deposit|caution\s+(?:deposit|money)|'
+    r'courier\s+charges?|refundable\s+(?:fee|deposit|amount|caution)|processing\s+fee|'
+    r'documentation\s+fee|medical\s+(?:checkup|test)\s+fee|id\s+card\s+(?:fee|charge)|uniform\s+fee|'
+    r'bank\s+verification\s+fee|joining\s+kit\s+(?:charge|fee)|kit\s+allotment\s+(?:fee|charge|amount)|'
+    r'(?:portal|onboarding|verification|software\s+license)\s+(?:fee|charge|charges|deposit)|'
+    r'asset\s+(?:fee|charge|security)|pay\s+(?:rs\.?|inr|₹|\$)\s*\d+|remit\s+(?:rs\.?|inr|₹|\$)\s*\d+|'
+    r'deposit\s+(?:rs\.?|inr|₹|\$)\s*\d+|send\s+money|transfer\s+to\s+upi|qr\s+code\s+(?:pay|payment|scan|transfer)|'
+    r'gpay|phonepe|paytm|'
+    r'(?:pay|deposit|transfer|charge|fee)[^.\n]{0,40}\bstamp\s+paper|\bstamp\s+paper\s+(?:fee|charge|charges|deposit|cost|amount)|'
+    r'(?:pay|fee|deposit|verify|interview|join)[^.\n]{0,35}\b(?:telegram|whatsapp)\s+(?:number|group|channel|id|only|link)'
     r')\b',
     re.IGNORECASE
 )
@@ -1794,28 +1878,71 @@ def analyze_offer_letter_text(raw_text: str) -> dict:
         credibility_bonus += 25
         green_flags.append("Zero fee policy verified: No upfront registration, security deposit, laptop fee, or processing charges found.")
 
-    # 2. Extract emails & check domains
-    found_emails = list(set(re.findall(r'[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}', clean_text)))
-    free_mail_detected = False
-    corporate_mail_detected = False
+    # 2. Extract emails & separate Candidate personal emails from Employer/HR contact emails + Lookalike Domain Check
+    email_matches = list(re.finditer(r'[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}', clean_text))
+    found_emails = []
     corporate_emails = []
-    for em in found_emails:
-        domain = em.split('@')[-1].lower()
-        if domain in FREE_EMAIL_DOMAINS:
-            free_mail_detected = True
-        else:
-            corporate_mail_detected = True
-            corporate_emails.append(em)
+    free_hr_emails = []
+    candidate_emails = []
+    hr_local_cues = ('hr', 'career', 'recruit', 'job', 'talent', 'hiring', 'admin', 'offer', 'support', 'info', 'onboarding', 'verify')
+    cand_ctx_cues = ('candidate', 'applicant', 'your email', 'personal email', 'employee email', 'to:', 'dear ')
+    hr_ctx_cues = ('contact', 'reply to', 'send to', 'queries', 'acceptance', 'reach us', 'hr desk')
 
-    # Check if text mentions a top MNC
-    mnc_mentioned = [mnc for mnc in TOP_MNCS if mnc in text_lower]
-    if free_mail_detected:
+    for em_m in email_matches:
+        em = em_m.group(0)
+        dom = em.split('@')[-1].lower()
+        local = em.split('@')[0].lower()
+        ctx_before = text_lower[max(0, em_m.start() - 80):em_m.start()]
+        if dom in FREE_EMAIL_DOMAINS:
+            is_explicit_cand = any(c in ctx_before for c in cand_ctx_cues) and not any(h in ctx_before for h in hr_ctx_cues)
+            looks_like_hr = any(hl in local for hl in hr_local_cues) or any(h in ctx_before for h in hr_ctx_cues)
+            if is_explicit_cand and not looks_like_hr:
+                if em not in candidate_emails:
+                    candidate_emails.append(em)
+            else:
+                if em not in free_hr_emails:
+                    free_hr_emails.append(em)
+        else:
+            if em not in corporate_emails:
+                corporate_emails.append(em)
+
+    # If verified corporate HR emails exist alongside ambiguous free emails (no HR cue), treat those free emails as candidate emails
+    if corporate_emails and free_hr_emails:
+        kept_free_hr = []
+        for em in free_hr_emails:
+            local = em.split('@')[0].lower()
+            idx_em = text_lower.find(em.lower())
+            ctx_b = text_lower[max(0, idx_em - 80):idx_em] if idx_em >= 0 else ''
+            if any(hl in local for hl in hr_local_cues) or any(h in ctx_b for h in hr_ctx_cues):
+                kept_free_hr.append(em)
+            else:
+                candidate_emails.append(em)
+        free_hr_emails = kept_free_hr
+
+    found_emails = corporate_emails + free_hr_emails + candidate_emails
+    free_mail_detected = len(free_hr_emails) > 0
+    corporate_mail_detected = len(corporate_emails) > 0
+
+    # Word-boundary MNC check (avoids substring false triggers inside unrelated words)
+    mnc_mentioned = [mnc for mnc in TOP_MNCS if re.search(rf'\b{re.escape(mnc)}\b', text_lower)]
+    lookalike_domain_reason = None
+    for corp_em in corporate_emails:
+        corp_dom = corp_em.split('@')[-1].lower()
+        issue = inspect_email_domain(corp_dom, clean_text[:2500])
+        if issue:
+            lookalike_domain_reason = issue
+            break
+
+    if lookalike_domain_reason:
+        risk_score += 50
+        red_flags.append(lookalike_domain_reason)
+    elif free_mail_detected:
         if mnc_mentioned:
             risk_score += 45
-            red_flags.append(f"Impersonation Alert: Mentions '{mnc_mentioned[0].upper()}' but uses public webmail ({found_emails[0]}) instead of verified enterprise domain.")
+            red_flags.append(f"Impersonation Alert: Mentions '{mnc_mentioned[0].upper()}' but uses public webmail ({free_hr_emails[0]}) instead of verified enterprise domain.")
         else:
             risk_score += 25
-            red_flags.append(f"Contact email uses free public webmail ({found_emails[0]}) rather than verified corporate domain.")
+            red_flags.append(f"Contact email uses free public webmail ({free_hr_emails[0]}) rather than verified corporate domain.")
     elif corporate_mail_detected:
         credibility_bonus += 20
         green_flags.append(f"Official corporate email domain verified ({corporate_emails[0]}).")
@@ -1823,14 +1950,31 @@ def analyze_offer_letter_text(raw_text: str) -> dict:
     # 3. Urgency and threats (context-aware to avoid flagging standard HR asset-return/NDA/conduct clauses)
     urgent_keywords = ['within 24 hours', 'immediate payment', 'legal action', 'court notice', 'police complaint', 'forfeit offer', 'non-refundable']
     hr_policy_terms = ('return of property', 'company property', 'company assets', 'all assets', 'confidentiality', 'proprietary', 'resignation', 'termination', 'misconduct', 'code of conduct', 'salary deductions', 'law enforcement')
-    extortion_terms = ('pay', 'fee', 'deposit', 'upi', 'gpay', 'phonepe', 'paytm', 'transfer', 'within 24 hours', 'immediate payment', 'refundable')
+    extortion_patterns = (
+        r'\b(?:must|kindly|need\s+to|failure\s+to)\s+pay\b',
+        r'\bpay\s+(?:rs\.?|inr|₹|\$|\d|the\s+fee|within)\b',
+        r'\b(?:registration|processing|training|security|caution|documentation)\s+(?:fee|deposit|money)\b',
+        r'\bwithin\s+24\s+hours\b',
+        r'\bimmediate\s+payment\b',
+        r'\b(?:upi|gpay|phonepe|paytm|qr\s+code|wire\s+transfer)\b'
+    )
     urgent_found = []
     for uk in urgent_keywords:
         matched_real = False
         for um in re.finditer(re.escape(uk), text_lower):
+            u_ctx = text_lower[max(0, um.start() - 220):min(len(text_lower), um.end() + 160)]
             if uk in ('legal action', 'court notice', 'police complaint'):
-                u_ctx = text_lower[max(0, um.start() - 220):min(len(text_lower), um.end() + 160)]
-                if any(hp in u_ctx for hp in hr_policy_terms) and not any(et in u_ctx for et in extortion_terms):
+                has_hr = any(hp in u_ctx for hp in hr_policy_terms)
+                has_neg_fee = any(np_phrase in u_ctx for np_phrase in fee_negation_phrases)
+                u_ctx_clean = u_ctx
+                if has_neg_fee:
+                    for np_phrase in fee_negation_phrases:
+                        u_ctx_clean = u_ctx_clean.replace(np_phrase, ' ')
+                has_extortion = any(re.search(ep, u_ctx_clean) for ep in extortion_patterns)
+                if has_hr and not has_extortion:
+                    continue
+            elif uk == 'non-refundable':
+                if any(al in u_ctx for al in ('allowance', 'relocation', 'reimbursement', 'grant', 'bonus')) and not any(re.search(ep, u_ctx) for ep in extortion_patterns):
                     continue
             matched_real = True
             break
@@ -1993,13 +2137,20 @@ def analyze_offer_letter_text(raw_text: str) -> dict:
     stocks_display = f"Rs. {stocks_num:g} Lakhs" if stocks_num > 0 else "Rs. 0"
     stocks_vesting = "4 Years (Standard)" if stocks_num > 0 or 'vesting' in text_lower else "N/A"
 
-    # 7. Market Benchmarking
+    # 7. Market Benchmarking (check intern/trainee seniority BEFORE specific track titles, then longest match first)
     bench = MARKET_ROLE_SALARIES['default']
     t_clean = (extracted_title or "").lower()
-    for k, v in MARKET_ROLE_SALARIES.items():
-        if k != 'default' and k in t_clean:
-            bench = v
-            break
+    is_intern_title = bool(re.search(r'\b(?:intern|internship|apprentice)\b', t_clean)) or ('stipend' in text_lower and ctc_num <= 3.0)
+    is_trainee_title = bool(re.search(r'\b(?:trainee|fresher|graduate\s+engineer)\b', t_clean))
+    if is_intern_title:
+        bench = MARKET_ROLE_SALARIES['intern']
+    elif is_trainee_title:
+        bench = MARKET_ROLE_SALARIES['trainee']
+    else:
+        for k, v in sorted(MARKET_ROLE_SALARIES.items(), key=lambda kv: len(kv[0]), reverse=True):
+            if k not in ('default', 'intern', 'trainee') and re.search(rf'\b{re.escape(k)}\b', t_clean):
+                bench = v
+                break
 
     # Calculate Salary Gap vs Market Median (compare CTC vs median_ctc when CTC is specified so statutory Basic breakdowns don't distort)
     if ctc_num > 0:
@@ -2022,11 +2173,13 @@ def analyze_offer_letter_text(raw_text: str) -> dict:
     anomaly_severity = "NORMAL"
     anomaly_reason = f"Offered compensation aligns with competitive market standards for {bench['title']}."
 
-    if ref_pkg > 0 and (ref_pkg < 1.8 or gap_percent <= -75):
+    is_intern_role = is_intern_title or is_trainee_title
+    if ref_pkg > 0 and ((not is_intern_role and ref_pkg < 1.2) or (not is_intern_role and not corporate_mail_detected and ref_pkg < 1.8) or (not is_intern_role and gap_percent <= -85)):
         salary_anomaly_detected = True
         anomaly_severity = "CRITICAL"
-        anomaly_reason = f"CRITICAL SALARY ANOMALY: Offered package ({ctc_display}) is {abs(gap_percent)}% below the market median of Rs. {ref_median} Lakhs. Sub-1.8 LPA or severely below-standard packages frequently indicate unauthorized recruitment scam operations, commission-only third parties, or fake trainee traps."
+        anomaly_reason = f"CRITICAL SALARY ANOMALY: Offered package ({ctc_display}) is {abs(gap_percent)}% below the market median of Rs. {ref_median} Lakhs. Sub-1.2 LPA or severely below-standard packages without corporate domain verification frequently indicate unauthorized recruitment scam operations or commission-only traps."
         red_flags.append(f"Severe Compensation Anomaly: Offered compensation ({ctc_display}) is {abs(gap_percent)}% below the Indian market median (Rs. {ref_median}L) for {bench['title']}.")
+        risk_score += 30
     elif ref_pkg > 0 and gap_percent <= -30:
         salary_anomaly_detected = True
         anomaly_severity = "MODERATE"
@@ -2052,9 +2205,9 @@ def analyze_offer_letter_text(raw_text: str) -> dict:
         f"4. Total Stocks & Equity: {'No equity, RSU, or stock grant is included in this offer' if stocks_num == 0 else f'Stock grant / ESOP value of {stocks_display} is included with {stocks_vesting} vesting'}. Retention-focused corporate tech compensation typically incorporates equity vesting over 3 to 4 years for mid-to-senior levels."
     )
 
-    if fee_matches or scam_match or (free_mail_detected and mnc_mentioned):
+    if fee_matches or scam_match or lookalike_domain_reason or (free_mail_detected and mnc_mentioned):
         insight_forensic = (
-            f"5. SafeHire Tactical Verdict & Security Check: FRAUD WARNING: This document exhibits severe recruitment scam signatures ({red_flags[0] if red_flags else 'unauthorized fee demand'}). Genuine employers like {extracted_company or 'reputed enterprises'} NEVER charge candidates or dispatch offers from personal webmail accounts. Reject this offer immediately."
+            f"5. SafeHire Tactical Verdict & Security Check: FRAUD WARNING: This document exhibits severe recruitment scam signatures ({red_flags[0] if red_flags else 'unauthorized fee demand'}). Genuine employers like {extracted_company or 'reputed enterprises'} NEVER charge candidates or dispatch offers from personal/lookalike accounts. Reject this offer immediately."
         )
     else:
         insight_forensic = (
@@ -2064,14 +2217,14 @@ def analyze_offer_letter_text(raw_text: str) -> dict:
 
     ai_offer_insights = [insight_gap, insight_bonus, insight_signing, insight_stocks, insight_forensic]
 
-    # Balanced final scoring
-    if fee_matches or scam_match or (free_mail_detected and mnc_mentioned):
+    # Balanced final scoring (enforces lookalike domain & CRITICAL salary anomalies alongside fees)
+    if fee_matches or scam_match or lookalike_domain_reason or (free_mail_detected and mnc_mentioned) or risk_score >= 60:
         final_risk_score = min(100, max(65, risk_score))
         legitimacy_score = max(5, 100 - final_risk_score)
         verdict = "HIGH_RISK_FRAUD"
         status_label = "SUSPECTED FAKE OFFER"
         binary_verdict = "FAKE"
-    elif free_mail_detected or urgent_found:
+    elif free_mail_detected or urgent_found or anomaly_severity == "CRITICAL" or risk_score >= 45:
         final_risk_score = min(85, max(45, risk_score - (credibility_bonus // 2)))
         legitimacy_score = max(15, 100 - final_risk_score)
         verdict = "SUSPICIOUS"
@@ -2203,6 +2356,13 @@ def extract_text_and_meta_from_pdf(file_bytes: bytes) -> tuple[str, dict]:
                                 stream_tokens.append(m.decode('utf-8', errors='ignore'))
                             except Exception:
                                 pass
+                        tj_arrays = re.findall(rb'\[(.*?)\]\s*TJ', data)
+                        for arr in tj_arrays:
+                            for seg in re.findall(rb'\(([^\)]+)\)', arr):
+                                try:
+                                    stream_tokens.append(seg.decode('utf-8', errors='ignore'))
+                                except Exception:
+                                    pass
                 except Exception:
                     pass
             if stream_tokens:
