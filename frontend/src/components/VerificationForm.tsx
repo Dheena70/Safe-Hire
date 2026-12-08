@@ -42,40 +42,6 @@ const VerificationForm: React.FC<VerificationFormProps> = ({ initialData, hideHe
 
   const MAX_DESCRIPTION_LENGTH = 2000;
 
-  // Preset Sample Scenarios for 1-Click Testing
-  const SAMPLE_PRESETS = {
-    realCin: {
-      company_name: 'Microsoft India Private Limited',
-      title: 'Software Development Engineer Intern',
-      description: 'We are looking for a Software Development Engineer Intern to join our Azure cloud engineering team. Responsibilities include building scalable distributed backend services, designing APIs, and writing automated unit tests. Qualifications: proficiency in C#, Java, or Python, data structures, and algorithms.',
-      email: 'careers@microsoft.com',
-      website: 'https://www.microsoft.com',
-      cin: 'U74140DL1995PTC067938',
-    },
-    realNoEmailWeb: {
-      company_name: 'Tata Consultancy Services Limited',
-      title: 'Cloud Infrastructure Associate',
-      description: 'TCS is hiring Cloud Infrastructure Engineers. Responsibilities involve configuring secure enterprise networks, monitoring Kubernetes deployments, and collaborating on global client projects. Bachelor degree in Engineering required.',
-      email: '',
-      website: '',
-      cin: 'U72200MH1945PLC006822',
-    },
-    scam: {
-      company_name: 'Quick Money Solutions',
-      title: 'Work From Home Data Entry Intern',
-      description: 'Urgent requirement! Earn 5000 per day from home with zero experience. Simple copy-paste and form filling work. Immediate hiring with no interview required. Weekly guaranteed payment directly to bank account.',
-      email: 'quickmoneysolutions@gmail.com',
-      website: '',
-      cin: '',
-    }
-  };
-
-  const handleLoadPreset = (presetKey: 'realCin' | 'realNoEmailWeb' | 'scam') => {
-    setFormData(SAMPLE_PRESETS[presetKey]);
-    setResult(null);
-    setError(null);
-  };
-
   const handleClear = () => {
     setFormData({
       company_name: '',
@@ -391,58 +357,6 @@ contracts with official registered corporate sources.
               <span>{urlSuccess}</span>
             </div>
           )}
-        </div>
-
-        {/* 1-Click Interactive Test Preset Loaders */}
-        <div className="backdrop-blur-xl bg-[#080B12]/80 border border-[#1558C9]/30 rounded-2xl p-4 shadow-xl">
-          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
-            <div className="flex items-center space-x-2 text-xs font-semibold text-slate-300 uppercase tracking-wider">
-              <svg className="w-4 h-4 text-[#D4FF24]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <circle cx="12" cy="12" r="10"/>
-                <line x1="12" y1="16" x2="12" y2="12"/>
-                <line x1="12" y1="8" x2="12.01" y2="8"/>
-              </svg>
-              <span>Instant Test Presets:</span>
-            </div>
-            <div className="flex flex-wrap gap-2 w-full sm:w-auto">
-              <button
-                type="button"
-                onClick={() => handleLoadPreset('realCin')}
-                className="px-3 py-1.5 text-xs font-semibold bg-[#D4FF24]/10 hover:bg-[#D4FF24]/20 text-[#D4FF24] border border-[#D4FF24]/35 rounded-lg transition duration-200 flex items-center space-x-1.5"
-              >
-                <span className="w-2 h-2 rounded-full bg-[#D4FF24]"></span>
-                <span>Real Job + CIN (Microsoft)</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => handleLoadPreset('realNoEmailWeb')}
-                className="px-3 py-1.5 text-xs font-semibold bg-[#1558C9]/15 hover:bg-[#1558C9]/25 text-blue-300 border border-[#1558C9]/45 rounded-lg transition duration-200 flex items-center space-x-1.5"
-              >
-                <span className="w-2 h-2 rounded-full bg-[#2D72E8]"></span>
-                <span>Real Job (No Email/Web)</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => handleLoadPreset('scam')}
-                className="px-3 py-1.5 text-xs font-semibold bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 border border-rose-500/35 rounded-lg transition duration-200 flex items-center space-x-1.5"
-              >
-                <span className="w-2 h-2 rounded-full bg-rose-400"></span>
-                <span>Scam Job (Data Entry)</span>
-              </button>
-              <button
-                type="button"
-                onClick={handleClear}
-                className="px-2.5 py-1.5 text-xs font-medium bg-[#030407] hover:bg-slate-900 text-slate-400 hover:text-white border border-[#1558C9]/30 rounded-lg transition flex items-center gap-1"
-                title="Clear all fields"
-              >
-                <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M18 6 6 18"/>
-                  <path d="m6 6 12 12"/>
-                </svg>
-                <span>Clear</span>
-              </button>
-            </div>
-          </div>
         </div>
 
         {/* Main Verification Card */}
