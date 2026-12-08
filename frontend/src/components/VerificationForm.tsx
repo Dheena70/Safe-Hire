@@ -5,9 +5,10 @@ import bgImage from '../assets/safe-hire-bg.png';
 
 interface VerificationFormProps {
   initialData?: { company_name?: string; cin?: string } | null;
+  hideHero?: boolean;
 }
 
-const VerificationForm: React.FC<VerificationFormProps> = ({ initialData }) => {
+const VerificationForm: React.FC<VerificationFormProps> = ({ initialData, hideHero = false }) => {
   const [formData, setFormData] = useState<PredictionRequest>({
     company_name: initialData?.company_name || '',
     title: '',
@@ -224,13 +225,17 @@ contracts with official registered corporate sources.
   const confidencePct = result ? (result.probability * 100) : 0;
 
   return (
-    <div className="min-h-screen relative py-12 px-4 sm:px-6 lg:px-8">
-      {/* Background Graphic with Midnight Black overlay */}
-      <div 
-        className="fixed inset-0 -z-20 bg-cover bg-center bg-no-repeat opacity-10 pointer-events-none"
-        style={{ backgroundImage: `url(${bgImage})` }}
-      />
-      <div className="fixed inset-0 -z-10 bg-gradient-to-b from-[#030407]/85 via-[#030407]/95 to-[#030407] pointer-events-none" />
+    <div className={hideHero ? 'relative' : 'min-h-screen relative py-12 px-4 sm:px-6 lg:px-8'}>
+      {!hideHero && (
+        <>
+          {/* Background Graphic with Midnight Black overlay */}
+          <div 
+            className="fixed inset-0 -z-20 bg-cover bg-center bg-no-repeat opacity-10 pointer-events-none"
+            style={{ backgroundImage: `url(${bgImage})` }}
+          />
+          <div className="fixed inset-0 -z-10 bg-gradient-to-b from-[#030407]/85 via-[#030407]/95 to-[#030407] pointer-events-none" />
+        </>
+      )}
 
       {/* Floating Notification Toast */}
       {showNotification && (
@@ -248,8 +253,8 @@ contracts with official registered corporate sources.
         </div>
       )}
 
-      <div className="max-w-4xl mx-auto space-y-8 relative">
-        {/* Hero Section with Electric Cobalt Ambient Halo */}
+      <div className="max-w-4xl mx-auto space-y-6 relative">
+        {!hideHero && (
         <div className="text-center space-y-4 relative">
           <div className="absolute -top-10 left-1/2 -translate-x-1/2 w-[34rem] h-48 bg-[#1558C9]/20 rounded-full blur-[100px] pointer-events-none -z-10" />
 
@@ -307,6 +312,7 @@ contracts with official registered corporate sources.
             </span>
           </div>
         </div>
+        )}
 
         {/* 1-Click Job URL Auto-Fetcher (15+ Platforms Supported) */}
         <div className="backdrop-blur-xl bg-[#080B12]/90 border border-[#1558C9]/45 rounded-2xl p-5 shadow-xl shadow-[#1558C9]/15 space-y-3.5">

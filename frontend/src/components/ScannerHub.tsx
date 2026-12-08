@@ -11,13 +11,15 @@ import {
 } from '../services/api';
 import { OfferLetterScanner } from './OfferLetterScanner';
 import { ResumeScorer } from './ResumeScorer';
+import VerificationForm from './VerificationForm';
 
 interface ScannerHubProps {
+  initialCompanyData?: { company_name?: string; cin?: string } | null;
   onOpenSafeCompanies?: () => void;
-  onOpenJobVerifier?: () => void;
+  onOpenScamBoard?: () => void;
 }
 
-type HubMode = 'offer' | 'upi' | 'image' | 'company' | 'resume';
+type HubMode = 'job-verify' | 'offer' | 'company' | 'upi' | 'image' | 'resume';
 
 const SAMPLE_LEGIT_UPI_TEXT = `UPI Transaction Successful
 Paid to: Zoho Technologies Pvt Ltd
@@ -35,10 +37,17 @@ UTR / Ref No: 123456789012
 IFSC: ABCD1234567`;
 
 export const ScannerHub: React.FC<ScannerHubProps> = ({
+  initialCompanyData = null,
   onOpenSafeCompanies,
-  onOpenJobVerifier,
+  onOpenScamBoard,
 }) => {
-  const [activeMode, setActiveMode] = useState<HubMode>('offer');
+  const [activeMode, setActiveMode] = useState<HubMode>('job-verify');
+
+  React.useEffect(() => {
+    if (initialCompanyData?.company_name) {
+      setActiveMode('job-verify');
+    }
+  }, [initialCompanyData]);
 
   // --- UPI & Payment Forensics State ---
   const [upiInputTab, setUpiInputTab] = useState<'upload' | 'paste'>('upload');
@@ -270,15 +279,29 @@ export const ScannerHub: React.FC<ScannerHubProps> = ({
   };
 
   const scannerModes: Array<{
-    id: 'offer' | 'upi' | 'image' | 'company';
+    id: 'job-verify' | 'offer' | 'company' | 'upi';
     title: string;
     desc: string;
     icon: React.ReactNode;
+    isSelectedMatch: (m: HubMode) => boolean;
   }> = [
     {
+      id: 'job-verify',
+      title: 'Verify Job Post & Fake Company',
+      desc: 'For freshers & students: paste LinkedIn/Naukri URL or job details to detect fake companies before applying',
+      isSelectedMatch: (m) => m === 'job-verify',
+      icon: (
+        <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+          <path d="m9 12 2 2 4-4"/>
+        </svg>
+      ),
+    },
+    {
       id: 'offer',
-      title: 'Fake Offer Letter Check',
-      desc: 'Detect fake HR emails, lookalike MNC domains, CTC math, and fee scams',
+      title: 'Fake Offer Letter & Salary Check',
+      desc: 'Detect registration/laptop deposit scams, fake HR Gmail, lookalike MNC domains & forged seals',
+      isSelectedMatch: (m) => m === 'offer',
       icon: (
         <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
           <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/>
@@ -288,32 +311,10 @@ export const ScannerHub: React.FC<ScannerHubProps> = ({
       ),
     },
     {
-      id: 'upi',
-      title: 'UPI & Payment Fraud Forensics',
-      desc: 'Detect fake payment APKs, altered Rs amounts, 12-digit UTR integrity, and IFSC resolver',
-      icon: (
-        <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-          <rect x="2" y="5" width="20" height="14" rx="2"/>
-          <line x1="2" y1="10" x2="22" y2="10"/>
-        </svg>
-      ),
-    },
-    {
-      id: 'image',
-      title: 'AI Image Detection & Forensics',
-      desc: 'Detect AI-generated images (Stable Diffusion, Midjourney, FLUX) and ELA pixel tampering',
-      icon: (
-        <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-          <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
-          <circle cx="8.5" cy="8.5" r="1.5"/>
-          <polyline points="21 15 16 10 5 21"/>
-        </svg>
-      ),
-    },
-    {
       id: 'company',
-      title: 'Company, CIN & GSTIN Audit',
-      desc: 'Verify 8L MCA corporate records, 21-digit CIN structure, and Mod-36 GSTIN checksums',
+      title: 'MCA Company, CIN & GSTIN Check',
+      desc: 'Cross-verify startups & campus recruiters across 799,439 MCA records, 21-digit CIN & GSTIN',
+      isSelectedMatch: (m) => m === 'company',
       icon: (
         <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
           <path d="M3 21h18"/>
@@ -323,37 +324,48 @@ export const ScannerHub: React.FC<ScannerHubProps> = ({
         </svg>
       ),
     },
+    {
+      id: 'upi',
+      title: 'Recruiter Fee / Screenshot Forensics',
+      desc: 'Did HR ask for a UPI fee or send a suspicious offer image? Audit UTR/IFSC & ELA pixel tampering',
+      isSelectedMatch: (m) => m === 'upi' || m === 'image',
+      icon: (
+        <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+          <circle cx="8.5" cy="8.5" r="1.5"/>
+          <polyline points="21 15 16 10 5 21"/>
+        </svg>
+      ),
+    },
   ];
 
   return (
     <div className="w-full max-w-5xl mx-auto space-y-8 animate-fadeIn">
-      {/* Centered Hero Header (TrustScan-inspired clean typography in SafeHire Midnight/Cobalt/Acid Lime) */}
+      {/* Centered Hero Header focused strictly on Protecting Freshers, Students & Jobseekers */}
       <div className="text-center space-y-4 pt-2">
         <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#080B12] border border-[#1558C9]/45 text-[11px] font-bold tracking-wider uppercase text-[#D4FF24] shadow-lg">
           <span className="w-2 h-2 rounded-full bg-[#D4FF24] animate-pulse" />
-          <span>India&apos;s Sovereign Career &amp; Fraud Forensics • 100% Free</span>
+          <span>Built to Protect Freshers, Students &amp; Jobseekers • 100% Free</span>
         </div>
 
         <h1 className="text-3xl sm:text-5xl font-black tracking-tight text-white leading-tight">
-          AI{' '}
-          <span className="font-serif italic font-semibold bg-gradient-to-r from-[#2D72E8] via-[#60A5FA] to-[#D4FF24] bg-clip-text text-transparent pr-1">
-            Fraud &amp; Credential
-          </span>{' '}
-          Scanner
+          <span className="font-serif italic font-semibold bg-gradient-to-r from-[#2D72E8] via-[#60A5FA] to-[#D4FF24] bg-clip-text text-transparent pr-2">
+            Stop Fake Company
+          </span>
+          &amp; Job Scams
         </h1>
 
         <p className="text-sm sm:text-base text-slate-400 max-w-2xl mx-auto leading-relaxed">
-          Verify <span className="text-slate-200 font-semibold">Job Offer Letters</span>, audit{' '}
-          <span className="text-slate-200 font-semibold">UPI Payment Receipts</span>, inspect{' '}
-          <span className="text-slate-200 font-semibold">AI Images &amp; ELA Forensics</span>, and check{' '}
-          <span className="text-slate-200 font-semibold">MCA Companies &amp; GSTIN</span> with zero credit limits.
+          Protect college students and freshers from <span className="text-slate-200 font-semibold">fake companies</span>,{' '}
+          <span className="text-slate-200 font-semibold">registration-fee traps</span>, and{' '}
+          <span className="text-slate-200 font-semibold">forged offer letters</span> — verified with 8L+ MCA records &amp; AI forensics.
         </p>
 
-        {/* Secondary Career Suite Quick Actions */}
+        {/* Secondary Student & Fresher Quick Actions */}
         <div className="flex flex-wrap items-center justify-center gap-2.5 pt-1">
           <button
             type="button"
-            onClick={() => setActiveMode(activeMode === 'resume' ? 'offer' : 'resume')}
+            onClick={() => setActiveMode(activeMode === 'resume' ? 'job-verify' : 'resume')}
             className={`px-3.5 py-1.5 rounded-full text-xs font-bold border transition flex items-center gap-1.5 ${
               activeMode === 'resume'
                 ? 'bg-[#D4FF24] text-[#030407] border-[#D4FF24]'
@@ -366,29 +378,42 @@ export const ScannerHub: React.FC<ScannerHubProps> = ({
               <line x1="16" y1="13" x2="8" y2="13"/>
               <line x1="16" y1="17" x2="8" y2="17"/>
             </svg>
-            <span>{activeMode === 'resume' ? 'Back to 4-Tool Scanner' : 'Score Resume / ATS Audit'}</span>
+            <span>{activeMode === 'resume' ? 'Back to Job & Offer Defense' : 'Student Resume & ATS Scorer'}</span>
           </button>
 
-          {onOpenJobVerifier && (
+          {onOpenSafeCompanies && (
             <button
               type="button"
-              onClick={onOpenJobVerifier}
+              onClick={onOpenSafeCompanies}
               className="px-3.5 py-1.5 rounded-full text-xs font-bold bg-[#080B12] text-slate-300 border border-[#1558C9]/40 hover:border-[#2D72E8] hover:text-white transition flex items-center gap-1.5"
             >
-              <svg className="w-3.5 h-3.5 text-[#2D72E8]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+              <svg className="w-3.5 h-3.5 text-[#D4FF24]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M3 21h18"/><path d="M5 21V7l8-4v18"/><path d="M19 21V11l-6-4"/>
               </svg>
-              <span>1-Click Job Post &amp; URL Predictor</span>
+              <span>8L+ Verified Companies</span>
+            </button>
+          )}
+
+          {onOpenScamBoard && (
+            <button
+              type="button"
+              onClick={onOpenScamBoard}
+              className="px-3.5 py-1.5 rounded-full text-xs font-bold bg-[#080B12] text-slate-300 border border-rose-500/35 hover:border-rose-400 hover:text-rose-300 transition flex items-center gap-1.5"
+            >
+              <svg className="w-3.5 h-3.5 text-rose-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+              </svg>
+              <span>Student Scam Alert Board</span>
             </button>
           )}
         </div>
       </div>
 
-      {/* 2x2 Interactive Scanner Mode Grid */}
+      {/* 2x2 Interactive Defense Grid */}
       {activeMode !== 'resume' && (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 max-w-4xl mx-auto">
           {scannerModes.map((mode) => {
-            const isSelected = activeMode === mode.id;
+            const isSelected = mode.isSelectedMatch(activeMode);
             return (
               <button
                 key={mode.id}
@@ -428,9 +453,39 @@ export const ScannerHub: React.FC<ScannerHubProps> = ({
         </div>
       )}
 
+      {/* Sub-switcher when Mode 4 (Recruiter Fee / Forged Screenshot Forensics) is selected */}
+      {(activeMode === 'upi' || activeMode === 'image') && (
+        <div className="max-w-4xl mx-auto flex items-center justify-center gap-2 bg-[#080B12] p-1.5 rounded-2xl border border-[#1558C9]/35">
+          <button
+            type="button"
+            onClick={() => setActiveMode('upi')}
+            className={`flex-1 py-2.5 px-4 rounded-xl text-xs font-extrabold transition ${
+              activeMode === 'upi'
+                ? 'bg-[#D4FF24] text-[#030407] shadow-[0_0_16px_rgba(212,255,36,0.2)]'
+                : 'text-slate-400 hover:text-white'
+            }`}
+          >
+            Recruiter Fee / UPI Receipt Audit
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveMode('image')}
+            className={`flex-1 py-2.5 px-4 rounded-xl text-xs font-extrabold transition ${
+              activeMode === 'image'
+                ? 'bg-[#D4FF24] text-[#030407] shadow-[0_0_16px_rgba(212,255,36,0.2)]'
+                : 'text-slate-400 hover:text-white'
+            }`}
+          >
+            Forged Offer Photo / Seal ELA Check
+          </button>
+        </div>
+      )}
+
       {/* Active Mode Workspace */}
       {activeMode === 'resume' ? (
         <ResumeScorer onSwitchToOfferScan={() => setActiveMode('offer')} />
+      ) : activeMode === 'job-verify' ? (
+        <VerificationForm hideHero initialData={initialCompanyData} />
       ) : activeMode === 'offer' ? (
         <OfferLetterScanner
           hideTopBanner
@@ -1014,7 +1069,7 @@ export const ScannerHub: React.FC<ScannerHubProps> = ({
         </div>
       )}
 
-      {/* 3 Trust & Security Highlights Row (TrustScan-inspired clean cards) */}
+      {/* 3 Trust & Student-Protection Highlights Row */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4 max-w-4xl mx-auto pt-2">
         <div className="p-5 rounded-2xl bg-[#080B12]/90 border border-[#1558C9]/30 space-y-2.5">
           <div className="flex items-center gap-2.5">
@@ -1023,10 +1078,10 @@ export const ScannerHub: React.FC<ScannerHubProps> = ({
                 <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
               </svg>
             </div>
-            <h3 className="text-sm font-extrabold text-white">Instant Results</h3>
+            <h3 className="text-sm font-extrabold text-white">Built for Freshers &amp; Students</h3>
           </div>
           <p className="text-xs text-slate-400 leading-relaxed">
-            Real-time forensic scoring under 3 seconds across PDFs, screenshots, UPI receipts, and corporate IDs.
+            Catch off-campus job scams, WFH data-entry traps, and registration-fee fraud before losing money or personal data.
           </p>
         </div>
 
@@ -1038,10 +1093,10 @@ export const ScannerHub: React.FC<ScannerHubProps> = ({
                 <path d="m9 12 2 2 4-4"/>
               </svg>
             </div>
-            <h3 className="text-sm font-extrabold text-white">Multi-Engine Forensics</h3>
+            <h3 className="text-sm font-extrabold text-white">8L+ MCA &amp; 4-Model AI Engine</h3>
           </div>
           <p className="text-xs text-slate-400 leading-relaxed">
-            Combines deterministic Mod-36 GSTIN/UTR checksums, PIL ELA pixel heatmaps, lookalike domain rules, and 8L MCA records.
+            Cross-checks 799,439 MCA company records, TF-IDF NLP models, lookalike HR domains, Mod-36 GSTINs, and ELA forensics.
           </p>
         </div>
 
@@ -1053,10 +1108,10 @@ export const ScannerHub: React.FC<ScannerHubProps> = ({
                 <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
               </svg>
             </div>
-            <h3 className="text-sm font-extrabold text-white">Free &amp; Zero Retention</h3>
+            <h3 className="text-sm font-extrabold text-white">Free Forever for Jobseekers</h3>
           </div>
           <p className="text-xs text-slate-400 leading-relaxed">
-            Unlimited scans with zero paywalls, DPDP-aligned memory-only inspection, and instant PDF + TXT forensic reports.
+            Zero credit caps or paywalls for students. Export official PDF &amp; TXT forensic reports in volatile memory with zero retention.
           </p>
         </div>
       </div>
