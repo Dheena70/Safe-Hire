@@ -101,145 +101,174 @@ function App() {
       <div className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[32rem] h-[16rem] bg-[#D4FF24]/[0.03] rounded-full blur-[130px] pointer-events-none -z-10"></div>
 
       <div>
-        {/* Sleek Midnight Glass Navbar */}
-        <header className="sticky top-0 z-40 backdrop-blur-xl bg-[#030407]/85 border-b border-[#1558C9]/30 shadow-2xl shadow-black/60">
+        {/* Sleek Single-Row Midnight Glass Navbar */}
+        <header className="sticky top-0 z-40 backdrop-blur-xl bg-[#030407]/90 border-b border-[#1558C9]/25 shadow-2xl shadow-black/60">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="flex justify-between items-center h-16">
-              {/* Logo */}
+            <div className="flex items-center justify-between gap-3 h-16">
+              {/* Left: Brand Logo + Compact Live Dot */}
               <div 
-                className="flex items-center space-x-3 cursor-pointer group"
+                className="flex items-center gap-2.5 cursor-pointer group shrink-0"
                 onClick={() => { setIsNotFound(false); setShowAdmin(false); setActiveTab('offer-scan'); }}
               >
-                <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-[#1558C9] via-[#2D72E8] to-[#D4FF24] p-0.5 shadow-lg shadow-[#1558C9]/30 flex items-center justify-center transition-transform group-hover:scale-105">
+                <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-[#1558C9] via-[#2D72E8] to-[#D4FF24] p-0.5 shadow-lg shadow-[#1558C9]/30 flex items-center justify-center transition-transform group-hover:scale-105">
                   <div className="w-full h-full bg-[#030407] rounded-[10px] flex items-center justify-center p-1">
                     <img src={shieldLogo} alt="SAFE HIRE" className="w-full h-full object-contain" />
                   </div>
                 </div>
-                <div className="flex items-center space-x-2">
-                  <span className="text-xl font-black tracking-tight text-white">
+                <div className="flex items-center gap-2">
+                  <span className="text-lg font-black tracking-tight text-white whitespace-nowrap">
                     SAFE <span className="font-serif italic font-semibold text-[#D4FF24]">Hire</span>
                   </span>
-                  <span className="hidden sm:inline-block text-[10px] uppercase font-bold tracking-widest px-2.5 py-0.5 bg-[#1558C9]/15 text-[#D4FF24] border border-[#1558C9]/40 rounded-full">
-                    AI Core v2.2
+                  <span
+                    className="hidden xl:inline-flex items-center gap-1.5 text-[10px] font-bold px-2 py-0.5 bg-[#080B12] text-slate-300 border border-[#1558C9]/35 rounded-full"
+                    title="Live Verifications"
+                  >
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#D4FF24] animate-pulse" />
+                    <span className="font-mono text-[#D4FF24]">{visitorCount.toLocaleString()}</span>
                   </span>
-                </div>
-
-                {/* Live Visitor Capsule */}
-                <div className="hidden md:flex items-center space-x-2 px-3 py-1 bg-[#080B12] border border-[#1558C9]/35 rounded-full text-xs text-slate-300">
-                  <span className="relative flex h-2 w-2">
-                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#D4FF24] opacity-75"></span>
-                    <span className="relative inline-flex rounded-full h-2 w-2 bg-[#D4FF24]"></span>
-                  </span>
-                  <span>Live Verifications:</span>
-                  <span className="font-bold text-[#D4FF24] font-mono">{visitorCount.toLocaleString()}</span>
                 </div>
               </div>
 
-              {/* User & Actions */}
-              <div className="flex items-center space-x-3">
-                {isAdmin && (
+              {/* Center: Single-Row Floating Navigation Pill */}
+              {!isNotFound && (
+                <nav className="hidden lg:flex items-center bg-[#080B12]/95 border border-[#1558C9]/35 rounded-full p-1 gap-0.5 shadow-inner">
                   <button
-                    onClick={toggleAdminView}
-                    className={`px-3.5 py-1.5 rounded-lg text-xs font-bold tracking-wide transition duration-200 border flex items-center gap-1.5 ${
-                      showAdmin
-                        ? 'bg-[#D4FF24] text-[#030407] border-[#D4FF24] shadow-[0_0_20px_rgba(212,255,36,0.25)]'
-                        : 'bg-[#080B12] text-slate-200 border-[#1558C9]/40 hover:border-[#D4FF24]/60 hover:text-[#D4FF24]'
+                    type="button"
+                    onClick={() => { setIsNotFound(false); setShowAdmin(false); setActiveTab('offer-scan'); }}
+                    className={`px-4 py-1.5 rounded-full text-xs font-bold transition-all whitespace-nowrap ${
+                      !showAdmin && activeTab === 'offer-scan'
+                        ? 'bg-[#D4FF24] text-[#030407] shadow-[0_0_16px_rgba(212,255,36,0.25)]'
+                        : 'text-slate-400 hover:text-white hover:bg-[#1558C9]/15'
                     }`}
                   >
-                    <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d={showAdmin ? "M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" : "M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"} />
-                    </svg>
-                    <span>{showAdmin ? 'Verification Panel' : 'Admin Analytics'}</span>
+                    Defense Hub
                   </button>
-                )}
+                  <button
+                    type="button"
+                    onClick={() => { setIsNotFound(false); setShowAdmin(false); setActiveTab('verify'); }}
+                    className={`px-4 py-1.5 rounded-full text-xs font-bold transition-all whitespace-nowrap ${
+                      !showAdmin && activeTab === 'verify'
+                        ? 'bg-[#D4FF24] text-[#030407] shadow-[0_0_16px_rgba(212,255,36,0.25)]'
+                        : 'text-slate-400 hover:text-white hover:bg-[#1558C9]/15'
+                    }`}
+                  >
+                    Job Verifier
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => { setIsNotFound(false); setShowAdmin(false); setActiveTab('safe-companies'); }}
+                    className={`px-4 py-1.5 rounded-full text-xs font-bold transition-all whitespace-nowrap ${
+                      !showAdmin && activeTab === 'safe-companies'
+                        ? 'bg-[#D4FF24] text-[#030407] shadow-[0_0_16px_rgba(212,255,36,0.25)]'
+                        : 'text-slate-400 hover:text-white hover:bg-[#1558C9]/15'
+                    }`}
+                  >
+                    Safe Companies
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => { setIsNotFound(false); setShowAdmin(false); setActiveTab('scam-board'); }}
+                    className={`px-4 py-1.5 rounded-full text-xs font-bold transition-all whitespace-nowrap ${
+                      !showAdmin && activeTab === 'scam-board'
+                        ? 'bg-[#D4FF24] text-[#030407] shadow-[0_0_16px_rgba(212,255,36,0.25)]'
+                        : 'text-slate-400 hover:text-white hover:bg-[#1558C9]/15'
+                    }`}
+                  >
+                    Scam Alerts
+                  </button>
+                  {isAdmin && (
+                    <button
+                      type="button"
+                      onClick={toggleAdminView}
+                      className={`px-4 py-1.5 rounded-full text-xs font-bold transition-all whitespace-nowrap ${
+                        showAdmin
+                          ? 'bg-[#D4FF24] text-[#030407] shadow-[0_0_16px_rgba(212,255,36,0.25)]'
+                          : 'text-slate-400 hover:text-[#D4FF24] hover:bg-[#1558C9]/15'
+                      }`}
+                    >
+                      Analytics
+                    </button>
+                  )}
+                </nav>
+              )}
 
-                {/* User Avatar Chip */}
-                <div className="flex items-center space-x-2 bg-[#080B12] border border-[#1558C9]/35 py-1 px-3 rounded-full">
-                  <div className="w-6 h-6 rounded-full bg-gradient-to-tr from-[#1558C9] to-[#D4FF24] flex items-center justify-center text-xs font-extrabold text-[#030407]">
+              {/* Right: Unified Account + Logout Capsule Pill */}
+              <div className="flex items-center shrink-0">
+                <div className="flex items-center bg-[#080B12] border border-[#1558C9]/35 rounded-full pl-1.5 pr-1 py-1 gap-2 shadow-inner">
+                  <div className="w-6 h-6 rounded-full bg-gradient-to-tr from-[#1558C9] to-[#D4FF24] flex items-center justify-center text-xs font-extrabold text-[#030407] shrink-0">
                     {user.user.name.charAt(0).toUpperCase()}
                   </div>
-                  <span className="text-xs font-medium text-slate-200 max-w-[100px] truncate sm:max-w-none">
+                  <span className="hidden sm:inline text-xs font-semibold text-slate-200 max-w-[130px] truncate">
                     {user.user.name}
                   </span>
                   {isAdmin && (
-                    <span className="text-[9px] uppercase font-bold bg-[#D4FF24]/15 text-[#D4FF24] px-1.5 py-0.2 rounded border border-[#D4FF24]/40">
+                    <span className="hidden md:inline-block text-[9px] uppercase font-bold bg-[#D4FF24]/15 text-[#D4FF24] px-1.5 py-0.5 rounded-full border border-[#D4FF24]/40">
                       Admin
                     </span>
                   )}
+                  <span className="h-4 w-px bg-[#1558C9]/30" aria-hidden="true" />
+                  <button
+                    type="button"
+                    onClick={handleLogout}
+                    className="px-2.5 py-1 text-xs font-semibold text-slate-300 hover:text-rose-300 hover:bg-rose-500/15 rounded-full transition whitespace-nowrap"
+                    title="Sign Out"
+                  >
+                    Logout
+                  </button>
                 </div>
-
-                {/* Logout Button */}
-                <button
-                  onClick={handleLogout}
-                  className="p-1.5 sm:px-3 sm:py-1.5 text-xs font-semibold text-rose-400 hover:text-rose-300 bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 rounded-lg transition flex items-center gap-1.5"
-                  title="Sign Out"
-                >
-                  <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
-                  </svg>
-                  <span className="hidden sm:inline">Logout</span>
-                </button>
               </div>
             </div>
 
-            {/* Secondary Sub-Navbar Tabs (Only in user view) */}
-            {!showAdmin && !isNotFound && (
-              <div className="flex items-center gap-2 border-t border-[#1558C9]/20 py-2.5 overflow-x-auto scrollbar-none">
+            {/* Mobile / Tablet Compact Pill Bar (hidden on desktop lg+) */}
+            {!isNotFound && (
+              <div className="flex lg:hidden items-center gap-1.5 border-t border-[#1558C9]/20 py-2 overflow-x-auto scrollbar-none">
                 <button
-                  onClick={() => { setIsNotFound(false); setActiveTab('offer-scan'); }}
-                  className={`px-4 py-2 rounded-full text-xs font-bold transition-all flex items-center gap-2 whitespace-nowrap ${
-                    activeTab === 'offer-scan'
-                      ? 'bg-[#D4FF24] text-[#030407] shadow-[0_0_20px_rgba(212,255,36,0.25)]'
-                      : 'text-slate-400 hover:text-white hover:bg-[#1558C9]/15 border border-transparent hover:border-[#1558C9]/30'
+                  type="button"
+                  onClick={() => { setIsNotFound(false); setShowAdmin(false); setActiveTab('offer-scan'); }}
+                  className={`px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition ${
+                    !showAdmin && activeTab === 'offer-scan' ? 'bg-[#D4FF24] text-[#030407]' : 'text-slate-400 hover:text-white'
                   }`}
                 >
-                  <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
-                  </svg>
-                  <span>Fresher Defense Hub</span>
+                  Defense Hub
                 </button>
-
                 <button
-                  onClick={() => { setIsNotFound(false); setActiveTab('verify'); }}
-                  className={`px-4 py-2 rounded-full text-xs font-bold transition-all flex items-center gap-2 whitespace-nowrap ${
-                    activeTab === 'verify'
-                      ? 'bg-[#D4FF24] text-[#030407] shadow-[0_0_20px_rgba(212,255,36,0.25)]'
-                      : 'text-slate-400 hover:text-white hover:bg-[#1558C9]/15 border border-transparent hover:border-[#1558C9]/30'
+                  type="button"
+                  onClick={() => { setIsNotFound(false); setShowAdmin(false); setActiveTab('verify'); }}
+                  className={`px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition ${
+                    !showAdmin && activeTab === 'verify' ? 'bg-[#D4FF24] text-[#030407]' : 'text-slate-400 hover:text-white'
                   }`}
                 >
-                  <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                  </svg>
-                  <span>Standalone Job Verifier</span>
+                  Job Verifier
                 </button>
-
                 <button
-                  onClick={() => { setIsNotFound(false); setActiveTab('safe-companies'); }}
-                  className={`px-4 py-2 rounded-full text-xs font-bold transition-all flex items-center gap-2 whitespace-nowrap ${
-                    activeTab === 'safe-companies'
-                      ? 'bg-[#D4FF24] text-[#030407] shadow-[0_0_20px_rgba(212,255,36,0.25)]'
-                      : 'text-slate-400 hover:text-white hover:bg-[#1558C9]/15 border border-transparent hover:border-[#1558C9]/30'
+                  type="button"
+                  onClick={() => { setIsNotFound(false); setShowAdmin(false); setActiveTab('safe-companies'); }}
+                  className={`px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition ${
+                    !showAdmin && activeTab === 'safe-companies' ? 'bg-[#D4FF24] text-[#030407]' : 'text-slate-400 hover:text-white'
                   }`}
                 >
-                  <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
-                  </svg>
-                  <span>Verified Safe Companies (8L MCA)</span>
+                  Safe Companies
                 </button>
-
                 <button
-                  onClick={() => { setIsNotFound(false); setActiveTab('scam-board'); }}
-                  className={`px-4 py-2 rounded-full text-xs font-bold transition-all flex items-center gap-2 whitespace-nowrap ${
-                    activeTab === 'scam-board'
-                      ? 'bg-[#D4FF24] text-[#030407] shadow-[0_0_20px_rgba(212,255,36,0.25)]'
-                      : 'text-slate-400 hover:text-white hover:bg-[#1558C9]/15 border border-transparent hover:border-[#1558C9]/30'
+                  type="button"
+                  onClick={() => { setIsNotFound(false); setShowAdmin(false); setActiveTab('scam-board'); }}
+                  className={`px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition ${
+                    !showAdmin && activeTab === 'scam-board' ? 'bg-[#D4FF24] text-[#030407]' : 'text-slate-400 hover:text-white'
                   }`}
                 >
-                  <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-                  </svg>
-                  <span>Community Scam Board</span>
+                  Scam Alerts
                 </button>
+                {isAdmin && (
+                  <button
+                    type="button"
+                    onClick={toggleAdminView}
+                    className={`px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition ${
+                      showAdmin ? 'bg-[#D4FF24] text-[#030407]' : 'text-slate-400 hover:text-[#D4FF24]'
+                    }`}
+                  >
+                    Analytics
+                  </button>
+                )}
               </div>
             )}
           </div>
