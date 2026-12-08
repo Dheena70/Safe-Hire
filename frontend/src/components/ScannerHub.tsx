@@ -339,26 +339,74 @@ export const ScannerHub: React.FC<ScannerHubProps> = ({
     },
   ];
 
+  const heroByMode: Record<
+    HubMode,
+    { badge: string; accentTitle: string; restTitle: string; subtitle: string }
+  > = {
+    'job-verify': {
+      badge: 'Built to Protect Freshers, Students & Jobseekers • 100% Free',
+      accentTitle: 'Stop Fake Company',
+      restTitle: '& Job Scams',
+      subtitle:
+        'Protect college students and freshers from fake companies, registration-fee traps, and fraudulent job postings — verified with 8L+ MCA records & 4-model ML ensemble.',
+    },
+    offer: {
+      badge: 'AI Offer Letter & CTC Forensics • Unlimited Free',
+      accentTitle: 'Expose Fake Offer',
+      restTitle: 'Letters & Fee Traps',
+      subtitle:
+        'Inspect PDF or photo offer letters for laptop/security deposit scams, spoofed MNC lookalike HR emails, inflated salary tables, and forged company seals.',
+    },
+    company: {
+      badge: 'Government MCA Registry & GSTIN Verification • 8L+ Records',
+      accentTitle: 'Verify Employer',
+      restTitle: 'CIN, GSTIN & MCA Status',
+      subtitle:
+        'Cross-check unknown startups and campus recruiters against 799,439 MCA company records, 21-digit CIN structure, and Mod-36 GSTIN checksums.',
+    },
+    upi: {
+      badge: 'Recruiter Fee & Payment Receipt Audit • UTR & IFSC Check',
+      accentTitle: 'Verify Recruiter UPI',
+      restTitle: '& Deposit Receipts',
+      subtitle:
+        'Audit payment screenshots or transaction text for fake payment APKs, invalid 12-digit UTR numbers, spoofed UPI handles, and altered fee amounts.',
+    },
+    image: {
+      badge: 'Pixel Tampering & ELA Image Forensics • Zero Cost',
+      accentTitle: 'Detect Forged Seals',
+      restTitle: '& Altered Offer Photos',
+      subtitle:
+        'Run live JPEG-90 Error Level Analysis compression heatmaps and EXIF metadata checks to uncover Photoshop/Canva edits on offer letters and stamps.',
+    },
+    resume: {
+      badge: 'Student Career & Placement Readiness • ATS + Privacy Audit',
+      accentTitle: 'Score Your Resume',
+      restTitle: '& ATS Compatibility',
+      subtitle:
+        'Evaluate technical skill match, quantifiable impact metrics, action verbs, and sensitive personal ID exposure before applying to companies.',
+    },
+  };
+
+  const activeHero = heroByMode[activeMode] || heroByMode['job-verify'];
+
   return (
     <div className="w-full max-w-5xl mx-auto space-y-8 animate-fadeIn">
-      {/* Centered Hero Header focused strictly on Protecting Freshers, Students & Jobseekers */}
+      {/* Dynamic Centered Hero Header matched to selected Defense Mode */}
       <div className="text-center space-y-4 pt-2">
         <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#080B12] border border-[#1558C9]/45 text-[11px] font-bold tracking-wider uppercase text-[#D4FF24] shadow-lg">
           <span className="w-2 h-2 rounded-full bg-[#D4FF24] animate-pulse" />
-          <span>Built to Protect Freshers, Students &amp; Jobseekers • 100% Free</span>
+          <span>{activeHero.badge}</span>
         </div>
 
         <h1 className="text-3xl sm:text-5xl font-black tracking-tight text-white leading-tight">
           <span className="font-serif italic font-semibold bg-gradient-to-r from-[#2D72E8] via-[#60A5FA] to-[#D4FF24] bg-clip-text text-transparent pr-2">
-            Stop Fake Company
+            {activeHero.accentTitle}
           </span>
-          &amp; Job Scams
+          {activeHero.restTitle}
         </h1>
 
         <p className="text-sm sm:text-base text-slate-400 max-w-2xl mx-auto leading-relaxed">
-          Protect college students and freshers from <span className="text-slate-200 font-semibold">fake companies</span>,{' '}
-          <span className="text-slate-200 font-semibold">registration-fee traps</span>, and{' '}
-          <span className="text-slate-200 font-semibold">forged offer letters</span> — verified with 8L+ MCA records &amp; AI forensics.
+          {activeHero.subtitle}
         </p>
       </div>
 
