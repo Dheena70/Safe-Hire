@@ -517,6 +517,57 @@ assert lookalike_pred.status_code == 200
 assert lookalike_pred.json['prediction'] == 'FAKE', f"Lookalike MNC missed in /predict: {lookalike_pred.json}"
 print("  [PASS] All 7 deep anti-false-positive and anti-evasion regression checks passed!")
 
+# 19. Multi-Modal Forensics Endpoints (UPI Receipt, ELA Image Tamper Heatmap, Company CIN + GSTIN Mod-36)
+print("\n[Test 19] Testing /api/scan-upi-receipt, /api/scan-image-forensics, and /api/verify-company-credential...")
+limiter.requests.clear()
+
+# 19.1 UPI Legitimate vs Fake Spoof Receipt
+legit_upi = client.post('/api/scan-upi-receipt', json={
+    "text": "UPI Transaction Successful\nPaid to: Zoho Technologies\nUPI ID: zoho.careers@okaxis\nAmount: Rs. 1,450.00\nUTR: 429815730264\nIFSC: UTIB0000421"
+})
+assert legit_upi.status_code == 200 and legit_upi.json['binary_verdict'] == 'REAL', f"Legit UPI failed: {legit_upi.data}"
+assert legit_upi.json['extracted_details']['bank_name'] == 'Axis Bank'
+
+spoof_upi = client.post('/api/scan-upi-receipt', json={
+    "text": "Paytm Prank Fake Payment Generator\nUTR: 123456789012\nUPI ID: hrdesk@fakewallet\nAmount: Rs. 4,500"
+})
+assert spoof_upi.status_code == 200 and spoof_upi.json['binary_verdict'] == 'FAKE', f"Spoof UPI missed: {spoof_upi.data}"
+assert spoof_upi.json['verdict'] == 'HIGH_RISK_FRAUD'
+
+# 19.2 PIL ELA Image Forensics Heatmap Endpoint
+from PIL import ImageDraw
+tamper_img = Image.new('RGB', (400, 300), color=(240, 240, 240))
+draw = ImageDraw.Draw(tamper_img)
+draw.rectangle([50, 50, 250, 120], fill=(20, 20, 220))
+tamper_buf = io.BytesIO()
+tamper_img.save(tamper_buf, format='PNG')
+tamper_buf.seek(0)
+ela_res = client.post(
+    '/api/scan-image-forensics',
+    data={'file': (tamper_buf, 'test_ela.png', 'image/png')},
+    content_type='multipart/form-data'
+)
+assert ela_res.status_code == 200, f"ELA scan failed: {ela_res.data}"
+assert ela_res.json['ela_heatmap_data_url'].startswith('data:image/png;base64,')
+assert 'block_spike_ratio' in ela_res.json['ela_metrics']
+
+# 19.3 Company + CIN + GSTIN Mod-36 Verification Endpoint
+comp_res = client.post('/api/verify-company-credential', json={
+    "company_name": "Microsoft India Private Limited",
+    "cin": "U74140DL1995PTC067938",
+    "gstin": "29AABCT1332L000"
+})
+assert comp_res.status_code == 200, f"Company credential verify failed: {comp_res.data}"
+assert comp_res.json['mca_registered'] is True
+assert comp_res.json['cin_decoded']['incorporation_year'] == '1995'
+
+bad_gst_res = client.post('/api/verify-company-credential', json={
+    "company_name": "Quick Money Solutions",
+    "gstin": "33AAACZ2719B1Z0"
+})
+assert bad_gst_res.status_code == 200 and bad_gst_res.json['binary_verdict'] == 'FAKE'
+print("  [PASS] Multi-Modal Forensics (UPI, ELA Heatmap, CIN & GSTIN) passed all assertions!")
+
 print("\n" + "=" * 65)
-print("ALL 18 COMPREHENSIVE SECURITY & FEATURE TESTS PASSED! [100% OK]")
+print("ALL 19 COMPREHENSIVE SECURITY & FEATURE TESTS PASSED! [100% OK]")
 print("=" * 65)

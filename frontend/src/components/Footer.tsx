@@ -243,10 +243,14 @@ export const Footer: React.FC<Props> = ({
 
         {/* Bottom Bar */}
         <div className="pt-8 border-t border-[#1558C9]/20 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
-          <p>© {new Date().getFullYear()} SAFE HIRE Defense Grid. All Rights Reserved.</p>
-          <div className="flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full bg-[#D4FF24] animate-pulse"></span>
-            <span className="text-slate-400 font-mono">All Security Cores Active • Zero Retention Grid</span>
+          <p>© {new Date().getFullYear()} SAFE HIRE Defense Grid. All rights reserved. • National Digital Security Initiative</p>
+          <div className="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-[#080B12] border border-[#1558C9]/30 text-slate-300">
+            <span className="inline-flex items-center gap-1" aria-hidden="true">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#FF9933]"></span>
+              <span className="w-1.5 h-1.5 rounded-full bg-white"></span>
+              <span className="w-1.5 h-1.5 rounded-full bg-[#138808]"></span>
+            </span>
+            <span className="text-[11px] font-semibold">Engineered with pride in India</span>
           </div>
         </div>
       </div>

@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { AuthResponse, getMe, getVisitorCount } from './services/api';
 import AuthForm from './components/AuthForm';
 import VerificationForm from './components/VerificationForm';
-import { OfferLetterScanner } from './components/OfferLetterScanner';
+import { ScannerHub } from './components/ScannerHub';
 import { SafeCompanyExplorer } from './components/SafeCompanyExplorer';
 import { CommunityScamBoard } from './components/CommunityScamBoard';
 import AdminDashboard from './components/AdminDashboard';
@@ -16,7 +16,7 @@ import shieldLogo from './assets/safe-hire-shield.png';
 function App() {
   const [user, setUser] = useState<AuthResponse | null>(null);
   const [showAdmin, setShowAdmin] = useState(false);
-  const [activeTab, setActiveTab] = useState<'verify' | 'offer-scan' | 'safe-companies' | 'scam-board'>('verify');
+  const [activeTab, setActiveTab] = useState<'verify' | 'offer-scan' | 'safe-companies' | 'scam-board'>('offer-scan');
   const [selectedSafeCompany, setSelectedSafeCompany] = useState<{ company_name: string; cin?: string } | null>(null);
   const [isNotFound, setIsNotFound] = useState(false);
   const [isPrivacyOpen, setIsPrivacyOpen] = useState(false);
@@ -108,7 +108,7 @@ function App() {
               {/* Logo */}
               <div 
                 className="flex items-center space-x-3 cursor-pointer group"
-                onClick={() => { setIsNotFound(false); setShowAdmin(false); setActiveTab('verify'); }}
+                onClick={() => { setIsNotFound(false); setShowAdmin(false); setActiveTab('offer-scan'); }}
               >
                 <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-[#1558C9] via-[#2D72E8] to-[#D4FF24] p-0.5 shadow-lg shadow-[#1558C9]/30 flex items-center justify-center transition-transform group-hover:scale-105">
                   <div className="w-full h-full bg-[#030407] rounded-[10px] flex items-center justify-center p-1">
@@ -186,20 +186,6 @@ function App() {
             {!showAdmin && !isNotFound && (
               <div className="flex items-center gap-2 border-t border-[#1558C9]/20 py-2.5 overflow-x-auto scrollbar-none">
                 <button
-                  onClick={() => { setIsNotFound(false); setActiveTab('verify'); }}
-                  className={`px-4 py-2 rounded-full text-xs font-bold transition-all flex items-center gap-2 whitespace-nowrap ${
-                    activeTab === 'verify'
-                      ? 'bg-[#D4FF24] text-[#030407] shadow-[0_0_20px_rgba(212,255,36,0.25)]'
-                      : 'text-slate-400 hover:text-white hover:bg-[#1558C9]/15 border border-transparent hover:border-[#1558C9]/30'
-                  }`}
-                >
-                  <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
-                  </svg>
-                  <span>Job Legitimacy Verification</span>
-                </button>
-
-                <button
                   onClick={() => { setIsNotFound(false); setActiveTab('offer-scan'); }}
                   className={`px-4 py-2 rounded-full text-xs font-bold transition-all flex items-center gap-2 whitespace-nowrap ${
                     activeTab === 'offer-scan'
@@ -210,7 +196,21 @@ function App() {
                   <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                   </svg>
-                  <span>Offer Letter & Resume Scanner</span>
+                  <span>AI Scanner Hub</span>
+                </button>
+
+                <button
+                  onClick={() => { setIsNotFound(false); setActiveTab('verify'); }}
+                  className={`px-4 py-2 rounded-full text-xs font-bold transition-all flex items-center gap-2 whitespace-nowrap ${
+                    activeTab === 'verify'
+                      ? 'bg-[#D4FF24] text-[#030407] shadow-[0_0_20px_rgba(212,255,36,0.25)]'
+                      : 'text-slate-400 hover:text-white hover:bg-[#1558C9]/15 border border-transparent hover:border-[#1558C9]/30'
+                  }`}
+                >
+                  <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                  </svg>
+                  <span>Job Post &amp; URL Verifier</span>
                 </button>
 
                 <button
@@ -252,7 +252,16 @@ function App() {
           ) : showAdmin && isAdmin ? (
             <AdminDashboard token={user.access_token} />
           ) : activeTab === 'offer-scan' ? (
-            <OfferLetterScanner />
+            <ScannerHub
+              onOpenSafeCompanies={() => {
+                setActiveTab('safe-companies');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+              onOpenJobVerifier={() => {
+                setActiveTab('verify');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+            />
           ) : activeTab === 'safe-companies' ? (
             <SafeCompanyExplorer
               onSelectCompany={(compName, cin) => {

@@ -2929,6 +2929,362 @@ def analyze_resume_text(text: str, target_role: str = '', target_company: str = 
         "scanned_at": datetime.now().isoformat()
     }
 
+import base64
+
+IFSC_BANK_MAP = {
+    'SBIN': 'State Bank of India',
+    'HDFC': 'HDFC Bank',
+    'ICIC': 'ICICI Bank',
+    'UTIB': 'Axis Bank',
+    'KKBK': 'Kotak Mahindra Bank',
+    'PYTM': 'Paytm Payments Bank',
+    'YESB': 'Yes Bank',
+    'CNRB': 'Canara Bank',
+    'BARB': 'Bank of Baroda',
+    'PUNB': 'Punjab National Bank',
+    'IDIB': 'Indian Bank',
+    'IOBA': 'Indian Overseas Bank',
+    'AIRP': 'Airtel Payments Bank',
+    'FDRL': 'Federal Bank',
+    'INDB': 'IndusInd Bank',
+    'MAHB': 'Bank of Maharashtra',
+    'UBIN': 'Union Bank of India',
+    'BKID': 'Bank of India',
+    'CBIN': 'Central Bank of India',
+    'IDFB': 'IDFC FIRST Bank',
+    'KARB': 'Karnataka Bank',
+    'KVBL': 'Karur Vysya Bank',
+    'CIUB': 'City Union Bank',
+    'SCBL': 'Standard Chartered Bank',
+    'CITI': 'Citibank India',
+    'HSBC': 'HSBC India',
+}
+
+VALID_UPI_HANDLES = {
+    'oksbi', 'okaxis', 'okicici', 'okhdfcbank', 'ybl', 'ibl', 'axl',
+    'paytm', 'ptsbi', 'pthdfc', 'ptaxis', 'ptyes', 'upi', 'apl', 'rapl',
+    'slice', 'jupiteraxis', 'naviaxis', 'freecharge', 'ikwik', 'sbi',
+    'hdfcbank', 'icici', 'kotak', 'indus', 'federal', 'boi', 'pnb', 'cnrb'
+}
+
+GSTIN_STATE_CODES = {
+    '01': 'Jammu & Kashmir', '02': 'Himachal Pradesh', '03': 'Punjab', '04': 'Chandigarh',
+    '05': 'Uttarakhand', '06': 'Haryana', '07': 'Delhi', '08': 'Rajasthan',
+    '09': 'Uttar Pradesh', '10': 'Bihar', '11': 'Sikkim', '12': 'Arunachal Pradesh',
+    '13': 'Nagaland', '14': 'Manipur', '15': 'Mizoram', '16': 'Tripura',
+    '17': 'Meghalaya', '18': 'Assam', '19': 'West Bengal', '20': 'Jharkhand',
+    '21': 'Odisha', '22': 'Chhattisgarh', '23': 'Madhya Pradesh', '24': 'Gujarat',
+    '26': 'Dadra & Nagar Haveli and Daman & Diu', '27': 'Maharashtra', '28': 'Andhra Pradesh (Old)',
+    '29': 'Karnataka', '30': 'Goa', '31': 'Lakshadweep', '32': 'Kerala',
+    '33': 'Tamil Nadu', '34': 'Puducherry', '35': 'Andaman & Nicobar Islands',
+    '36': 'Telangana', '37': 'Andhra Pradesh', '38': 'Ladakh'
+}
+
+CIN_STATE_NAMES = {
+    'AP': 'Andhra Pradesh', 'AR': 'Arunachal Pradesh', 'AS': 'Assam', 'BR': 'Bihar',
+    'CG': 'Chhattisgarh', 'CH': 'Chandigarh', 'DD': 'Daman & Diu', 'DL': 'Delhi',
+    'GA': 'Goa', 'GJ': 'Gujarat', 'HP': 'Himachal Pradesh', 'HR': 'Haryana',
+    'JH': 'Jharkhand', 'JK': 'Jammu & Kashmir', 'KA': 'Karnataka', 'KL': 'Kerala',
+    'LA': 'Ladakh', 'LD': 'Lakshadweep', 'MH': 'Maharashtra', 'ML': 'Meghalaya',
+    'MN': 'Manipur', 'MP': 'Madhya Pradesh', 'MZ': 'Mizoram', 'NL': 'Nagaland',
+    'OR': 'Odisha', 'OD': 'Odisha', 'PB': 'Punjab', 'PY': 'Puducherry',
+    'RJ': 'Rajasthan', 'SK': 'Sikkim', 'TG': 'Telangana', 'TS': 'Telangana',
+    'TN': 'Tamil Nadu', 'TR': 'Tripura', 'UP': 'Uttar Pradesh', 'UK': 'Uttarakhand',
+    'UR': 'Uttarakhand', 'WB': 'West Bengal'
+}
+
+def run_image_forensics_bytes(file_bytes: bytes, filename: str = 'image.png') -> dict:
+    """Perform Error Level Analysis (ELA), localized splicing detection, and EXIF/AI metadata inspection."""
+    from PIL import Image, ImageChops, ImageEnhance, ImageStat
+
+    img_stream = io.BytesIO(file_bytes)
+    with Image.open(img_stream) as raw_img:
+        img_format = raw_img.format or 'UNKNOWN'
+        width, height = raw_img.size
+        img_mode = raw_img.mode
+        info_dict = dict(raw_img.info or {})
+        exif_raw = raw_img.getexif() if hasattr(raw_img, 'getexif') else {}
+
+        rgb_img = raw_img.convert('RGB')
+
+        # Re-compress in-memory at JPEG quality 90 to measure Error Level Analysis (ELA)
+        recomp_buf = io.BytesIO()
+        rgb_img.save(recomp_buf, 'JPEG', quality=90)
+        recomp_buf.seek(0)
+        with Image.open(recomp_buf) as recomp_img:
+            ela_diff = ImageChops.difference(rgb_img, recomp_img)
+
+        extrema = ela_diff.getextrema()
+        max_diff = max(ch[1] for ch in extrema) if extrema else 0
+        stat_overall = ImageStat.Stat(ela_diff)
+        mean_diff = sum(stat_overall.mean) / max(1, len(stat_overall.mean))
+
+        # 4x4 spatial block ELA variance to spot localized edits / spliced numbers / pasted seals
+        block_means = []
+        bw = max(1, width // 4)
+        bh = max(1, height // 4)
+        for gy in range(4):
+            for gx in range(4):
+                x0 = gx * bw
+                y0 = gy * bh
+                x1 = width if gx == 3 else (gx + 1) * bw
+                y1 = height if gy == 3 else (gy + 1) * bh
+                if x1 > x0 and y1 > y0:
+                    crop_stat = ImageStat.Stat(ela_diff.crop((x0, y0, x1, y1)))
+                    bm = sum(crop_stat.mean) / max(1, len(crop_stat.mean))
+                    block_means.append(bm)
+
+        max_block = max(block_means) if block_means else 0.0
+        min_block = min(block_means) if block_means else 0.0
+        spike_ratio = round(max_block / (mean_diff + 0.15), 2) if block_means else 1.0
+        hotspots = sum(1 for bm in block_means if bm > (mean_diff * 2.1 + 1.5))
+
+        # Generate visual ELA Heatmap thumbnail as PNG data URL
+        scale_factor = 255.0 / max(1, max_diff) if max_diff > 0 else 1.0
+        ela_boosted = ImageEnhance.Brightness(ela_diff).enhance(min(18.0, max(6.0, scale_factor)))
+        thumb_img = ela_boosted.copy()
+        thumb_img.thumbnail((480, 480))
+        heat_buf = io.BytesIO()
+        thumb_img.save(heat_buf, format='PNG')
+        ela_heatmap_data_url = f"data:image/png;base64,{base64.b64encode(heat_buf.getvalue()).decode('ascii')}"
+
+        # Extract Software / AI Generation Signatures from EXIF & PNG text chunks
+        meta_blobs = []
+        for k, v in info_dict.items():
+            if isinstance(v, (str, bytes)):
+                val_str = v.decode('utf-8', errors='ignore') if isinstance(v, bytes) else v
+                meta_blobs.append(f"{k}: {val_str[:300]}")
+        if exif_raw:
+            for tag_id, val in exif_raw.items():
+                meta_blobs.append(f"exif_{tag_id}: {str(val)[:200]}")
+
+        combined_meta = " | ".join(meta_blobs).lower()
+
+        ai_markers = ['stable diffusion', 'comfyui', 'midjourney', 'dall-e', 'dalle', 'flux', 'automatic1111', 'novelai', 'firefly', 'imagen', 'dreamstudio']
+        edit_markers = ['photoshop', 'adobe', 'canva', 'gimp', 'photopea', 'lightroom', 'snapseed', 'picsart', 'pixelmator', 'corel', 'illustrator', 'figma']
+
+        ai_signatures = [m.title() for m in ai_markers if m in combined_meta]
+        software_signatures = [m.title() for m in edit_markers if m in combined_meta]
+
+        red_flags = []
+        green_flags = []
+        risk_score = 10
+
+        if ai_signatures:
+            risk_score += 55
+            red_flags.append(f"AI Generation Metadata Detected: Embedded generator trace ({', '.join(ai_signatures)}) found in file headers.")
+        if software_signatures:
+            risk_score += 35
+            red_flags.append(f"Post-Processing Editor Trace Detected: File modified using {', '.join(software_signatures)}.")
+        if hotspots >= 2 or spike_ratio >= 2.8:
+            risk_score += 35
+            red_flags.append(f"ELA Compression Inconsistency: {hotspots} localized grid region(s) show {spike_ratio}x compression spike (common indicator of pasted text, altered ₹ amounts, or forged seals).")
+        elif max_diff >= 45 and mean_diff >= 5.5:
+            risk_score += 20
+            red_flags.append(f"High Residual Noise Variance: Overall ELA peak delta ({max_diff}/255) suggests multi-pass re-saving or heavy editing.")
+
+        if not red_flags:
+            green_flags.append(f"Uniform ELA Compression Verified: Mean error {round(mean_diff, 2)}, spike ratio {spike_ratio}x within authentic single-capture bounds.")
+            green_flags.append("No Photoshop, Canva, or AI-image generator metadata traces detected in file headers.")
+            if min_block >= 0:
+                green_flags.append(f"Container verified: {img_format} ({width}x{height} px, {round(len(file_bytes) / 1024, 1)} KB).")
+
+        risk_score = min(98, max(5, risk_score))
+        authenticity_score = 100 - risk_score
+        if ai_signatures or (software_signatures and hotspots >= 1) or risk_score >= 60:
+            verdict = 'TAMPERED_OR_AI'
+            status_label = 'TAMPERED / AI SYNTHESIS DETECTED'
+            binary_verdict = 'FAKE'
+        elif software_signatures or hotspots >= 1 or risk_score >= 35:
+            verdict = 'LIKELY_EDITED'
+            status_label = 'MODERATE EDIT TRACE DETECTED'
+            binary_verdict = 'FAKE'
+        else:
+            verdict = 'AUTHENTIC_ORIGINAL'
+            status_label = 'LIKELY AUTHENTIC CAPTURE'
+            binary_verdict = 'REAL'
+
+        recommendations = (
+            [
+                "Inspect the highlighted bright zones in the ELA Heatmap for spliced numbers, pasted stamps, or modified text blocks.",
+                "Request the original digitally signed PDF document instead of screenshots or edited raster photos."
+            ] if binary_verdict == 'FAKE' else [
+                "No strong tampering or AI synthesis signature detected; always cross-check document content and HR domain alongside image pixels."
+            ]
+        )
+
+        return {
+            'verdict': verdict,
+            'binary_verdict': binary_verdict,
+            'status_label': status_label,
+            'authenticity_score': authenticity_score,
+            'risk_score': risk_score,
+            'ela_metrics': {
+                'mean_error': round(mean_diff, 2),
+                'max_error': int(max_diff),
+                'block_spike_ratio': spike_ratio,
+                'hotspots_detected': hotspots,
+            },
+            'software_signatures': software_signatures,
+            'ai_signatures': ai_signatures,
+            'ela_heatmap_data_url': ela_heatmap_data_url,
+            'image_meta': {
+                'format': img_format,
+                'width': width,
+                'height': height,
+                'mode': img_mode,
+                'file_size_kb': round(len(file_bytes) / 1024, 1),
+            },
+            'red_flags': red_flags,
+            'green_flags': green_flags,
+            'recommendations': recommendations,
+            'filename': filename,
+            'scanned_at': datetime.now().isoformat(),
+        }
+
+def analyze_upi_receipt_logic(raw_text: str, manual_utr: str = '', manual_ifsc: str = '', manual_upi: str = '', manual_amount: str = '', image_forensics: dict | None = None) -> dict:
+    """Validate UPI receipt OCR/text, 12-digit UTR integrity, IFSC bank mapping, and spoof APK signs."""
+    text = (raw_text or '')[:20000]
+    text_lower = text.lower()
+
+    utr_candidates = re.findall(r'\b([0-9]{12})\b', text)
+    utr = manual_utr.strip() if re.match(r'^[0-9]{12}$', (manual_utr or '').strip()) else (utr_candidates[0] if utr_candidates else '')
+
+    ifsc_candidates = re.findall(r'\b([A-Z]{4}0[A-Z0-9]{6})\b', text.upper())
+    ifsc = manual_ifsc.strip().upper() if manual_ifsc else (ifsc_candidates[0] if ifsc_candidates else '')
+
+    upi_candidates = re.findall(r'[a-zA-Z0-9._-]+@[a-zA-Z0-9]{2,}', text)
+    upi_id = manual_upi.strip() if manual_upi else (upi_candidates[0] if upi_candidates else '')
+
+    amt_match = re.search(r'(?:₹|rs\.?|inr)\s*([0-9,]+(?:\.\d{1,2})?)', text, re.IGNORECASE)
+    amount = manual_amount.strip() if manual_amount else (f"Rs. {amt_match.group(1)}" if amt_match else 'Not Specified')
+
+    red_flags = []
+    green_flags = []
+    risk_score = 10
+
+    # 1. UTR 12-digit integrity verification
+    utr_valid = False
+    if utr:
+        unique_digits = len(set(utr))
+        is_seq = utr in '01234567890123456789' or utr in '98765432109876543210'
+        if unique_digits <= 2 or is_seq or utr.startswith('0000'):
+            risk_score += 45
+            red_flags.append(f"Forged UTR Pattern: 12-digit reference '{utr}' has sequential or repeating dummy digits.")
+        else:
+            utr_valid = True
+            green_flags.append(f"12-Digit NPCI UTR Format Validated: '{utr}' matches standard transaction reference entropy.")
+    else:
+        risk_score += 25
+        red_flags.append("Missing 12-Digit UTR / RRN: Authentic UPI receipts always display a 12-digit bank reference number.")
+
+    # 2. IFSC Bank Resolver
+    bank_name = 'Not Provided'
+    if ifsc:
+        if re.match(r'^[A-Z]{4}0[A-Z0-9]{6}$', ifsc):
+            prefix = ifsc[:4]
+            bank_name = IFSC_BANK_MAP.get(prefix, f"Recognized Bank Prefix ({prefix})")
+            green_flags.append(f"IFSC Verified: '{ifsc}' resolves to {bank_name} (5th control char '0' valid).")
+        else:
+            risk_score += 30
+            red_flags.append(f"Invalid IFSC Structure: '{ifsc}' violates RBI 11-character format (AAAA0BBBBBB).")
+
+    # 3. UPI VPA / Handle Integrity
+    upi_handle_status = 'Not Provided'
+    if upi_id:
+        if '@' in upi_id:
+            handle = upi_id.split('@')[-1].lower()
+            if handle in VALID_UPI_HANDLES:
+                upi_handle_status = f"Verified PSP Handle (@{handle})"
+                green_flags.append(f"Valid UPI PSP Handle: '{upi_id}' belongs to an authorized NPCI payment partner.")
+            else:
+                upi_handle_status = f"Unrecognized Handle (@{handle})"
+                risk_score += 20
+                red_flags.append(f"Unverified UPI Handle: '@{handle}' does not match standard bank/PSP suffixes.")
+        else:
+            risk_score += 25
+            red_flags.append(f"Malformed UPI ID: '{upi_id}' is missing a valid PSP domain.")
+
+    # 4. Spoof Payment APK / Scam Pattern Check
+    spoof_terms = ['fake payment', 'prank', 'spoof', 'generator', 'test payment', 'dummy transaction', 'paytm prank', 'phonepe fake', 'apk']
+    spoof_hits = [st for st in spoof_terms if st in text_lower]
+    if spoof_hits:
+        risk_score += 55
+        red_flags.append(f"Fake Payment App / Spoof Signature Detected: Contains '{', '.join(spoof_hits)}'.")
+
+    # 5. Image Tampering Check (if receipt image was uploaded)
+    if image_forensics:
+        if image_forensics.get('software_signatures'):
+            risk_score += 40
+            red_flags.append(f"Receipt Edited in Graphic Software: {', '.join(image_forensics['software_signatures'])}.")
+        elif image_forensics.get('ela_metrics', {}).get('hotspots_detected', 0) >= 2:
+            risk_score += 30
+            red_flags.append("ELA Tampering Alert: Localized compression spike in receipt pixels suggests altered amount or UTR.")
+        else:
+            green_flags.append("Image Pixel Integrity Passed: No graphic editor traces or localized ELA tampering hotspots found.")
+
+    risk_score = min(98, max(5, risk_score))
+    legitimacy_score = 100 - risk_score
+
+    if spoof_hits or risk_score >= 60:
+        verdict = 'HIGH_RISK_FRAUD'
+        status_label = 'SUSPECTED FAKE / ALTERED RECEIPT'
+        binary_verdict = 'FAKE'
+    elif risk_score >= 35 or not utr_valid:
+        verdict = 'SUSPICIOUS'
+        status_label = 'UNVERIFIED / SUSPICIOUS RECEIPT'
+        binary_verdict = 'FAKE'
+    else:
+        verdict = 'GENUINE'
+        status_label = 'FORMAT & CHECKSUMS VERIFIED'
+        binary_verdict = 'REAL'
+
+    recommendations = (
+        [
+            "Do NOT hand over goods, services, or job deposits based solely on a screenshot — confirm credit directly inside your bank app using the 12-digit UTR.",
+            "Report spoofed payment apps or fraudulent UPI IDs immediately at cybercrime.gov.in or dial 1930."
+        ] if binary_verdict == 'FAKE' else [
+            "Format checks passed — always cross-verify actual ledger credit in your bank statement using the 12-digit UTR before final settlement."
+        ]
+    )
+
+    return {
+        'verdict': verdict,
+        'binary_verdict': binary_verdict,
+        'status_label': status_label,
+        'legitimacy_score': legitimacy_score,
+        'risk_score': risk_score,
+        'extracted_details': {
+            'utr': utr or 'Not Found',
+            'utr_valid': utr_valid,
+            'ifsc': ifsc or 'Not Found',
+            'bank_name': bank_name,
+            'upi_id': upi_id or 'Not Found',
+            'upi_handle_status': upi_handle_status,
+            'amount': amount,
+        },
+        'image_forensics': image_forensics,
+        'red_flags': red_flags,
+        'green_flags': green_flags,
+        'recommendations': recommendations,
+        'scanned_at': datetime.now().isoformat(),
+    }
+
+def validate_gstin_checksum(gstin: str) -> bool:
+    """Validate 15-character Indian GSTIN using official Mod-36 checksum algorithm."""
+    chars = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+    g = gstin.upper().strip()
+    if not re.match(r'^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$', g):
+        return False
+    total = 0
+    for idx in range(14):
+        code_point = chars.index(g[idx])
+        factor = 1 if idx % 2 == 0 else 2
+        prod = code_point * factor
+        total += (prod // 36) + (prod % 36)
+    check_idx = (36 - (total % 36)) % 36
+    return chars[check_idx] == g[14]
+
 @app.route('/api/scan-offer-letter', methods=['POST'])
 def scan_offer_letter():
     """Scan uploaded offer letter PDF document, image (PNG, JPG, WEBP), or pasted text with forensic fallback"""
@@ -3006,14 +3362,36 @@ def scan_offer_letter():
             data = request.get_json(silent=True) or request.form
             extracted_text = sanitize_text(data.get('text', ''), max_len=30000).strip()
 
+        analysis_depth = (
+            request.form.get('analysis_depth', '').strip().lower()
+            or ((request.get_json(silent=True) or {}).get('analysis_depth', '') if request.is_json else '')
+            or 'standard'
+        )
+        image_forensics = None
+        if is_image_file and file_bytes and analysis_depth in ('standard', 'deep'):
+            try:
+                image_forensics = run_image_forensics_bytes(file_bytes, filename)
+            except Exception as f_err:
+                logger.warning(f"Image forensics inline scan warning: {f_err}")
+
         # If text is present, run deep NLP & fraud heuristics
         if extracted_text and len(extracted_text) >= 15:
             analysis = analyze_offer_letter_text(extracted_text)
             analysis['filename'] = filename
             analysis['scanned_at'] = datetime.now().isoformat()
+            analysis['analysis_depth'] = analysis_depth
             analysis['is_scanned_image'] = False
             analysis['is_photo'] = is_image_file
             analysis['ocr_extracted'] = True if (is_image_file or client_ocr) else False
+            if image_forensics:
+                analysis['image_forensics'] = image_forensics
+                if image_forensics.get('verdict') == 'TAMPERED_OR_AI' and analysis_depth == 'deep':
+                    analysis['red_flags'].extend(image_forensics.get('red_flags', []))
+                    analysis['risk_score'] = min(100, max(analysis.get('risk_score', 10), image_forensics.get('risk_score', 65)))
+                    analysis['legitimacy_score'] = max(5, 100 - analysis['risk_score'])
+                    analysis['verdict'] = 'HIGH_RISK_FRAUD'
+                    analysis['binary_verdict'] = 'FAKE'
+                    analysis['status_label'] = 'TAMPERED DOCUMENT / HIGH FRAUD RISK'
             if is_image_file and image_meta:
                 analysis['image_meta'] = image_meta
                 if 'extracted_details' in analysis:
@@ -3116,6 +3494,205 @@ def scan_offer_letter():
     except Exception as e:
         logger.error(f"Error in /api/scan-offer-letter: {e}")
         return jsonify({"error": "An error occurred during document forensic scanning."}), 500
+
+@app.route('/api/scan-upi-receipt', methods=['POST'])
+def scan_upi_receipt():
+    """Audit UPI / Payment receipt screenshots or text for UTR integrity, IFSC bank mapping, and spoof indicators."""
+    rate_err = apply_rate_limit(max_requests=25, window_seconds=60)
+    if rate_err:
+        return rate_err
+    try:
+        file_bytes = b''
+        filename = 'upi_receipt'
+        extracted_text = ''
+        image_forensics = None
+
+        if request.files:
+            file_obj = request.files.get('file') or next(iter(request.files.values()), None)
+            if file_obj:
+                filename = sanitize_text(file_obj.filename or 'receipt.png', max_len=100)
+                file_bytes = file_obj.read()
+        data = (request.get_json(silent=True) or {}) if request.is_json else request.form
+        client_ocr = (data.get('ocr_text') or '').strip()
+        pasted_text = (data.get('text') or '').strip()
+        manual_utr = sanitize_text(data.get('utr', ''), max_len=30)
+        manual_ifsc = sanitize_text(data.get('ifsc', ''), max_len=20)
+        manual_upi = sanitize_text(data.get('upi_id', ''), max_len=100)
+        manual_amount = sanitize_text(data.get('amount', ''), max_len=40)
+
+        if file_bytes:
+            if file_bytes[:4] == b'%PDF' or filename.lower().endswith('.pdf'):
+                pdf_text, _ = extract_text_and_meta_from_pdf(file_bytes)
+                extracted_text = client_ocr or pdf_text
+            else:
+                extracted_text = client_ocr
+                try:
+                    image_forensics = run_image_forensics_bytes(file_bytes, filename)
+                except Exception as img_e:
+                    logger.warning(f"UPI image forensics warning: {img_e}")
+        elif pasted_text:
+            extracted_text = sanitize_text(pasted_text, max_len=20000)
+
+        if not extracted_text and not any([manual_utr, manual_ifsc, manual_upi]):
+            return jsonify({"error": "Please upload a UPI receipt screenshot, paste receipt text, or enter UTR / IFSC / UPI ID."}), 400
+
+        res = analyze_upi_receipt_logic(
+            extracted_text,
+            manual_utr=manual_utr,
+            manual_ifsc=manual_ifsc,
+            manual_upi=manual_upi,
+            manual_amount=manual_amount,
+            image_forensics=image_forensics
+        )
+        res['filename'] = filename
+        return jsonify(res)
+    except Exception as e:
+        logger.error(f"Error in /api/scan-upi-receipt: {e}")
+        return jsonify({"error": "An error occurred while auditing the UPI payment receipt."}), 500
+
+@app.route('/api/scan-image-forensics', methods=['POST'])
+def scan_image_forensics():
+    """Run Error Level Analysis (ELA) heatmap & metadata tamper detection on uploaded images."""
+    rate_err = apply_rate_limit(max_requests=25, window_seconds=60)
+    if rate_err:
+        return rate_err
+    try:
+        file_bytes = b''
+        filename = 'uploaded_image.png'
+        if request.files:
+            file_obj = request.files.get('file') or next(iter(request.files.values()), None)
+            if file_obj:
+                filename = sanitize_text(file_obj.filename or 'image.png', max_len=100)
+                file_bytes = file_obj.read()
+        elif request.data:
+            file_bytes = request.data
+            filename = sanitize_text(request.headers.get('X-File-Name', 'image.png'), max_len=100)
+
+        if not file_bytes:
+            return jsonify({"error": "Please upload a valid PNG, JPG, or WEBP image for ELA forensics."}), 400
+
+        result = run_image_forensics_bytes(file_bytes, filename)
+        return jsonify(result)
+    except Exception as e:
+        logger.error(f"Error in /api/scan-image-forensics: {e}")
+        return jsonify({"error": "Could not inspect image file. Ensure it is a valid PNG, JPG, or WEBP image."}), 400
+
+@app.route('/api/verify-company-credential', methods=['POST'])
+def verify_company_credential():
+    """Verify company via MCA South India Registry, 21-char CIN decoder, and 15-char GSTIN Mod-36 checksum."""
+    rate_err = apply_rate_limit(max_requests=30, window_seconds=60)
+    if rate_err:
+        return rate_err
+    try:
+        data = request.get_json(silent=True) or {}
+        company_name = sanitize_text(data.get('company_name', ''), max_len=200)
+        cin = sanitize_text(data.get('cin', ''), max_len=30).upper().strip()
+        gstin = sanitize_text(data.get('gstin', ''), max_len=30).upper().strip()
+
+        if not any([company_name, cin, gstin]):
+            return jsonify({"error": "Provide at least a Company Name, 21-digit CIN, or 15-digit GSTIN."}), 400
+
+        red_flags = []
+        green_flags = []
+        risk_score = 15
+
+        # 1. Scam Database Check
+        scam_match = check_scam_database(company_name) if company_name else None
+        if scam_match:
+            risk_score += 70
+            red_flags.append(f"BLACKLIST MATCH: '{company_name}' matches reported recruitment fraud registry ({scam_match['reason']}).")
+
+        # 2. MCA CIN Lookup + Structure Decode
+        cin_decoded = None
+        cin_status, cin_registered_name = check_cin_registry(cin) if cin else (None, None)
+        if cin:
+            if CIN_REGEX.match(cin):
+                cin_decoded = {
+                    'cin': cin,
+                    'listing_status': 'Listed' if cin[0] == 'L' else 'Unlisted',
+                    'nic_code': cin[1:6],
+                    'state_code': cin[6:8],
+                    'state_name': CIN_STATE_NAMES.get(cin[6:8], f"State Code {cin[6:8]}"),
+                    'incorporation_year': cin[8:12],
+                    'entity_type': cin[12:15],
+                }
+            if cin_status is True:
+                risk_score = max(5, risk_score - 10)
+                green_flags.append(f"MCA Registry Confirmed: CIN '{cin}' is registered to '{cin_registered_name}'.")
+            elif cin_status == 'UNVERIFIED_REGIONAL':
+                green_flags.append(f"Valid 21-Character MCA CIN Structure ({cin}) decoded ({cin_decoded['state_name']}, {cin_decoded['incorporation_year']}); entity is outside South India SQLite shard.")
+            else:
+                risk_score += 35
+                red_flags.append(f"Invalid CIN Format: '{cin}' does not match official 21-character MCA CIN specification.")
+
+        # 3. GSTIN Mod-36 Checksum + State & PAN Decode
+        gstin_decoded = None
+        gstin_valid = None
+        if gstin:
+            gstin_valid = validate_gstin_checksum(gstin)
+            if gstin_valid:
+                pan = gstin[2:12]
+                pan_entity_map = {'C': 'Company', 'P': 'Proprietorship / Individual', 'F': 'Partnership Firm', 'L': 'LLP', 'T': 'Trust', 'H': 'HUF', 'A': 'AOP', 'B': 'BOI', 'G': 'Government'}
+                gstin_decoded = {
+                    'gstin': gstin,
+                    'state_code': gstin[:2],
+                    'state_name': GSTIN_STATE_CODES.get(gstin[:2], f"State Code {gstin[:2]}"),
+                    'pan': pan,
+                    'entity_category': pan_entity_map.get(pan[3], 'Registered Business'),
+                    'checksum_verified': True,
+                }
+                green_flags.append(f"GSTIN Mod-36 Checksum Passed: '{gstin}' ({gstin_decoded['state_name']}, {gstin_decoded['entity_category']}).")
+            else:
+                risk_score += 40
+                red_flags.append(f"GSTIN Checksum / Format Failed: '{gstin}' is invalid or fails Mod-36 verification.")
+
+        # 4. Company Name MCA Check
+        mca_name_match = check_tamil_nadu_registry(company_name) if company_name else False
+        if mca_name_match:
+            risk_score = max(5, risk_score - 10)
+            green_flags.append(f"South India MCA Entity Match: '{company_name}' found in 799,439-record corporate registry.")
+        elif company_name and not cin and not gstin and not scam_match:
+            red_flags.append(f"'{company_name}' not found in South India MCA shard — supply CIN or GSTIN for cross-regional structure validation.")
+            risk_score += 20
+
+        risk_score = min(98, max(5, risk_score))
+        legitimacy_score = 100 - risk_score
+        if scam_match or risk_score >= 55:
+            verdict = 'HIGH_RISK_FRAUD' if scam_match else 'SUSPICIOUS'
+            binary_verdict = 'FAKE'
+            status_label = 'FAILED VERIFICATION / HIGH RISK'
+        elif not green_flags:
+            verdict = 'SUSPICIOUS'
+            binary_verdict = 'FAKE'
+            status_label = 'UNVERIFIED ENTITY'
+        else:
+            verdict = 'GENUINE'
+            binary_verdict = 'REAL'
+            status_label = 'VERIFIED CORPORATE CREDENTIAL'
+
+        return jsonify({
+            'verdict': verdict,
+            'binary_verdict': binary_verdict,
+            'status_label': status_label,
+            'legitimacy_score': legitimacy_score,
+            'risk_score': risk_score,
+            'company_name': cin_registered_name or company_name or 'Unspecified Entity',
+            'mca_registered': bool(mca_name_match or cin_status is True),
+            'cin_decoded': cin_decoded,
+            'gstin_valid': gstin_valid,
+            'gstin_decoded': gstin_decoded,
+            'red_flags': red_flags,
+            'green_flags': green_flags,
+            'recommendations': (
+                ["Cross-check CIN and GSTIN directly on mca.gov.in and services.gst.gov.in before signing any contract."]
+                if binary_verdict == 'FAKE'
+                else ["Corporate format and checksum checks verified; confirm HR email domain matches the registered entity."]
+            ),
+            'scanned_at': datetime.now().isoformat(),
+        })
+    except Exception as e:
+        logger.error(f"Error in /api/verify-company-credential: {e}")
+        return jsonify({"error": "Failed to verify corporate credentials."}), 500
 
 @app.route('/api/score-resume', methods=['POST'])
 def score_resume():

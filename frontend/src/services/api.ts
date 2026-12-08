@@ -172,12 +172,97 @@ export interface MarketSalaryBenchmark {
   anomaly_reason: string;
 }
 
+export interface ImageForensicsData {
+  verdict: 'AUTHENTIC_ORIGINAL' | 'LIKELY_EDITED' | 'TAMPERED_OR_AI';
+  binary_verdict: 'REAL' | 'FAKE';
+  status_label: string;
+  authenticity_score: number;
+  risk_score: number;
+  ela_metrics: {
+    mean_error: number;
+    max_error: number;
+    block_spike_ratio: number;
+    hotspots_detected: number;
+  };
+  software_signatures: string[];
+  ai_signatures: string[];
+  ela_heatmap_data_url?: string;
+  image_meta?: {
+    format?: string;
+    width?: number;
+    height?: number;
+    mode?: string;
+    file_size_kb?: number;
+  };
+  red_flags: string[];
+  green_flags: string[];
+  recommendations: string[];
+  filename?: string;
+  scanned_at?: string;
+}
+
+export interface UpiReceiptScanResponse {
+  verdict: 'GENUINE' | 'SUSPICIOUS' | 'HIGH_RISK_FRAUD';
+  binary_verdict: 'REAL' | 'FAKE';
+  status_label: string;
+  legitimacy_score: number;
+  risk_score: number;
+  extracted_details: {
+    utr: string;
+    utr_valid: boolean;
+    ifsc: string;
+    bank_name: string;
+    upi_id: string;
+    upi_handle_status: string;
+    amount: string;
+  };
+  image_forensics?: ImageForensicsData | null;
+  red_flags: string[];
+  green_flags: string[];
+  recommendations: string[];
+  filename?: string;
+  scanned_at?: string;
+}
+
+export interface CompanyCredentialResponse {
+  verdict: 'GENUINE' | 'SUSPICIOUS' | 'HIGH_RISK_FRAUD';
+  binary_verdict: 'REAL' | 'FAKE';
+  status_label: string;
+  legitimacy_score: number;
+  risk_score: number;
+  company_name: string;
+  mca_registered: boolean;
+  cin_decoded?: {
+    cin: string;
+    listing_status: string;
+    nic_code: string;
+    state_code: string;
+    state_name: string;
+    incorporation_year: string;
+    entity_type: string;
+  } | null;
+  gstin_valid?: boolean | null;
+  gstin_decoded?: {
+    gstin: string;
+    state_code: string;
+    state_name: string;
+    pan: string;
+    entity_category: string;
+    checksum_verified: boolean;
+  } | null;
+  red_flags: string[];
+  green_flags: string[];
+  recommendations: string[];
+  scanned_at?: string;
+}
+
 export interface OfferScanResponse {
   verdict: 'GENUINE' | 'SUSPICIOUS' | 'HIGH_RISK_FRAUD' | 'SCANNED_DOCUMENT_REVIEW';
   binary_verdict?: 'REAL' | 'FAKE';
   status_label: string;
   legitimacy_score: number; // 0 - 100
   risk_score: number;
+  analysis_depth?: 'basic' | 'standard' | 'deep' | string;
   is_scanned_image?: boolean;
   is_photo?: boolean;
   ocr_extracted?: boolean;
@@ -187,6 +272,7 @@ export interface OfferScanResponse {
     height?: number;
     mode?: string;
   };
+  image_forensics?: ImageForensicsData | null;
   extracted_details: {
     company_name: string;
     job_title: string;
@@ -328,13 +414,21 @@ export const predictJob = async (data: PredictionRequest): Promise<PredictionRes
   return response.data;
 };
 
-export const scanOfferLetter = async (input: File | string, ocrText?: string): Promise<OfferScanResponse> => {
+export const scanOfferLetter = async (
+  input: File | string,
+  ocrText?: string,
+  analysisDepth: 'basic' | 'standard' | 'deep' = 'standard'
+): Promise<OfferScanResponse> => {
   if (typeof input === 'string') {
-    const response = await api.post('/api/scan-offer-letter', { text: input });
+    const response = await api.post('/api/scan-offer-letter', {
+      text: input,
+      analysis_depth: analysisDepth,
+    });
     return response.data;
   } else {
     const formData = new FormData();
     formData.append('file', input, input.name || 'document.pdf');
+    formData.append('analysis_depth', analysisDepth);
     if (ocrText && ocrText.trim()) {
       formData.append('ocr_text', ocrText.trim());
     }
@@ -345,6 +439,56 @@ export const scanOfferLetter = async (input: File | string, ocrText?: string): P
     });
     return response.data;
   }
+};
+
+export const scanUpiReceipt = async (params: {
+  file?: File | null;
+  ocrText?: string;
+  text?: string;
+  utr?: string;
+  ifsc?: string;
+  upi_id?: string;
+  amount?: string;
+}): Promise<UpiReceiptScanResponse> => {
+  if (params.file) {
+    const formData = new FormData();
+    formData.append('file', params.file, params.file.name || 'receipt.png');
+    if (params.ocrText) formData.append('ocr_text', params.ocrText);
+    if (params.utr) formData.append('utr', params.utr);
+    if (params.ifsc) formData.append('ifsc', params.ifsc);
+    if (params.upi_id) formData.append('upi_id', params.upi_id);
+    if (params.amount) formData.append('amount', params.amount);
+    const response = await api.post('/api/scan-upi-receipt', formData, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    });
+    return response.data;
+  }
+  const response = await api.post('/api/scan-upi-receipt', {
+    text: params.text || '',
+    utr: params.utr || '',
+    ifsc: params.ifsc || '',
+    upi_id: params.upi_id || '',
+    amount: params.amount || '',
+  });
+  return response.data;
+};
+
+export const scanImageForensics = async (file: File): Promise<ImageForensicsData> => {
+  const formData = new FormData();
+  formData.append('file', file, file.name || 'image.png');
+  const response = await api.post('/api/scan-image-forensics', formData, {
+    headers: { 'Content-Type': 'multipart/form-data' },
+  });
+  return response.data;
+};
+
+export const verifyCompanyCredential = async (params: {
+  company_name?: string;
+  cin?: string;
+  gstin?: string;
+}): Promise<CompanyCredentialResponse> => {
+  const response = await api.post('/api/verify-company-credential', params);
+  return response.data;
 };
 
 export const scoreResume = async (

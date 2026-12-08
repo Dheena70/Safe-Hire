@@ -7,11 +7,42 @@ import { ResumeScorer } from './ResumeScorer';
 interface Props {
   initialDocumentType?: 'offer-letter' | 'resume-score';
   onSwitchToResume?: () => void;
+  hideTopBanner?: boolean;
+  onQuickSwitchMode?: (mode: 'upi' | 'image' | 'company', sampleKey?: string) => void;
 }
 
-export const OfferLetterScanner: React.FC<Props> = ({ initialDocumentType = 'offer-letter', onSwitchToResume }) => {
+const SAMPLE_LEGIT_OFFER_TEXT = `STANVORN IT SOLUTIONS LLC
+PROVISIONAL OFFER LETTER - Offer of Employment: Python Developer
+Reference No: STV/IND/2026/0842 | Date: 07 December 2026
+Candidate Name: Anuciya Srinivasan | Candidate Email: anuciya.dev@gmail.com
+
+Dear Anuciya Srinivasan,
+We are pleased to extend an offer of employment for the position of Python Developer at Stanvorn IT Solutions LLC.
+Your Annual Cost to Company (CTC) will be INR 6,80,000 per annum.
+Basic Salary: Rs. 32,825 (Monthly) | Rs. 3,93,900 (Annual)
+Variable / Performance Pay: Rs. 84,000 (Annual)
+
+The Company does not charge any fee from candidates at any stage of recruitment or onboarding.
+Documents required: Birth Affidavit on Rs. 100 stamp paper only if birth certificate is not in English.
+ANNEXURE A - Return of Company Property: Upon resignation or termination, employees must return all Company assets. Failure to do so may result in salary deductions or legal action.
+For official onboarding queries, contact HR: alex.hr@stanvornitsolutions.com`;
+
+const SAMPLE_SCAM_OFFER_TEXT = `TATA CONSULTANCY SERVICES (TCS) - URGENT APPOINTMENT LETTER
+Dear Candidate,
+You are selected for the position of Junior Data Analyst with package Rs. 9,50,000 per annum.
+Mandatory Requirement: Pay a refundable security deposit of Rs. 4,500 and registration fee within 24 hours via UPI / GPay for laptop insurance and training kit.
+Failure to pay within 24 hours will forfeit offer and lead to legal action.
+Confirm immediately to HR Desk: hr@tcs-careers-india.com`;
+
+export const OfferLetterScanner: React.FC<Props> = ({
+  initialDocumentType = 'offer-letter',
+  onSwitchToResume,
+  hideTopBanner = false,
+  onQuickSwitchMode,
+}) => {
   const [docType, setDocType] = useState<'offer-letter' | 'resume-score'>(initialDocumentType);
   const [activeMode, setActiveMode] = useState<'upload' | 'paste'>('upload');
+  const [analysisDepth, setAnalysisDepth] = useState<'basic' | 'standard' | 'deep'>('standard');
 
   useEffect(() => {
     if (initialDocumentType) {
@@ -144,7 +175,7 @@ export const OfferLetterScanner: React.FC<Props> = ({ initialDocumentType = 'off
       }
 
       const input = activeMode === 'upload' ? selectedFile! : pastedText;
-      const res = await scanOfferLetter(input, ocrText);
+      const res = await scanOfferLetter(input, ocrText, analysisDepth);
       setResult(res);
     } catch (err: any) {
       setError(describeApiError(err));
@@ -152,6 +183,23 @@ export const OfferLetterScanner: React.FC<Props> = ({ initialDocumentType = 'off
       setLoading(false);
       setOcrStatusText('');
       setOcrProgress(0);
+    }
+  };
+
+  const handleRunQuickSample = async (sampleType: 'legit' | 'scam') => {
+    const sampleText = sampleType === 'legit' ? SAMPLE_LEGIT_OFFER_TEXT : SAMPLE_SCAM_OFFER_TEXT;
+    setActiveMode('paste');
+    setPastedText(sampleText);
+    setSelectedFile(null);
+    setError(null);
+    setLoading(true);
+    try {
+      const res = await scanOfferLetter(sampleText, '', analysisDepth);
+      setResult(res);
+    } catch (err: any) {
+      setError(describeApiError(err));
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -311,116 +359,141 @@ or pay deposits for job offers.
 
   return (
     <div className="w-full max-w-4xl mx-auto space-y-6">
-      {/* Top Segmented Mode Switcher */}
-      <div className="flex p-1.5 bg-[#080B12]/95 border border-[#1558C9]/35 rounded-2xl gap-2 shadow-xl backdrop-blur-xl">
-        <button
-          type="button"
-          onClick={() => setDocType('offer-letter')}
-          className="flex-1 py-3 px-4 rounded-xl text-xs sm:text-sm font-extrabold flex items-center justify-center gap-2 transition-all bg-[#D4FF24] text-[#030407] shadow-[0_0_20px_rgba(212,255,36,0.25)]"
-        >
-          <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/>
-            <polyline points="14 2 14 8 20 8"/>
-          </svg>
-          <span>Verify Offer Letter</span>
-        </button>
-        <button
-          type="button"
-          onClick={() => {
-            if (onSwitchToResume) onSwitchToResume();
-            setDocType('resume-score');
-          }}
-          className="flex-1 py-3 px-4 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition-all text-slate-400 hover:text-white hover:bg-[#1558C9]/15"
-        >
-          <svg className="w-4 h-4 text-[#2D72E8]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
-            <polyline points="14 2 14 8 20 8"/>
-            <line x1="16" y1="13" x2="8" y2="13"/>
-            <line x1="16" y1="17" x2="8" y2="17"/>
-          </svg>
-          <span>Score Resume / CV</span>
-        </button>
-      </div>
-
-      {/* Header Banner */}
-      <div className="relative overflow-hidden rounded-3xl bg-[#080B12] border border-[#1558C9]/45 p-6 sm:p-8 shadow-2xl shadow-[#1558C9]/15">
-        <div className="absolute -top-20 -right-20 w-64 h-64 bg-[#1558C9]/20 rounded-full blur-3xl pointer-events-none" />
-        <div className="relative z-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-          <div className="space-y-2">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-[#1558C9]/15 text-[#D4FF24] border border-[#1558C9]/40">
-              <svg className="w-3.5 h-3.5 text-[#D4FF24]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      {!hideTopBanner && (
+        <>
+          {/* Top Segmented Mode Switcher */}
+          <div className="flex p-1.5 bg-[#080B12]/95 border border-[#1558C9]/35 rounded-2xl gap-2 shadow-xl backdrop-blur-xl">
+            <button
+              type="button"
+              onClick={() => setDocType('offer-letter')}
+              className="flex-1 py-3 px-4 rounded-xl text-xs sm:text-sm font-extrabold flex items-center justify-center gap-2 transition-all bg-[#D4FF24] text-[#030407] shadow-[0_0_20px_rgba(212,255,36,0.25)]"
+            >
+              <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/>
                 <polyline points="14 2 14 8 20 8"/>
               </svg>
-              <span>AI Document Forensics</span>
-            </div>
-            <h2 className="text-2xl sm:text-3xl font-black text-white tracking-tight">
-              <span className="font-serif italic font-semibold text-[#D4FF24] pr-1.5">Forensic</span>
-              Offer Letter Fraud Scanner
-            </h2>
-            <p className="text-sm text-slate-400 max-w-xl">
-              Upload your appointment or offer letter to instantly detect fake security deposit demands, generic webmail HR accounts, stamp paper extortion, and corporate impersonation.
-            </p>
-          </div>
-
-          <div className="flex items-center gap-2 bg-[#030407] p-1.5 rounded-xl border border-[#1558C9]/35 self-stretch sm:self-auto">
-            <button
-              onClick={() => { setActiveMode('upload'); setError(null); }}
-              className={`flex-1 sm:flex-initial px-4 py-2 rounded-lg text-xs font-bold transition-all ${
-                activeMode === 'upload'
-                  ? 'bg-[#D4FF24] text-[#030407] shadow-[0_0_16px_rgba(212,255,36,0.2)]'
-                  : 'text-slate-400 hover:text-white'
-              }`}
-            >
-              Upload PDF / Photo
+              <span>Verify Offer Letter</span>
             </button>
             <button
-              onClick={() => { setActiveMode('paste'); setError(null); }}
-              className={`flex-1 sm:flex-initial px-4 py-2 rounded-lg text-xs font-bold transition-all ${
-                activeMode === 'paste'
-                  ? 'bg-[#D4FF24] text-[#030407] shadow-[0_0_16px_rgba(212,255,36,0.2)]'
-                  : 'text-slate-400 hover:text-white'
-              }`}
+              type="button"
+              onClick={() => {
+                if (onSwitchToResume) onSwitchToResume();
+                setDocType('resume-score');
+              }}
+              className="flex-1 py-3 px-4 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition-all text-slate-400 hover:text-white hover:bg-[#1558C9]/15"
             >
-              Paste Text
-            </button>
-          </div>
-        </div>
-      </div>
-
-      {/* Switch to Resume Scorer Banner */}
-      {onSwitchToResume && (
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-2xl bg-[#080B12] border border-[#1558C9]/35 shadow-lg">
-          <div className="flex items-center gap-3 text-slate-200">
-            <div className="w-8 h-8 rounded-xl bg-[#1558C9]/20 border border-[#1558C9]/40 flex items-center justify-center shrink-0">
-              <svg className="w-4 h-4 text-[#D4FF24]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <svg className="w-4 h-4 text-[#2D72E8]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
                 <polyline points="14 2 14 8 20 8"/>
                 <line x1="16" y1="13" x2="8" y2="13"/>
                 <line x1="16" y1="17" x2="8" y2="17"/>
               </svg>
-            </div>
-            <div>
-              <p className="text-xs font-bold text-slate-200">Looking to audit your Resume / CV instead?</p>
-              <p className="text-[11px] text-slate-400">Score ATS readability, impact metrics, action verbs, and check for Aadhaar/PAN privacy leaks.</p>
+              <span>Score Resume / CV</span>
+            </button>
+          </div>
+
+          {/* Header Banner */}
+          <div className="relative overflow-hidden rounded-3xl bg-[#080B12] border border-[#1558C9]/45 p-6 sm:p-8 shadow-2xl shadow-[#1558C9]/15">
+            <div className="absolute -top-20 -right-20 w-64 h-64 bg-[#1558C9]/20 rounded-full blur-3xl pointer-events-none" />
+            <div className="relative z-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+              <div className="space-y-2">
+                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-[#1558C9]/15 text-[#D4FF24] border border-[#1558C9]/40">
+                  <svg className="w-3.5 h-3.5 text-[#D4FF24]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/>
+                    <polyline points="14 2 14 8 20 8"/>
+                  </svg>
+                  <span>AI Document Forensics</span>
+                </div>
+                <h2 className="text-2xl sm:text-3xl font-black text-white tracking-tight">
+                  <span className="font-serif italic font-semibold text-[#D4FF24] pr-1.5">Forensic</span>
+                  Offer Letter Fraud Scanner
+                </h2>
+                <p className="text-sm text-slate-400 max-w-xl">
+                  Upload your appointment or offer letter to instantly detect fake security deposit demands, generic webmail HR accounts, lookalike MNC domains, and corporate impersonation.
+                </p>
+              </div>
             </div>
           </div>
-          <button
-            type="button"
-            onClick={onSwitchToResume}
-            className="px-3.5 py-2 rounded-xl bg-[#1558C9]/20 hover:bg-[#D4FF24] text-[#D4FF24] hover:text-[#030407] border border-[#1558C9]/45 hover:border-[#D4FF24] text-xs font-bold transition flex items-center justify-center gap-1.5 shrink-0"
-          >
-            <span>Score Resume</span>
-            <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <path d="m9 18 6-6-6-6"/>
-            </svg>
-          </button>
-        </div>
+
+          {/* Switch to Resume Scorer Banner */}
+          {onSwitchToResume && (
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-2xl bg-[#080B12] border border-[#1558C9]/35 shadow-lg">
+              <div className="flex items-center gap-3 text-slate-200">
+                <div className="w-8 h-8 rounded-xl bg-[#1558C9]/20 border border-[#1558C9]/40 flex items-center justify-center shrink-0">
+                  <svg className="w-4 h-4 text-[#D4FF24]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                    <polyline points="14 2 14 8 20 8"/>
+                    <line x1="16" y1="13" x2="8" y2="13"/>
+                    <line x1="16" y1="17" x2="8" y2="17"/>
+                  </svg>
+                </div>
+                <div>
+                  <p className="text-xs font-bold text-slate-200">Looking to audit your Resume / CV instead?</p>
+                  <p className="text-[11px] text-slate-400">Score ATS readability, impact metrics, action verbs, and check for Aadhaar/PAN privacy leaks.</p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={onSwitchToResume}
+                className="px-3.5 py-2 rounded-xl bg-[#1558C9]/20 hover:bg-[#D4FF24] text-[#D4FF24] hover:text-[#030407] border border-[#1558C9]/45 hover:border-[#D4FF24] text-xs font-bold transition flex items-center justify-center gap-1.5 shrink-0"
+              >
+                <span>Score Resume</span>
+                <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="m9 18 6-6-6-6"/>
+                </svg>
+              </button>
+            </div>
+          )}
+        </>
       )}
 
       {!result ? (
-        /* Upload / Input Card */
-        <div className="bg-[#080B12]/95 backdrop-blur-xl border border-[#1558C9]/40 rounded-3xl p-6 sm:p-8 shadow-xl space-y-6">
+        /* Upload / Input Card (TrustScan-inspired clean layout) */
+        <div className="bg-[#080B12]/95 backdrop-blur-xl border border-[#1558C9]/40 rounded-3xl p-6 sm:p-8 shadow-2xl space-y-6">
+          {/* Active Scanner Header Row + Upload/Paste Switch */}
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[#1558C9]/20">
+            <div className="flex items-center gap-3.5">
+              <div className="w-11 h-11 rounded-xl bg-[#D4FF24]/15 border border-[#D4FF24]/40 flex items-center justify-center shrink-0">
+                <svg className="w-5 h-5 text-[#D4FF24]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/>
+                  <polyline points="14 2 14 8 20 8"/>
+                </svg>
+              </div>
+              <div>
+                <h3 className="text-base sm:text-lg font-extrabold text-white tracking-tight">
+                  Fake Offer Letter Check
+                </h3>
+                <p className="text-xs text-slate-400">
+                  Detect fake HR emails, lookalike MNC domains, CTC anomalies, and upfront fee scams
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-1.5 bg-[#030407] p-1 rounded-xl border border-[#1558C9]/35 self-start sm:self-auto">
+              <button
+                type="button"
+                onClick={() => { setActiveMode('upload'); setError(null); }}
+                className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all ${
+                  activeMode === 'upload'
+                    ? 'bg-[#D4FF24] text-[#030407] shadow-[0_0_16px_rgba(212,255,36,0.2)]'
+                    : 'text-slate-400 hover:text-white'
+                }`}
+              >
+                Upload PDF / Photo
+              </button>
+              <button
+                type="button"
+                onClick={() => { setActiveMode('paste'); setError(null); }}
+                className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all ${
+                  activeMode === 'paste'
+                    ? 'bg-[#D4FF24] text-[#030407] shadow-[0_0_16px_rgba(212,255,36,0.2)]'
+                    : 'text-slate-400 hover:text-white'
+                }`}
+              >
+                Paste Text
+              </button>
+            </div>
+          </div>
           {error && (
             <div className="p-4 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-300 text-sm flex items-start gap-3 animate-fadeIn">
               <svg className="w-5 h-5 text-rose-400 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -515,13 +588,53 @@ or pay deposits for job offers.
                         <polyline points="21 15 16 10 5 21"/>
                       </svg>
                     </div>
-                    <div className="space-y-1">
-                      <p className="text-base font-bold text-slate-200">
-                        Click to upload or drag &amp; drop Offer Letter or Photo
+                    <div className="space-y-1.5">
+                      <p className="text-base font-bold text-white">
+                        Drag &amp; drop your file here
                       </p>
                       <p className="text-xs text-slate-400">
-                        Supports PDF (.pdf), Photos / Screenshots (.jpg, .png, .jpeg, .webp), and Plain Text (.txt) up to 10MB
+                        or click to browse • Supported formats: .pdf, .txt, .jpg, .jpeg, .png, .webp • Max size: 15MB
                       </p>
+                    </div>
+                    <div
+                      onClick={(e) => e.stopPropagation()}
+                      className="flex flex-wrap items-center justify-center gap-2 pt-2"
+                    >
+                      <span className="text-[10px] font-bold uppercase tracking-widest text-slate-500 mr-1">
+                        Quick Demo:
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => handleRunQuickSample('legit')}
+                        className="px-3 py-1.5 rounded-lg bg-[#080B12] hover:bg-[#1558C9]/20 border border-[#1558C9]/35 hover:border-[#D4FF24]/50 text-[11px] font-semibold text-slate-200 hover:text-[#D4FF24] transition"
+                      >
+                        Sample Legit Offer
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleRunQuickSample('scam')}
+                        className="px-3 py-1.5 rounded-lg bg-[#080B12] hover:bg-rose-500/15 border border-[#1558C9]/35 hover:border-rose-500/40 text-[11px] font-semibold text-slate-200 hover:text-rose-300 transition"
+                      >
+                        Sample Fee Scam Offer
+                      </button>
+                      {onQuickSwitchMode && (
+                        <>
+                          <button
+                            type="button"
+                            onClick={() => onQuickSwitchMode('image', 'tamper')}
+                            className="px-3 py-1.5 rounded-lg bg-[#080B12] hover:bg-[#1558C9]/20 border border-[#1558C9]/35 hover:border-[#2D72E8] text-[11px] font-semibold text-slate-200 hover:text-blue-300 transition"
+                          >
+                            Sample Forensic Image
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => onQuickSwitchMode('upi', 'receipt')}
+                            className="px-3 py-1.5 rounded-lg bg-[#080B12] hover:bg-[#1558C9]/20 border border-[#1558C9]/35 hover:border-[#2D72E8] text-[11px] font-semibold text-slate-200 hover:text-blue-300 transition"
+                          >
+                            Sample UPI Receipt
+                          </button>
+                        </>
+                      )}
                     </div>
                   </>
                 )}
@@ -547,10 +660,28 @@ or pay deposits for job offers.
               </div>
             </div>
           ) : (
-            <div className="space-y-2">
-              <label className="block text-xs font-semibold uppercase tracking-wider text-slate-400">
-                Offer Letter Text / Email Body
-              </label>
+            <div className="space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <label className="block text-xs font-semibold uppercase tracking-wider text-slate-400">
+                  Offer Letter Text / Email Body
+                </label>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setPastedText(SAMPLE_LEGIT_OFFER_TEXT)}
+                    className="px-2.5 py-1 rounded-lg bg-[#030407] border border-[#1558C9]/35 hover:border-[#D4FF24]/50 text-[11px] font-semibold text-slate-300 hover:text-[#D4FF24] transition"
+                  >
+                    Load Legit Sample
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setPastedText(SAMPLE_SCAM_OFFER_TEXT)}
+                    className="px-2.5 py-1 rounded-lg bg-[#030407] border border-[#1558C9]/35 hover:border-rose-500/40 text-[11px] font-semibold text-slate-300 hover:text-rose-300 transition"
+                  >
+                    Load Scam Sample
+                  </button>
+                </div>
+              </div>
               <textarea
                 value={pastedText}
                 onChange={(e) => setPastedText(e.target.value)}
@@ -565,11 +696,54 @@ or pay deposits for job offers.
             </div>
           )}
 
-          <div className="pt-2">
+          {/* Analysis Depth Selector (Unlimited Free Access) */}
+          <div className="space-y-3 pt-1">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-sm font-bold text-white">Analysis Depth</span>
+              <span className="px-2.5 py-1 rounded-md text-[10px] font-extrabold uppercase tracking-wider bg-[#D4FF24]/15 text-[#D4FF24] border border-[#D4FF24]/40">
+                100% Free • Unlimited Scans
+              </span>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              {[
+                { id: 'basic' as const, title: 'Basic', desc: 'Fast Heuristic & Fee Check' },
+                { id: 'standard' as const, title: 'Standard', desc: 'Full NLP, Domain & CTC Audit' },
+                { id: 'deep' as const, title: 'Deep Forensics', desc: 'ELA & Pixel Inconsistency + Audit' },
+              ].map((depth) => {
+                const isActive = analysisDepth === depth.id;
+                return (
+                  <button
+                    key={depth.id}
+                    type="button"
+                    onClick={() => setAnalysisDepth(depth.id)}
+                    className={`p-3.5 rounded-xl border text-left transition-all ${
+                      isActive
+                        ? 'bg-[#D4FF24]/10 border-[#D4FF24]/70 shadow-[0_0_18px_rgba(212,255,36,0.12)]'
+                        : 'bg-[#030407]/80 border-[#1558C9]/30 hover:border-[#1558C9]/70'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className={`text-xs font-extrabold ${isActive ? 'text-[#D4FF24]' : 'text-slate-200'}`}>
+                        {depth.title}
+                      </span>
+                      {isActive && (
+                        <span className="w-2 h-2 rounded-full bg-[#D4FF24]" />
+                      )}
+                    </div>
+                    <p className="text-[11px] text-slate-400 mt-1">{depth.desc}</p>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="pt-1 flex flex-col sm:flex-row gap-3">
             <button
+              type="button"
               onClick={handleScan}
               disabled={loading}
-              className="w-full py-3.5 px-6 rounded-xl font-extrabold text-sm tracking-wide text-[#030407] bg-[#D4FF24] hover:bg-[#E0FF5C] focus:ring-4 focus:ring-[#D4FF24]/25 disabled:opacity-50 disabled:cursor-not-allowed shadow-[0_0_24px_rgba(212,255,36,0.25)] transition-all duration-300 flex flex-col items-center justify-center gap-1.5"
+              className="flex-1 py-3.5 px-6 rounded-xl font-extrabold text-sm tracking-wide text-[#030407] bg-[#D4FF24] hover:bg-[#E0FF5C] focus:ring-4 focus:ring-[#D4FF24]/25 disabled:opacity-50 disabled:cursor-not-allowed shadow-[0_0_24px_rgba(212,255,36,0.25)] transition-all duration-300 flex flex-col items-center justify-center gap-1.5"
             >
               {loading ? (
                 <>
@@ -595,9 +769,17 @@ or pay deposits for job offers.
                     <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
                     <path d="m9 12 2 2 4-4"/>
                   </svg>
-                  <span>Analyze Offer Letter Legitimacy</span>
+                  <span>Scan Offer Letter for Fraud</span>
                 </div>
               )}
+            </button>
+            <button
+              type="button"
+              onClick={handleReset}
+              disabled={loading}
+              className="sm:w-40 py-3.5 px-6 rounded-xl font-bold text-sm text-slate-200 hover:text-white bg-[#030407] hover:bg-[#1558C9]/15 border border-[#1558C9]/35 transition-all"
+            >
+              Clear
             </button>
           </div>
         </div>
@@ -1403,6 +1585,37 @@ or pay deposits for job offers.
               </div>
             </div>
           </div>
+
+          {/* Inline ELA Pixel Forensics Heatmap when Deep Image Scan was used */}
+          {result.image_forensics?.ela_heatmap_data_url && (
+            <div className="bg-[#080B12]/95 border border-[#1558C9]/35 rounded-2xl p-6 space-y-4">
+              <div className="flex items-center justify-between gap-2">
+                <div>
+                  <span className="text-[10px] font-extrabold uppercase tracking-widest text-[#D4FF24]">
+                    Deep Pixel Forensics
+                  </span>
+                  <h4 className="text-sm font-black text-white">
+                    Error Level Analysis (ELA) Tamper Map — {result.image_forensics.status_label}
+                  </h4>
+                </div>
+                <span className="text-xs font-mono font-bold text-slate-300 bg-[#030407] px-3 py-1 rounded-lg border border-[#1558C9]/30">
+                  Spike: {result.image_forensics.ela_metrics.block_spike_ratio}x | Hotspots: {result.image_forensics.ela_metrics.hotspots_detected}
+                </span>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center">
+                {imagePreviewUrl && (
+                  <div className="p-2 bg-[#030407] rounded-xl border border-[#1558C9]/25 text-center">
+                    <p className="text-[10px] text-slate-400 uppercase font-bold mb-1.5">Original Document Image</p>
+                    <img src={imagePreviewUrl} alt="Original" className="max-h-48 mx-auto rounded-lg object-contain" />
+                  </div>
+                )}
+                <div className="p-2 bg-[#030407] rounded-xl border border-[#1558C9]/25 text-center">
+                  <p className="text-[10px] text-[#D4FF24] uppercase font-bold mb-1.5">ELA Compression Difference Heatmap</p>
+                  <img src={result.image_forensics.ela_heatmap_data_url} alt="ELA Heatmap" className="max-h-48 mx-auto rounded-lg object-contain" />
+                </div>
+              </div>
+            </div>
+          )}
 
           {/* Report Download & Reset Action Bar */}
           <div className="pt-4 border-t border-[#1558C9]/25 flex flex-col sm:flex-row gap-3">
