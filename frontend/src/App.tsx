@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { AuthResponse, getMe, getVisitorCount } from './services/api';
 import AuthForm from './components/AuthForm';
 import { ScannerHub } from './components/ScannerHub';
+import { ResumeScorer } from './components/ResumeScorer';
 import { SafeCompanyExplorer } from './components/SafeCompanyExplorer';
 import { CommunityScamBoard } from './components/CommunityScamBoard';
 import AdminDashboard from './components/AdminDashboard';
@@ -15,7 +16,7 @@ import shieldLogo from './assets/safe-hire-shield.png';
 function App() {
   const [user, setUser] = useState<AuthResponse | null>(null);
   const [showAdmin, setShowAdmin] = useState(false);
-  const [activeTab, setActiveTab] = useState<'verify' | 'offer-scan' | 'safe-companies' | 'scam-board'>('offer-scan');
+  const [activeTab, setActiveTab] = useState<'verify' | 'offer-scan' | 'resume' | 'safe-companies' | 'scam-board'>('offer-scan');
   const [selectedSafeCompany, setSelectedSafeCompany] = useState<{ company_name: string; cin?: string } | null>(null);
   const [isNotFound, setIsNotFound] = useState(false);
   const [isPrivacyOpen, setIsPrivacyOpen] = useState(false);
@@ -144,6 +145,17 @@ function App() {
                   </button>
                   <button
                     type="button"
+                    onClick={() => { setIsNotFound(false); setShowAdmin(false); setActiveTab('resume'); }}
+                    className={`px-4 py-1.5 rounded-full text-xs font-bold transition-all whitespace-nowrap ${
+                      !showAdmin && activeTab === 'resume'
+                        ? 'bg-[#D4FF24] text-[#030407] shadow-[0_0_16px_rgba(212,255,36,0.25)]'
+                        : 'text-slate-400 hover:text-white hover:bg-[#1558C9]/15'
+                    }`}
+                  >
+                    Resume ATS
+                  </button>
+                  <button
+                    type="button"
                     onClick={() => { setIsNotFound(false); setShowAdmin(false); setActiveTab('safe-companies'); }}
                     className={`px-4 py-1.5 rounded-full text-xs font-bold transition-all whitespace-nowrap ${
                       !showAdmin && activeTab === 'safe-companies'
@@ -221,6 +233,15 @@ function App() {
                 </button>
                 <button
                   type="button"
+                  onClick={() => { setIsNotFound(false); setShowAdmin(false); setActiveTab('resume'); }}
+                  className={`px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition ${
+                    !showAdmin && activeTab === 'resume' ? 'bg-[#D4FF24] text-[#030407]' : 'text-slate-400 hover:text-white'
+                  }`}
+                >
+                  Resume ATS
+                </button>
+                <button
+                  type="button"
                   onClick={() => { setIsNotFound(false); setShowAdmin(false); setActiveTab('safe-companies'); }}
                   className={`px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition ${
                     !showAdmin && activeTab === 'safe-companies' ? 'bg-[#D4FF24] text-[#030407]' : 'text-slate-400 hover:text-white'
@@ -259,6 +280,15 @@ function App() {
             <NotFound onBackToHome={() => setIsNotFound(false)} />
           ) : showAdmin && isAdmin ? (
             <AdminDashboard token={user.access_token} />
+          ) : activeTab === 'resume' ? (
+            <div className="max-w-4xl mx-auto">
+              <ResumeScorer
+                onSwitchToOfferScan={() => {
+                  setActiveTab('offer-scan');
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }}
+              />
+            </div>
           ) : activeTab === 'safe-companies' ? (
             <SafeCompanyExplorer
               onSelectCompany={(compName, cin) => {

@@ -360,53 +360,6 @@ export const ScannerHub: React.FC<ScannerHubProps> = ({
           <span className="text-slate-200 font-semibold">registration-fee traps</span>, and{' '}
           <span className="text-slate-200 font-semibold">forged offer letters</span> — verified with 8L+ MCA records &amp; AI forensics.
         </p>
-
-        {/* Secondary Student & Fresher Quick Actions */}
-        <div className="flex flex-wrap items-center justify-center gap-2.5 pt-1">
-          <button
-            type="button"
-            onClick={() => setActiveMode(activeMode === 'resume' ? 'job-verify' : 'resume')}
-            className={`px-3.5 py-1.5 rounded-full text-xs font-bold border transition flex items-center gap-1.5 ${
-              activeMode === 'resume'
-                ? 'bg-[#D4FF24] text-[#030407] border-[#D4FF24]'
-                : 'bg-[#080B12] text-slate-300 border-[#1558C9]/40 hover:border-[#D4FF24]/60 hover:text-[#D4FF24]'
-            }`}
-          >
-            <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
-              <polyline points="14 2 14 8 20 8"/>
-              <line x1="16" y1="13" x2="8" y2="13"/>
-              <line x1="16" y1="17" x2="8" y2="17"/>
-            </svg>
-            <span>{activeMode === 'resume' ? 'Back to Job & Offer Defense' : 'Student Resume & ATS Scorer'}</span>
-          </button>
-
-          {onOpenSafeCompanies && (
-            <button
-              type="button"
-              onClick={onOpenSafeCompanies}
-              className="px-3.5 py-1.5 rounded-full text-xs font-bold bg-[#080B12] text-slate-300 border border-[#1558C9]/40 hover:border-[#2D72E8] hover:text-white transition flex items-center gap-1.5"
-            >
-              <svg className="w-3.5 h-3.5 text-[#D4FF24]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M3 21h18"/><path d="M5 21V7l8-4v18"/><path d="M19 21V11l-6-4"/>
-              </svg>
-              <span>8L+ Verified Companies</span>
-            </button>
-          )}
-
-          {onOpenScamBoard && (
-            <button
-              type="button"
-              onClick={onOpenScamBoard}
-              className="px-3.5 py-1.5 rounded-full text-xs font-bold bg-[#080B12] text-slate-300 border border-rose-500/35 hover:border-rose-400 hover:text-rose-300 transition flex items-center gap-1.5"
-            >
-              <svg className="w-3.5 h-3.5 text-rose-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-              </svg>
-              <span>Student Scam Alert Board</span>
-            </button>
-          )}
-        </div>
       </div>
 
       {/* 2x2 Interactive Defense Grid */}
