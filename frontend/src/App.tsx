@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { AuthResponse, getMe, getVisitorCount } from './services/api';
 import AuthForm from './components/AuthForm';
-import VerificationForm from './components/VerificationForm';
 import { ScannerHub } from './components/ScannerHub';
 import { SafeCompanyExplorer } from './components/SafeCompanyExplorer';
 import { CommunityScamBoard } from './components/CommunityScamBoard';
@@ -145,17 +144,6 @@ function App() {
                   </button>
                   <button
                     type="button"
-                    onClick={() => { setIsNotFound(false); setShowAdmin(false); setActiveTab('verify'); }}
-                    className={`px-4 py-1.5 rounded-full text-xs font-bold transition-all whitespace-nowrap ${
-                      !showAdmin && activeTab === 'verify'
-                        ? 'bg-[#D4FF24] text-[#030407] shadow-[0_0_16px_rgba(212,255,36,0.25)]'
-                        : 'text-slate-400 hover:text-white hover:bg-[#1558C9]/15'
-                    }`}
-                  >
-                    Job Verifier
-                  </button>
-                  <button
-                    type="button"
                     onClick={() => { setIsNotFound(false); setShowAdmin(false); setActiveTab('safe-companies'); }}
                     className={`px-4 py-1.5 rounded-full text-xs font-bold transition-all whitespace-nowrap ${
                       !showAdmin && activeTab === 'safe-companies'
@@ -233,15 +221,6 @@ function App() {
                 </button>
                 <button
                   type="button"
-                  onClick={() => { setIsNotFound(false); setShowAdmin(false); setActiveTab('verify'); }}
-                  className={`px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition ${
-                    !showAdmin && activeTab === 'verify' ? 'bg-[#D4FF24] text-[#030407]' : 'text-slate-400 hover:text-white'
-                  }`}
-                >
-                  Job Verifier
-                </button>
-                <button
-                  type="button"
                   onClick={() => { setIsNotFound(false); setShowAdmin(false); setActiveTab('safe-companies'); }}
                   className={`px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition ${
                     !showAdmin && activeTab === 'safe-companies' ? 'bg-[#D4FF24] text-[#030407]' : 'text-slate-400 hover:text-white'
@@ -280,23 +259,11 @@ function App() {
             <NotFound onBackToHome={() => setIsNotFound(false)} />
           ) : showAdmin && isAdmin ? (
             <AdminDashboard token={user.access_token} />
-          ) : activeTab === 'offer-scan' ? (
-            <ScannerHub
-              initialCompanyData={selectedSafeCompany}
-              onOpenSafeCompanies={() => {
-                setActiveTab('safe-companies');
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-              }}
-              onOpenScamBoard={() => {
-                setActiveTab('scam-board');
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-              }}
-            />
           ) : activeTab === 'safe-companies' ? (
             <SafeCompanyExplorer
               onSelectCompany={(compName, cin) => {
                 setSelectedSafeCompany({ company_name: compName, cin });
-                setActiveTab('verify');
+                setActiveTab('offer-scan');
                 window.scrollTo({ top: 0, behavior: 'smooth' });
               }}
             />
@@ -308,7 +275,17 @@ function App() {
               }}
             />
           ) : (
-            <VerificationForm initialData={selectedSafeCompany} />
+            <ScannerHub
+              initialCompanyData={selectedSafeCompany}
+              onOpenSafeCompanies={() => {
+                setActiveTab('safe-companies');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+              onOpenScamBoard={() => {
+                setActiveTab('scam-board');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+            />
           )}
         </main>
       </div>
