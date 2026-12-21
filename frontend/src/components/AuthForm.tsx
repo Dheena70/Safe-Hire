@@ -16,12 +16,13 @@ import shieldLogo from '../assets/safe-hire-shield.png';
 
 interface AuthFormProps {
   onAuthSuccess: (userData: AuthResponse) => void;
+  onCancel?: () => void;
 }
 
 type AuthMode = 'login' | 'register' | 'forgot';
 type OtpStep = 'request_otp' | 'verify_otp';
 
-const AuthForm: React.FC<AuthFormProps> = ({ onAuthSuccess }) => {
+const AuthForm: React.FC<AuthFormProps> = ({ onAuthSuccess, onCancel }) => {
   const [authMode, setAuthMode] = useState<AuthMode>('login');
   const [otpStep, setOtpStep] = useState<OtpStep>('request_otp');
   const [otpCountdown, setOtpCountdown] = useState<number>(120);
@@ -259,6 +260,18 @@ const AuthForm: React.FC<AuthFormProps> = ({ onAuthSuccess }) => {
       <div className="absolute -bottom-32 -right-32 w-[28rem] h-[28rem] bg-[#1558C9]/20 rounded-full blur-[120px] pointer-events-none" />
 
       <div className="w-full max-w-md relative z-10">
+        {onCancel && (
+          <button
+            type="button"
+            onClick={onCancel}
+            className="mb-4 inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#080B12] border border-[#1558C9]/40 hover:border-[#D4FF24]/60 text-xs font-bold text-slate-300 hover:text-[#D4FF24] transition"
+          >
+            <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+              <path d="m15 18-6-6 6-6"/>
+            </svg>
+            <span>Back to SafeHire Hub</span>
+          </button>
+        )}
         {/* Main Obsidian Glass Card */}
         <div className="backdrop-blur-2xl bg-[#080B12]/95 border border-[#1558C9]/40 rounded-3xl p-8 sm:p-10 shadow-2xl shadow-[#1558C9]/20">
           {/* Logo & Header */}

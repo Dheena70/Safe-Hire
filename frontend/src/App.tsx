@@ -15,17 +15,21 @@ import shieldLogo from './assets/safe-hire-shield.png';
 
 function App() {
   const [user, setUser] = useState<AuthResponse | null>(null);
+  const [showAuthModal, setShowAuthModal] = useState(false);
   const [showAdmin, setShowAdmin] = useState(false);
   const [activeTab, setActiveTab] = useState<'verify' | 'offer-scan' | 'resume' | 'safe-companies' | 'scam-board'>('offer-scan');
   const [selectedSafeCompany, setSelectedSafeCompany] = useState<{ company_name: string; cin?: string } | null>(null);
   const [isNotFound, setIsNotFound] = useState(false);
   const [isPrivacyOpen, setIsPrivacyOpen] = useState(false);
   const [isTermsOpen, setIsTermsOpen] = useState(false);
-  const [checkingSession, setCheckingSession] = useState(true);
+  const [checkingSession, setCheckingSession] = useState(() =>
+    typeof window !== 'undefined' ? Boolean(localStorage.getItem('token')) : false
+  );
   const [visitorCount, setVisitorCount] = useState(0);
 
   const handleAuthSuccess = (userData: AuthResponse) => {
     setUser(userData);
+    setShowAuthModal(false);
     localStorage.setItem('token', userData.access_token);
   };
 
@@ -64,9 +68,9 @@ function App() {
     getVisitorCount().then((count) => setVisitorCount(count));
   }, []);
 
-  // Track which top-level section signed-in users open
+  // Track which top-level section visitors & users open
   React.useEffect(() => {
-    if (!user || showAdmin || isNotFound) return;
+    if (showAdmin || isNotFound || showAuthModal) return;
     const sectionLabels: Record<string, string> = {
       'offer-scan': 'Defense Hub',
       'resume': 'Resume ATS',
@@ -76,7 +80,7 @@ function App() {
     };
     const label = sectionLabels[activeTab] || activeTab;
     trackActivity('Viewed Page', label, `Opened ${label} tab`);
-  }, [activeTab, user, showAdmin, isNotFound]);
+  }, [activeTab, user, showAdmin, isNotFound, showAuthModal]);
 
   if (checkingSession) {
     return (
@@ -90,10 +94,10 @@ function App() {
     );
   }
 
-  if (!user) {
+  if (showAuthModal && !user) {
     return (
       <div className="min-h-screen bg-[#030407] text-slate-100 flex flex-col justify-between relative overflow-x-hidden">
-        <AuthForm onAuthSuccess={handleAuthSuccess} />
+        <AuthForm onAuthSuccess={handleAuthSuccess} onCancel={() => setShowAuthModal(false)} />
         <Footer
           onOpenPrivacy={() => setIsPrivacyOpen(true)}
           onOpenTerms={() => setIsTermsOpen(true)}
@@ -105,7 +109,7 @@ function App() {
     );
   }
 
-  const isAdmin = user.user.role === 'admin';
+  const isAdmin = Boolean(user && user.user.role === 'admin');
 
   return (
     <div className="min-h-screen bg-[#030407] text-slate-100 relative overflow-x-hidden flex flex-col justify-between">
@@ -206,30 +210,40 @@ function App() {
                 </nav>
               )}
 
-              {/* Right: Unified Account + Logout Capsule Pill */}
+              {/* Right: Unified Account + Logout Capsule OR Sign In CTA */}
               <div className="flex items-center shrink-0">
-                <div className="flex items-center bg-[#080B12] border border-[#1558C9]/35 rounded-full pl-1.5 pr-1 py-1 gap-2 shadow-inner">
-                  <div className="w-6 h-6 rounded-full bg-gradient-to-tr from-[#1558C9] to-[#D4FF24] flex items-center justify-center text-xs font-extrabold text-[#030407] shrink-0">
-                    {user.user.name.charAt(0).toUpperCase()}
-                  </div>
-                  <span className="hidden sm:inline text-xs font-semibold text-slate-200 max-w-[130px] truncate">
-                    {user.user.name}
-                  </span>
-                  {isAdmin && (
-                    <span className="hidden md:inline-block text-[9px] uppercase font-bold bg-[#D4FF24]/15 text-[#D4FF24] px-1.5 py-0.5 rounded-full border border-[#D4FF24]/40">
-                      Admin
+                {user ? (
+                  <div className="flex items-center bg-[#080B12] border border-[#1558C9]/35 rounded-full pl-1.5 pr-1 py-1 gap-2 shadow-inner">
+                    <div className="w-6 h-6 rounded-full bg-gradient-to-tr from-[#1558C9] to-[#D4FF24] flex items-center justify-center text-xs font-extrabold text-[#030407] shrink-0">
+                      {user.user.name.charAt(0).toUpperCase()}
+                    </div>
+                    <span className="hidden sm:inline text-xs font-semibold text-slate-200 max-w-[130px] truncate">
+                      {user.user.name}
                     </span>
-                  )}
-                  <span className="h-4 w-px bg-[#1558C9]/30" aria-hidden="true" />
+                    {isAdmin && (
+                      <span className="hidden md:inline-block text-[9px] uppercase font-bold bg-[#D4FF24]/15 text-[#D4FF24] px-1.5 py-0.5 rounded-full border border-[#D4FF24]/40">
+                        Admin
+                      </span>
+                    )}
+                    <span className="h-4 w-px bg-[#1558C9]/30" aria-hidden="true" />
+                    <button
+                      type="button"
+                      onClick={handleLogout}
+                      className="px-2.5 py-1 text-xs font-semibold text-slate-300 hover:text-rose-300 hover:bg-rose-500/15 rounded-full transition whitespace-nowrap"
+                      title="Sign Out"
+                    >
+                      Logout
+                    </button>
+                  </div>
+                ) : (
                   <button
                     type="button"
-                    onClick={handleLogout}
-                    className="px-2.5 py-1 text-xs font-semibold text-slate-300 hover:text-rose-300 hover:bg-rose-500/15 rounded-full transition whitespace-nowrap"
-                    title="Sign Out"
+                    onClick={() => setShowAuthModal(true)}
+                    className="px-4 py-1.5 rounded-full bg-[#D4FF24] hover:bg-[#E0FF5C] text-[#030407] text-xs font-extrabold tracking-wide shadow-[0_0_16px_rgba(212,255,36,0.25)] transition whitespace-nowrap"
                   >
-                    Logout
+                    Sign In
                   </button>
-                </div>
+                )}
               </div>
             </div>
 
@@ -292,7 +306,7 @@ function App() {
         <main className="relative py-6 sm:py-8 px-4 sm:px-6 lg:px-8">
           {isNotFound ? (
             <NotFound onBackToHome={() => setIsNotFound(false)} />
-          ) : showAdmin && isAdmin ? (
+          ) : showAdmin && isAdmin && user ? (
             <AdminDashboard token={user.access_token} />
           ) : activeTab === 'resume' ? (
             <div className="max-w-4xl mx-auto">
