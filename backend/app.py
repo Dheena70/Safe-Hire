@@ -75,6 +75,7 @@ SEED_USERS_FILE = os.path.join(BASE_DIR, 'seed_users.json')
 PREDICTIONS_FILE = os.path.join(BASE_DIR, 'predictions.json')
 VISITORS_FILE = os.path.join(BASE_DIR, 'visitors.json')
 SCAMS_FILE = os.path.join(BASE_DIR, 'scams.json')
+ACTIVITY_FILE = os.path.join(BASE_DIR, 'activity_logs.json')
 
 load_dotenv(os.path.join(BASE_DIR, '.env'), override=True)
 
@@ -177,6 +178,7 @@ users_lock = threading.RLock()
 predictions_lock = threading.RLock()
 visitors_lock = threading.RLock()
 scams_lock = threading.RLock()
+activity_lock = threading.RLock()
 otp_lock = threading.RLock()
 otp_store = {}  # In-memory thread-safe OTP verification cache
 
@@ -972,6 +974,109 @@ def save_users_list(data: list) -> bool:
 users_collection = get_all_users()
 predictions_collection = load_json_safe(PREDICTIONS_FILE, [])
 scams_collection = load_json_safe(SCAMS_FILE, [])
+activity_logs_collection = load_json_safe(ACTIVITY_FILE, [])
+
+def parse_user_agent_device(ua_str: str) -> str:
+    """Summarize User-Agent into readable browser and OS label."""
+    ua = (ua_str or '').lower()
+    if not ua:
+        return 'Unknown Client'
+    browser = 'Browser'
+    if 'edg/' in ua or 'edge/' in ua:
+        browser = 'Edge'
+    elif 'chrome/' in ua and 'chromium' not in ua:
+        browser = 'Chrome'
+    elif 'firefox/' in ua:
+        browser = 'Firefox'
+    elif 'safari/' in ua and 'chrome/' not in ua:
+        browser = 'Safari'
+    elif 'python' in ua or 'werkzeug' in ua or 'curl' in ua:
+        browser = 'API / Test Client'
+
+    device = 'Desktop'
+    if 'android' in ua:
+        device = 'Android'
+    elif 'iphone' in ua or 'ipad' in ua:
+        device = 'iOS'
+    elif 'windows' in ua:
+        device = 'Windows'
+    elif 'macintosh' in ua or 'mac os' in ua:
+        device = 'macOS'
+    elif 'linux' in ua:
+        device = 'Linux'
+    return f"{browser} on {device}"
+
+def mask_client_ip(raw_ip: str) -> str:
+    """Mask last octet of IPv4 for privacy-compliant audit logs."""
+    ip = (raw_ip or '').split(',')[0].strip()
+    if not ip:
+        return 'Unknown'
+    if '.' in ip:
+        parts = ip.split('.')
+        if len(parts) == 4:
+            return f"{parts[0]}.{parts[1]}.{parts[2]}.*"
+    return ip[:18]
+
+def get_request_user_profile() -> tuple[str, str, str]:
+    """Identify current requester from optional JWT Bearer token."""
+    try:
+        auth_header = request.headers.get('Authorization', '').strip()
+        if auth_header.lower().startswith('bearer '):
+            token = auth_header[7:].strip()
+            from flask_jwt_extended import decode_token
+            decoded = decode_token(token)
+            email = (decoded.get('sub') or '').strip().lower()
+            if email:
+                with users_lock:
+                    all_u = get_all_users()
+                    u_rec = next((u for u in all_u if (u.get('email') or '').lower() == email), None)
+                    name = (u_rec or {}).get('name') or email.split('@')[0]
+                    role = resolve_role(u_rec) if u_rec else ('admin' if email in ADMIN_EMAILS else 'user')
+                    return name, email, role
+    except Exception:
+        pass
+    return 'Guest Visitor', '', 'guest'
+
+def record_user_activity(
+    action: str,
+    section: str,
+    detail: str = '',
+    verdict: str = '',
+    user_name: str = '',
+    user_email: str = '',
+    user_role: str = '',
+):
+    """Append a user/visitor activity event atomically to persistent activity log (capped at 500 entries)."""
+    try:
+        if not user_email and not user_name:
+            req_name, req_email, req_role = get_request_user_profile()
+            user_name = req_name
+            user_email = req_email
+            user_role = req_role
+        device = parse_user_agent_device(request.headers.get('User-Agent', ''))
+        masked_ip = mask_client_ip(request.headers.get('X-Forwarded-For') or request.remote_addr or '')
+
+        entry = {
+            'id': f"act-{int(time.time() * 1000)}",
+            'user_name': sanitize_text(user_name or 'Guest Visitor', max_len=80),
+            'user_email': sanitize_text(user_email, max_len=120),
+            'user_role': user_role or 'guest',
+            'action': sanitize_text(action, max_len=80),
+            'section': sanitize_text(section, max_len=80),
+            'detail': sanitize_text(detail, max_len=160),
+            'verdict': sanitize_text(verdict, max_len=40),
+            'device': device,
+            'ip': masked_ip,
+            'is_admin': (user_role == 'admin') or (user_email.lower() in ADMIN_EMAILS if user_email else False),
+            'timestamp': datetime.now().isoformat(),
+        }
+        with activity_lock:
+            activity_logs_collection.append(entry)
+            if len(activity_logs_collection) > 500:
+                del activity_logs_collection[:-500]
+            atomic_save_json(ACTIVITY_FILE, activity_logs_collection)
+    except Exception as act_err:
+        logger.warning(f"Activity logging skipped: {act_err}")
 
 # ============================================================================
 # API ROUTES
@@ -996,7 +1101,25 @@ def visitors():
             data['count'] = count
             data['last_updated'] = str(datetime.now())
             atomic_save_json(VISITORS_FILE, data)
+            record_user_activity(action='Opened Website', section='SafeHire Portal', detail='Initial website visit')
         return jsonify({"visitor_count": count})
+
+@app.route('/api/track-activity', methods=['POST'])
+def track_activity_endpoint():
+    """Log page/section views and feature interactions for the Admin Analytics Activity Feed."""
+    rate_err = apply_rate_limit(max_requests=60, window_seconds=60)
+    if rate_err:
+        return rate_err
+    try:
+        data = request.get_json(silent=True) or {}
+        action = sanitize_text(data.get('action', 'Viewed Section'), max_len=80)
+        section = sanitize_text(data.get('section', 'Defense Hub'), max_len=80)
+        detail = sanitize_text(data.get('detail', ''), max_len=160)
+        verdict = sanitize_text(data.get('verdict', ''), max_len=40)
+        record_user_activity(action=action, section=section, detail=detail, verdict=verdict)
+        return jsonify({"status": "ok"})
+    except Exception:
+        return jsonify({"status": "ok"})
 
 @app.route('/predict', methods=['POST'])
 @app.route('/api/predict', methods=['POST'])
@@ -1039,6 +1162,12 @@ def predict():
         )
 
         is_admin = is_admin_request()
+        record_user_activity(
+            action='Verified Job Post',
+            section='Job Post & Fake Company',
+            detail=f"{company_name} - {title}",
+            verdict=result.get('prediction', '')
+        )
 
         # Record prediction history (tagged if performed by admin testing)
         with predictions_lock:
@@ -1114,6 +1243,15 @@ def register():
             all_users.append(new_user)
             save_users_list(all_users)
 
+        record_user_activity(
+            action='Registered Account',
+            section='Authentication',
+            detail=f"New account ({email})",
+            verdict='SUCCESS',
+            user_name=name,
+            user_email=email,
+            user_role=role
+        )
         return jsonify({"message": "Registration successful! Please sign in."})
     except Exception as e:
         logger.error(f"Error in /auth/register: {e}")
@@ -1182,6 +1320,15 @@ def login():
         user_role = resolve_role(user)
         access_token = create_access_token(identity=user['email'])
 
+        record_user_activity(
+            action='Logged In (Password)',
+            section='Authentication',
+            detail=f"Signed in as {user['name']}",
+            verdict='AUTHENTICATED',
+            user_name=user['name'],
+            user_email=user['email'],
+            user_role=user_role
+        )
         return jsonify({
             "access_token": access_token,
             "user": {
@@ -1294,6 +1441,15 @@ def google_auth():
         user_role = resolve_role(user)
         access_token = create_access_token(identity=user['email'])
 
+        record_user_activity(
+            action='Logged In (Google OAuth)',
+            section='Authentication',
+            detail=f"Google sign-in as {user.get('name', 'User')}",
+            verdict='AUTHENTICATED',
+            user_name=user.get('name', 'User'),
+            user_email=user['email'],
+            user_role=user_role
+        )
         return jsonify({
             "access_token": access_token,
             "user": {
@@ -1700,6 +1856,32 @@ def analytics():
 
             recent = list(reversed(public_preds[-10:])) if public_preds else list(reversed(predictions_collection[-10:]))
 
+        with visitors_lock:
+            v_data = load_json_safe(VISITORS_FILE, {'count': 0})
+            visitor_total = v_data.get('count', 0)
+
+        with users_lock:
+            all_u = get_all_users()
+            public_users = [
+                {
+                    'name': u.get('name', 'User'),
+                    'email': u.get('email', ''),
+                    'phone': u.get('phone', ''),
+                    'auth_provider': u.get('auth_provider', 'email'),
+                    'created_at': u.get('created_at', ''),
+                }
+                for u in all_u
+                if resolve_role(u) != 'admin' and (u.get('email') or '').lower() != 'fresh_google_candidate@gmail.com'
+            ]
+
+        with activity_lock:
+            public_activity = [a for a in activity_logs_collection if not a.get('is_admin')]
+            recent_activity = list(reversed(public_activity[-60:]))
+            section_counts = defaultdict(int)
+            for a in public_activity:
+                sec = a.get('section') or 'SafeHire Portal'
+                section_counts[sec] += 1
+
         return jsonify({
             "total_predictions": total,
             "real_predictions": real_count,
@@ -1707,7 +1889,13 @@ def analytics():
             "fake_percentage": fake_percentage,
             "risk_distribution": risk_dist,
             "predictions_summary": {"REAL": real_count, "FAKE": fake_count},
-            "recent_predictions": recent
+            "recent_predictions": recent,
+            "visitor_count": visitor_total,
+            "registered_users_count": len(public_users),
+            "registered_users": list(reversed(public_users[-30:])),
+            "total_activity_events": len(public_activity),
+            "section_breakdown": dict(section_counts),
+            "recent_activity": recent_activity,
         })
     except Exception as e:
         logger.error(f"Error in /admin/analytics: {e}")
@@ -3421,6 +3609,12 @@ def scan_offer_letter():
                     analysis['extracted_details']['image_dimensions'] = f"{image_meta.get('width', 0)}x{image_meta.get('height', 0)}"
                 if 'green_flags' in analysis:
                     analysis['green_flags'].insert(0, f"Optical Character Recognition (OCR) successfully extracted text from {image_meta.get('format', 'image')} document ({image_meta.get('width', 0)}x{image_meta.get('height', 0)} px).")
+            record_user_activity(
+                action='Scanned Offer Letter',
+                section='Fake Offer Letter & Salary Check',
+                detail=f"{analysis.get('extracted_details', {}).get('company_name', filename)}",
+                verdict=analysis.get('binary_verdict', analysis.get('verdict', ''))
+            )
             return jsonify(analysis)
 
         # Scanned / Image-only Document Handling: Graceful Forensic Report instead of blocking 400 error
@@ -3567,6 +3761,12 @@ def scan_upi_receipt():
             image_forensics=image_forensics
         )
         res['filename'] = filename
+        record_user_activity(
+            action='Audited UPI Receipt',
+            section='Recruiter Fee / Screenshot Forensics',
+            detail=f"UTR: {res.get('extracted_details', {}).get('utr', 'N/A')} | {filename}",
+            verdict=res.get('binary_verdict', '')
+        )
         return jsonify(res)
     except Exception as e:
         logger.error(f"Error in /api/scan-upi-receipt: {e}")
@@ -3594,6 +3794,12 @@ def scan_image_forensics():
             return jsonify({"error": "Please upload a valid PNG, JPG, or WEBP image for ELA forensics."}), 400
 
         result = run_image_forensics_bytes(file_bytes, filename)
+        record_user_activity(
+            action='Scanned Image ELA Forensics',
+            section='Recruiter Fee / Screenshot Forensics',
+            detail=f"{filename} (Spike {result.get('ela_metrics', {}).get('block_spike_ratio', 1)}x)",
+            verdict=result.get('binary_verdict', '')
+        )
         return jsonify(result)
     except Exception as e:
         logger.error(f"Error in /api/scan-image-forensics: {e}")
@@ -3692,7 +3898,7 @@ def verify_company_credential():
             binary_verdict = 'REAL'
             status_label = 'VERIFIED CORPORATE CREDENTIAL'
 
-        return jsonify({
+        resp_payload = {
             'verdict': verdict,
             'binary_verdict': binary_verdict,
             'status_label': status_label,
@@ -3711,7 +3917,14 @@ def verify_company_credential():
                 else ["Corporate format and checksum checks verified; confirm HR email domain matches the registered entity."]
             ),
             'scanned_at': datetime.now().isoformat(),
-        })
+        }
+        record_user_activity(
+            action='Checked Company CIN/GSTIN',
+            section='MCA Company, CIN & GSTIN Check',
+            detail=resp_payload['company_name'],
+            verdict=binary_verdict
+        )
+        return jsonify(resp_payload)
     except Exception as e:
         logger.error(f"Error in /api/verify-company-credential: {e}")
         return jsonify({"error": "Failed to verify corporate credentials."}), 500
@@ -3779,6 +3992,12 @@ def score_resume():
 
         result = analyze_resume_text(extracted_text, target_role=target_role, target_company=target_company, job_description=job_description)
         result['filename'] = filename
+        record_user_activity(
+            action='Scored Resume ATS',
+            section='Resume ATS',
+            detail=f"{filename} ({target_role or 'General'})",
+            verdict=f"{result.get('overall_score', 0)}/100"
+        )
         return jsonify(result)
 
     except Exception as e:

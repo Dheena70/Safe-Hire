@@ -4,6 +4,7 @@ import {
   scanUpiReceipt,
   scanImageForensics,
   verifyCompanyCredential,
+  trackActivity,
   UpiReceiptScanResponse,
   ImageForensicsData,
   CompanyCredentialResponse,
@@ -356,7 +357,10 @@ export const ScannerHub: React.FC<ScannerHubProps> = ({
               <button
                 key={mode.id}
                 type="button"
-                onClick={() => setActiveMode(mode.id)}
+                onClick={() => {
+                  setActiveMode(mode.id);
+                  trackActivity('Selected Scanner Card', mode.title, `Switched tool inside Defense Hub`);
+                }}
                 className={`relative p-5 rounded-2xl border text-left transition-all duration-200 flex items-start gap-4 group ${
                   isSelected
                     ? 'bg-[#080B12] border-[#D4FF24]/80 shadow-[0_0_28px_rgba(212,255,36,0.12)]'

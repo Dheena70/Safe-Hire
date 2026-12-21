@@ -128,6 +128,28 @@ export interface RecentPrediction {
   timestamp: string;
 }
 
+export interface RegisteredUserRecord {
+  name: string;
+  email: string;
+  phone?: string;
+  auth_provider?: string;
+  created_at?: string;
+}
+
+export interface UserActivityEvent {
+  id: string;
+  user_name: string;
+  user_email?: string;
+  user_role: string;
+  action: string;
+  section: string;
+  detail?: string;
+  verdict?: string;
+  device?: string;
+  ip?: string;
+  timestamp: string;
+}
+
 export interface AnalyticsData {
   total_predictions: number;
   fake_predictions: number;
@@ -143,6 +165,12 @@ export interface AnalyticsData {
     FAKE: number;
   };
   recent_predictions: RecentPrediction[];
+  visitor_count?: number;
+  registered_users_count?: number;
+  registered_users?: RegisteredUserRecord[];
+  total_activity_events?: number;
+  section_breakdown?: Record<string, number>;
+  recent_activity?: UserActivityEvent[];
 }
 
 export interface CompensationBreakdown {
@@ -610,6 +638,24 @@ export const getVisitorCount = async (token?: string): Promise<number> => {
     return response.data.visitor_count;
   } catch {
     return 0;
+  }
+};
+
+export const trackActivity = async (
+  action: string,
+  section: string,
+  detail: string = '',
+  verdict: string = ''
+): Promise<void> => {
+  try {
+    const headers: Record<string, string> = {};
+    const token = typeof window !== 'undefined' ? localStorage.getItem('token') : null;
+    if (token) {
+      headers['Authorization'] = `Bearer ${token}`;
+    }
+    await api.post('/api/track-activity', { action, section, detail, verdict }, { headers });
+  } catch {
+    // Non-blocking telemetry
   }
 };
 

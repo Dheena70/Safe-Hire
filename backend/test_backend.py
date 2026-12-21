@@ -165,12 +165,23 @@ assert admin_login.status_code == 200
 admin_token = admin_login.json['access_token']
 assert admin_login.json['user']['role'] == 'admin'
 
+track_res = client.post('/api/track-activity', json={
+    "action": "Viewed Page",
+    "section": "Safe Companies (8L MCA)",
+    "detail": "Opened Safe Companies tab"
+}, headers={"Authorization": f"Bearer {user_token}"})
+assert track_res.status_code == 200
+
 analytics_res = client.get('/admin/analytics', headers={"Authorization": f"Bearer {admin_token}"})
 assert analytics_res.status_code == 200
 analytics_data = analytics_res.json
 assert 'total_predictions' in analytics_data
 assert 'risk_distribution' in analytics_data
-print("  [PASS] Admin user successfully authorized to access /admin/analytics.")
+assert 'visitor_count' in analytics_data
+assert 'registered_users_count' in analytics_data
+assert 'recent_activity' in analytics_data and len(analytics_data['recent_activity']) >= 1
+assert any(a.get('section') == 'Safe Companies (8L MCA)' for a in analytics_data['recent_activity'])
+print("  [PASS] Admin user successfully authorized to access /admin/analytics with visitor & activity tracking.")
 
 # 10. Rate Limiting Protection Test
 print("\n[Test 10] Testing Rate Limiting on Authentication...")

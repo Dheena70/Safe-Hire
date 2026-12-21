@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { AuthResponse, getMe, getVisitorCount } from './services/api';
+import { AuthResponse, getMe, getVisitorCount, trackActivity } from './services/api';
 import AuthForm from './components/AuthForm';
 import { ScannerHub } from './components/ScannerHub';
 import { ResumeScorer } from './components/ResumeScorer';
@@ -63,6 +63,20 @@ function App() {
   React.useEffect(() => {
     getVisitorCount().then((count) => setVisitorCount(count));
   }, []);
+
+  // Track which top-level section signed-in users open
+  React.useEffect(() => {
+    if (!user || showAdmin || isNotFound) return;
+    const sectionLabels: Record<string, string> = {
+      'offer-scan': 'Defense Hub',
+      'resume': 'Resume ATS',
+      'safe-companies': 'Safe Companies (8L MCA)',
+      'scam-board': 'Scam Alerts Board',
+      'verify': 'Job Verifier',
+    };
+    const label = sectionLabels[activeTab] || activeTab;
+    trackActivity('Viewed Page', label, `Opened ${label} tab`);
+  }, [activeTab, user, showAdmin, isNotFound]);
 
   if (checkingSession) {
     return (
