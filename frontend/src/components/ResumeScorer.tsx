@@ -1,4 +1,5 @@
 import React, { useState, useRef } from 'react';
+import Tesseract from 'tesseract.js';
 import { scoreResume, ResumeScoreResponse, describeApiError } from '../services/api';
 
 interface Props {
@@ -12,6 +13,7 @@ export const ResumeScorer: React.FC<Props> = ({ onSwitchToOfferScan }) => {
   const [copiedIdx, setCopiedIdx] = useState<number | null>(null);
   const [isDragging, setIsDragging] = useState<boolean>(false);
   const [loading, setLoading] = useState<boolean>(false);
+  const [ocrStatusText, setOcrStatusText] = useState<string>('');
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<ResumeScoreResponse | null>(null);
 
@@ -52,43 +54,82 @@ export const ResumeScorer: React.FC<Props> = ({ onSwitchToOfferScan }) => {
     setIsDragging(false);
   };
 
+  const isImageResume = (file: File) => {
+    return file.type.startsWith('image/') || /\.(png|jpe?g|webp|bmp)$/i.test(file.name);
+  };
+
+  const isAllowedResumeFile = (file: File) => {
+    const name = file.name.toLowerCase();
+    return (
+      name.endsWith('.pdf') ||
+      name.endsWith('.txt') ||
+      name.endsWith('.docx') ||
+      name.endsWith('.doc') ||
+      isImageResume(file)
+    );
+  };
+
+  const validateAndSelectResume = (file: File) => {
+    if (file.size > 10 * 1024 * 1024) {
+      setError('Resume file exceeds 10MB limit. Please upload a file under 10MB.');
+      return;
+    }
+    if (isAllowedResumeFile(file)) {
+      setSelectedFile(file);
+      setError(null);
+    } else {
+      setError('Please upload a valid PDF (.pdf), Word (.docx), Photo / Screenshot (.jpg, .png, .webp), or Text (.txt) resume file.');
+    }
+  };
+
   const handleDrop = (e: React.DragEvent) => {
     e.preventDefault();
     setIsDragging(false);
     if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
-      const file = e.dataTransfer.files[0];
-      const name = file.name.toLowerCase();
-      if (name.endsWith('.pdf') || name.endsWith('.txt') || name.endsWith('.docx') || name.endsWith('.doc')) {
-        setSelectedFile(file);
-        setError(null);
-      } else {
-        setError('Please upload a valid PDF (.pdf), Word (.docx), or Text (.txt) resume file.');
-      }
+      validateAndSelectResume(e.dataTransfer.files[0]);
     }
   };
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files.length > 0) {
-      setSelectedFile(e.target.files[0]);
-      setError(null);
+      validateAndSelectResume(e.target.files[0]);
     }
   };
 
   const handleScore = async () => {
     setError(null);
     if (!selectedFile) {
-      setError('Please select or drag-and-drop a resume file (PDF, DOCX, or TXT) to score.');
+      setError('Please select or drag-and-drop a resume file (PDF, DOCX, Image/Photo, or TXT) to score.');
       return;
     }
 
     setLoading(true);
+    setOcrStatusText('');
     try {
-      const res = await scoreResume(selectedFile, targetRole.trim(), targetCompany.trim());
+      let ocrText = '';
+      if (isImageResume(selectedFile)) {
+        setOcrStatusText('Reading resume image via Optical Character Recognition (OCR)...');
+        try {
+          const { data } = await Tesseract.recognize(selectedFile, 'eng', {
+            logger: (m) => {
+              if (m.status === 'recognizing text' && typeof m.progress === 'number') {
+                setOcrStatusText(`OCR Reading Resume Photo: ${Math.round(m.progress * 100)}%`);
+              }
+            }
+          });
+          ocrText = data.text || '';
+        } catch (ocrErr) {
+          console.warn('Resume OCR warning:', ocrErr);
+        }
+      }
+      setOcrStatusText('Analyzing Resume ATS Structure & Privacy Shield...');
+      const res = await scoreResume(selectedFile, targetRole.trim(), targetCompany.trim(), '', ocrText);
       setResult(res);
     } catch (err: any) {
       setError(describeApiError(err));
     } finally {
       setLoading(false);
+      setOcrStatusText('');
     }
   };
 
@@ -256,7 +297,7 @@ export const ResumeScorer: React.FC<Props> = ({ onSwitchToOfferScan }) => {
                 type="file"
                 ref={fileInputRef}
                 onChange={handleFileChange}
-                accept=".pdf,.txt,.docx,.doc"
+                accept=".pdf,.txt,.docx,.doc,.png,.jpg,.jpeg,.webp"
                 className="hidden"
               />
               <div
@@ -299,7 +340,7 @@ export const ResumeScorer: React.FC<Props> = ({ onSwitchToOfferScan }) => {
                   <p className="text-xs text-slate-400">
                     {selectedFile
                       ? `${(selectedFile.size / 1024).toFixed(1)} KB — Ready for ATS analysis`
-                      : 'Supports PDF (.pdf), Word (.docx), and Plain Text (.txt) up to 10MB'}
+                      : 'Supports PDF (.pdf), Word (.docx), Photos / Screenshots (.jpg, .png, .webp), and Plain Text (.txt) up to 10MB'}
                   </p>
                 </div>
 
@@ -332,7 +373,7 @@ export const ResumeScorer: React.FC<Props> = ({ onSwitchToOfferScan }) => {
                     <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
                     <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
                   </svg>
-                  <span>Analyzing Resume ATS Structure &amp; Privacy Shield...</span>
+                  <span>{ocrStatusText || 'Analyzing Resume ATS Structure & Privacy Shield...'}</span>
                 </>
               ) : (
                 <>

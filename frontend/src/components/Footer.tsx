@@ -4,7 +4,7 @@ import shieldLogo from '../assets/safe-hire-shield.png';
 interface Props {
   onOpenPrivacy: () => void;
   onOpenTerms: () => void;
-  onSelectTab?: (tab: 'verify' | 'offer-scan' | 'safe-companies' | 'scam-board') => void;
+  onSelectTab?: (tab: 'verify' | 'offer-scan' | 'resume' | 'safe-companies' | 'scam-board') => void;
   onTrigger404?: () => void;
 }
 
@@ -70,11 +70,11 @@ export const Footer: React.FC<Props> = ({
               </li>
               <li>
                 <a
-                  href="#offer-scan"
+                  href="#resume"
                   onClick={(e) => {
                     if (onSelectTab) {
                       e.preventDefault();
-                      onSelectTab('offer-scan');
+                      onSelectTab('resume');
                     }
                   }}
                   className="text-slate-400 hover:text-[#D4FF24] transition-colors inline-flex items-center gap-2 text-xs focus:outline-none focus:ring-1 focus:ring-[#D4FF24]/50 rounded-lg"
@@ -87,11 +87,11 @@ export const Footer: React.FC<Props> = ({
               </li>
               <li>
                 <a
-                  href="#offer-scan"
+                  href="#resume"
                   onClick={(e) => {
                     if (onSelectTab) {
                       e.preventDefault();
-                      onSelectTab('offer-scan');
+                      onSelectTab('resume');
                     }
                   }}
                   className="text-slate-400 hover:text-[#2D72E8] transition-colors inline-flex items-center gap-2 text-xs focus:outline-none focus:ring-1 focus:ring-[#1558C9]/50 rounded-lg"

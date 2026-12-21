@@ -8,37 +8,12 @@ interface Props {
   initialDocumentType?: 'offer-letter' | 'resume-score';
   onSwitchToResume?: () => void;
   hideTopBanner?: boolean;
-  onQuickSwitchMode?: (mode: 'upi' | 'image' | 'company', sampleKey?: string) => void;
 }
-
-const SAMPLE_LEGIT_OFFER_TEXT = `STANVORN IT SOLUTIONS LLC
-PROVISIONAL OFFER LETTER - Offer of Employment: Python Developer
-Reference No: STV/IND/2026/0842 | Date: 07 December 2026
-Candidate Name: Anuciya Srinivasan | Candidate Email: anuciya.dev@gmail.com
-
-Dear Anuciya Srinivasan,
-We are pleased to extend an offer of employment for the position of Python Developer at Stanvorn IT Solutions LLC.
-Your Annual Cost to Company (CTC) will be INR 6,80,000 per annum.
-Basic Salary: Rs. 32,825 (Monthly) | Rs. 3,93,900 (Annual)
-Variable / Performance Pay: Rs. 84,000 (Annual)
-
-The Company does not charge any fee from candidates at any stage of recruitment or onboarding.
-Documents required: Birth Affidavit on Rs. 100 stamp paper only if birth certificate is not in English.
-ANNEXURE A - Return of Company Property: Upon resignation or termination, employees must return all Company assets. Failure to do so may result in salary deductions or legal action.
-For official onboarding queries, contact HR: alex.hr@stanvornitsolutions.com`;
-
-const SAMPLE_SCAM_OFFER_TEXT = `TATA CONSULTANCY SERVICES (TCS) - URGENT APPOINTMENT LETTER
-Dear Candidate,
-You are selected for the position of Junior Data Analyst with package Rs. 9,50,000 per annum.
-Mandatory Requirement: Pay a refundable security deposit of Rs. 4,500 and registration fee within 24 hours via UPI / GPay for laptop insurance and training kit.
-Failure to pay within 24 hours will forfeit offer and lead to legal action.
-Confirm immediately to HR Desk: hr@tcs-careers-india.com`;
 
 export const OfferLetterScanner: React.FC<Props> = ({
   initialDocumentType = 'offer-letter',
   onSwitchToResume,
   hideTopBanner = false,
-  onQuickSwitchMode,
 }) => {
   const [docType, setDocType] = useState<'offer-letter' | 'resume-score'>(initialDocumentType);
   const [activeMode, setActiveMode] = useState<'upload' | 'paste'>('upload');
@@ -81,6 +56,8 @@ export const OfferLetterScanner: React.FC<Props> = ({
     const name = file.name.toLowerCase();
     return (
       name.endsWith('.pdf') ||
+      name.endsWith('.docx') ||
+      name.endsWith('.doc') ||
       name.endsWith('.txt') ||
       name.endsWith('.png') ||
       name.endsWith('.jpg') ||
@@ -88,6 +65,7 @@ export const OfferLetterScanner: React.FC<Props> = ({
       name.endsWith('.webp') ||
       file.type.startsWith('image/') ||
       file.type === 'application/pdf' ||
+      file.type === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' ||
       file.type === 'text/plain'
     );
   };
@@ -102,6 +80,10 @@ export const OfferLetterScanner: React.FC<Props> = ({
   };
 
   const onSelectFile = (file: File) => {
+    if (file.size > 10 * 1024 * 1024) {
+      setError('File size exceeds 10MB limit. Please upload an offer letter smaller than 10MB.');
+      return;
+    }
     if (isAllowedFile(file)) {
       setSelectedFile(file);
       setError(null);
@@ -120,7 +102,7 @@ export const OfferLetterScanner: React.FC<Props> = ({
         setImageDimensions(null);
       }
     } else {
-      setError('Please upload a valid PDF (.pdf), Photo / Image (.jpg, .png, .jpeg, .webp), or Text (.txt) offer letter.');
+      setError('Please upload a valid PDF (.pdf), Word (.docx), Photo / Image (.jpg, .png, .jpeg, .webp), or Text (.txt) offer letter.');
     }
   };
 
@@ -183,23 +165,6 @@ export const OfferLetterScanner: React.FC<Props> = ({
       setLoading(false);
       setOcrStatusText('');
       setOcrProgress(0);
-    }
-  };
-
-  const handleRunQuickSample = async (sampleType: 'legit' | 'scam') => {
-    const sampleText = sampleType === 'legit' ? SAMPLE_LEGIT_OFFER_TEXT : SAMPLE_SCAM_OFFER_TEXT;
-    setActiveMode('paste');
-    setPastedText(sampleText);
-    setSelectedFile(null);
-    setError(null);
-    setLoading(true);
-    try {
-      const res = await scanOfferLetter(sampleText, '', analysisDepth);
-      setResult(res);
-    } catch (err: any) {
-      setError(describeApiError(err));
-    } finally {
-      setLoading(false);
     }
   };
 
@@ -511,7 +476,7 @@ or pay deposits for job offers.
                 type="file"
                 ref={fileInputRef}
                 onChange={handleFileChange}
-                accept=".pdf,.txt,.png,.jpg,.jpeg,.webp"
+                accept=".pdf,.docx,.doc,.txt,.png,.jpg,.jpeg,.webp"
                 className="hidden"
               />
               <div
@@ -593,48 +558,8 @@ or pay deposits for job offers.
                         Drag &amp; drop your file here
                       </p>
                       <p className="text-xs text-slate-400">
-                        or click to browse • Supported formats: .pdf, .txt, .jpg, .jpeg, .png, .webp • Max size: 15MB
+                        or click to browse • Supports PDF (.pdf), Word (.docx), Photos / Screenshots (.jpg, .png, .webp), and Plain Text (.txt) up to 10MB
                       </p>
-                    </div>
-                    <div
-                      onClick={(e) => e.stopPropagation()}
-                      className="flex flex-wrap items-center justify-center gap-2 pt-2"
-                    >
-                      <span className="text-[10px] font-bold uppercase tracking-widest text-slate-500 mr-1">
-                        Quick Demo:
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => handleRunQuickSample('legit')}
-                        className="px-3 py-1.5 rounded-lg bg-[#080B12] hover:bg-[#1558C9]/20 border border-[#1558C9]/35 hover:border-[#D4FF24]/50 text-[11px] font-semibold text-slate-200 hover:text-[#D4FF24] transition"
-                      >
-                        Sample Legit Offer
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => handleRunQuickSample('scam')}
-                        className="px-3 py-1.5 rounded-lg bg-[#080B12] hover:bg-rose-500/15 border border-[#1558C9]/35 hover:border-rose-500/40 text-[11px] font-semibold text-slate-200 hover:text-rose-300 transition"
-                      >
-                        Sample Fee Scam Offer
-                      </button>
-                      {onQuickSwitchMode && (
-                        <>
-                          <button
-                            type="button"
-                            onClick={() => onQuickSwitchMode('image', 'tamper')}
-                            className="px-3 py-1.5 rounded-lg bg-[#080B12] hover:bg-[#1558C9]/20 border border-[#1558C9]/35 hover:border-[#2D72E8] text-[11px] font-semibold text-slate-200 hover:text-blue-300 transition"
-                          >
-                            Sample Forensic Image
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => onQuickSwitchMode('upi', 'receipt')}
-                            className="px-3 py-1.5 rounded-lg bg-[#080B12] hover:bg-[#1558C9]/20 border border-[#1558C9]/35 hover:border-[#2D72E8] text-[11px] font-semibold text-slate-200 hover:text-blue-300 transition"
-                          >
-                            Sample UPI Receipt
-                          </button>
-                        </>
-                      )}
                     </div>
                   </>
                 )}
@@ -661,31 +586,13 @@ or pay deposits for job offers.
             </div>
           ) : (
             <div className="space-y-3">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <label className="block text-xs font-semibold uppercase tracking-wider text-slate-400">
-                  Offer Letter Text / Email Body
-                </label>
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setPastedText(SAMPLE_LEGIT_OFFER_TEXT)}
-                    className="px-2.5 py-1 rounded-lg bg-[#030407] border border-[#1558C9]/35 hover:border-[#D4FF24]/50 text-[11px] font-semibold text-slate-300 hover:text-[#D4FF24] transition"
-                  >
-                    Load Legit Sample
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setPastedText(SAMPLE_SCAM_OFFER_TEXT)}
-                    className="px-2.5 py-1 rounded-lg bg-[#030407] border border-[#1558C9]/35 hover:border-rose-500/40 text-[11px] font-semibold text-slate-300 hover:text-rose-300 transition"
-                  >
-                    Load Scam Sample
-                  </button>
-                </div>
-              </div>
+              <label className="block text-xs font-semibold uppercase tracking-wider text-slate-400">
+                Offer Letter Text / Email Body
+              </label>
               <textarea
                 value={pastedText}
                 onChange={(e) => setPastedText(e.target.value)}
-                placeholder="Paste the full offer letter content, salary details, joining instructions, and recruiter email address here..."
+                placeholder="e.g., Dear Candidate, We are pleased to offer you the position of Software Engineer at Company Pvt. Ltd. Your annual CTC will be Rs. 6,50,000 per annum. For queries contact hr@company.com... (Paste full offer letter text and HR email here)"
                 rows={10}
                 className="w-full bg-[#030407] border border-[#1558C9]/35 rounded-xl p-4 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-[#D4FF24]/30 focus:border-[#D4FF24] transition-all font-mono leading-relaxed"
               />

@@ -21,25 +21,9 @@ interface ScannerHubProps {
 
 type HubMode = 'job-verify' | 'offer' | 'company' | 'upi' | 'image' | 'resume';
 
-const SAMPLE_LEGIT_UPI_TEXT = `UPI Transaction Successful
-Paid to: Zoho Technologies Pvt Ltd
-UPI ID: zoho.careers@okaxis
-Amount: Rs. 1,450.00
-UTR / UPI Ref No: 429815730264
-IFSC: UTIB0000421
-Bank: Axis Bank Corporate Settlement`;
-
-const SAMPLE_SPOOF_UPI_TEXT = `Paytm Prank Fake Payment Generator Screenshot
-Paid to: Hr Desk Security Deposit
-UPI ID: hrdesk@fakewallet
-Amount: Rs. 4,500.00
-UTR / Ref No: 123456789012
-IFSC: ABCD1234567`;
-
 export const ScannerHub: React.FC<ScannerHubProps> = ({
   initialCompanyData = null,
   onOpenSafeCompanies,
-  onOpenScamBoard,
 }) => {
   const [activeMode, setActiveMode] = useState<HubMode>('job-verify');
 
@@ -81,6 +65,10 @@ export const ScannerHub: React.FC<ScannerHubProps> = ({
 
   // --- Handlers: UPI ---
   const handleSelectUpiFile = (file: File) => {
+    if (file.size > 10 * 1024 * 1024) {
+      setUpiError('File size exceeds 10MB limit.');
+      return;
+    }
     setUpiFile(file);
     setUpiError(null);
     if (upiPreview) URL.revokeObjectURL(upiPreview);
@@ -132,23 +120,6 @@ export const ScannerHub: React.FC<ScannerHubProps> = ({
     }
   };
 
-  const handleUpiQuickDemo = async (kind: 'legit' | 'spoof') => {
-    const sample = kind === 'legit' ? SAMPLE_LEGIT_UPI_TEXT : SAMPLE_SPOOF_UPI_TEXT;
-    setUpiInputTab('paste');
-    setUpiText(sample);
-    setUpiFile(null);
-    setUpiError(null);
-    setUpiLoading(true);
-    try {
-      const res = await scanUpiReceipt({ text: sample });
-      setUpiResult(res);
-    } catch (err: any) {
-      setUpiError(describeApiError(err));
-    } finally {
-      setUpiLoading(false);
-    }
-  };
-
   const resetUpi = () => {
     setUpiFile(null);
     if (upiPreview) URL.revokeObjectURL(upiPreview);
@@ -164,6 +135,10 @@ export const ScannerHub: React.FC<ScannerHubProps> = ({
 
   // --- Handlers: AI Image & ELA Forensics ---
   const handleSelectForensicImage = (file: File) => {
+    if (file.size > 10 * 1024 * 1024) {
+      setImgError('Image size exceeds 10MB limit.');
+      return;
+    }
     if (!file.type.startsWith('image/') && !/\.(png|jpe?g|webp|bmp)$/i.test(file.name)) {
       setImgError('Please select a valid image file (.jpg, .jpeg, .png, .webp).');
       return;
@@ -177,7 +152,7 @@ export const ScannerHub: React.FC<ScannerHubProps> = ({
   const handleScanForensicImage = async (fileOverride?: File) => {
     const targetFile = fileOverride || imgFile;
     if (!targetFile) {
-      setImgError('Please upload an image file or try the Sample Forensic Image demo.');
+      setImgError('Please upload an offer letter photo or seal image (.jpg, .png, .webp) to run ELA forensics.');
       return;
     }
     setImgLoading(true);
@@ -190,44 +165,6 @@ export const ScannerHub: React.FC<ScannerHubProps> = ({
     } finally {
       setImgLoading(false);
     }
-  };
-
-  const handleGenerateSampleForensicImage = () => {
-    const canvas = document.createElement('canvas');
-    canvas.width = 640;
-    canvas.height = 400;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-    // Soft gradient background
-    const grad = ctx.createLinearGradient(0, 0, 640, 400);
-    grad.addColorStop(0, '#0c1222');
-    grad.addColorStop(1, '#152544');
-    ctx.fillStyle = grad;
-    ctx.fillRect(0, 0, 640, 400);
-
-    // Subtle noise block + high-contrast pasted salary patch to trigger real ELA difference
-    ctx.fillStyle = '#ffffff';
-    ctx.fillRect(40, 40, 560, 320);
-    ctx.fillStyle = '#0f172a';
-    ctx.font = 'bold 20px sans-serif';
-    ctx.fillText('SAMPLE OFFER SALARY BREAKDOWN', 70, 95);
-    ctx.font = '15px sans-serif';
-    ctx.fillStyle = '#334155';
-    ctx.fillText('Employer: Horizon Systems Pvt. Ltd.', 70, 140);
-    ctx.fillText('Role: Cloud Operations Analyst', 70, 175);
-    // Crisp high-frequency forged overlay patch
-    ctx.fillStyle = '#fef08a';
-    ctx.fillRect(65, 200, 310, 46);
-    ctx.fillStyle = '#dc2626';
-    ctx.font = 'bold 24px monospace';
-    ctx.fillText('ALTERED CTC: Rs. 24,50,000', 75, 232);
-
-    canvas.toBlob(async (blob) => {
-      if (!blob) return;
-      const sampleFile = new File([blob], 'sample_altered_offer_ctc.png', { type: 'image/png' });
-      handleSelectForensicImage(sampleFile);
-      await handleScanForensicImage(sampleFile);
-    }, 'image/png');
   };
 
   const resetImageForensics = () => {
@@ -491,21 +428,6 @@ export const ScannerHub: React.FC<ScannerHubProps> = ({
         <OfferLetterScanner
           hideTopBanner
           onSwitchToResume={() => setActiveMode('resume')}
-          onQuickSwitchMode={(targetMode, sampleKey) => {
-            if (targetMode === 'upi') {
-              setActiveMode('upi');
-              if (sampleKey === 'receipt') {
-                handleUpiQuickDemo('legit');
-              }
-            } else if (targetMode === 'image') {
-              setActiveMode('image');
-              if (sampleKey === 'tamper') {
-                handleGenerateSampleForensicImage();
-              }
-            } else if (targetMode === 'company') {
-              setActiveMode('company');
-            }
-          }}
         />
       ) : activeMode === 'upi' ? (
         /* MODE 2: UPI & PAYMENT FRAUD FORENSICS */
@@ -581,26 +503,9 @@ export const ScannerHub: React.FC<ScannerHubProps> = ({
                           </svg>
                         </div>
                         <p className="text-sm font-bold text-white">Drop UPI payment receipt screenshot here or click to browse</p>
-                        <p className="text-xs text-slate-400">Supports .png, .jpg, .jpeg, .webp, .pdf • Runs OCR + ELA Pixel Audit</p>
+                        <p className="text-xs text-slate-400">Supports .png, .jpg, .jpeg, .webp, .pdf up to 10MB • Runs OCR + ELA Pixel Audit</p>
                       </>
                     )}
-                    <div onClick={(e) => e.stopPropagation()} className="flex flex-wrap justify-center gap-2 pt-2">
-                      <span className="text-[10px] font-bold uppercase tracking-widest text-slate-500 self-center">Quick Demo:</span>
-                      <button
-                        type="button"
-                        onClick={() => handleUpiQuickDemo('legit')}
-                        className="px-3 py-1 rounded-lg bg-[#080B12] border border-[#1558C9]/35 hover:border-[#D4FF24]/60 text-[11px] font-semibold text-slate-200 hover:text-[#D4FF24] transition"
-                      >
-                        Sample Legit UPI Receipt
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => handleUpiQuickDemo('spoof')}
-                        className="px-3 py-1 rounded-lg bg-[#080B12] border border-[#1558C9]/35 hover:border-rose-500/50 text-[11px] font-semibold text-slate-200 hover:text-rose-300 transition"
-                      >
-                        Sample Spoof Fake APK Receipt
-                      </button>
-                    </div>
                   </div>
                 </div>
               ) : (
@@ -608,7 +513,7 @@ export const ScannerHub: React.FC<ScannerHubProps> = ({
                   value={upiText}
                   onChange={(e) => setUpiText(e.target.value)}
                   rows={6}
-                  placeholder="Paste SMS / UPI transaction text containing 12-digit UTR, IFSC, UPI ID, and Amount..."
+                  placeholder="e.g., UPI Transaction Successful | Paid to Company Pvt Ltd | Amount: Rs. 4,500 | UTR: 429815730264 | IFSC: UTIB0000421 | UPI ID: name@okaxis"
                   className="w-full bg-[#030407] border border-[#1558C9]/35 rounded-xl p-4 text-sm text-slate-100 placeholder-slate-500 font-mono focus:outline-none focus:border-[#D4FF24]"
                 />
               )}
@@ -771,21 +676,10 @@ export const ScannerHub: React.FC<ScannerHubProps> = ({
                         <polyline points="21 15 16 10 5 21"/>
                       </svg>
                     </div>
-                    <p className="text-sm font-bold text-white">Drop an image here or click to browse</p>
-                    <p className="text-xs text-slate-400">Generates a live JPEG-90 Error Level Analysis Heatmap + Software/AI header trace</p>
+                    <p className="text-sm font-bold text-white">Drop offer letter photo or seal image here or click to browse</p>
+                    <p className="text-xs text-slate-400">Supports .png, .jpg, .jpeg, .webp up to 10MB • Generates JPEG-90 ELA Heatmap + EXIF trace</p>
                   </>
                 )}
-
-                <div onClick={(e) => e.stopPropagation()} className="flex justify-center gap-2 pt-2">
-                  <span className="text-[10px] font-bold uppercase tracking-widest text-slate-500 self-center">Quick Demo:</span>
-                  <button
-                    type="button"
-                    onClick={handleGenerateSampleForensicImage}
-                    className="px-3 py-1.5 rounded-lg bg-[#080B12] border border-[#1558C9]/35 hover:border-[#D4FF24]/60 text-[11px] font-semibold text-slate-200 hover:text-[#D4FF24] transition"
-                  >
-                    Sample Tampered Offer Patch (Live ELA)
-                  </button>
-                </div>
               </div>
 
               <div className="flex flex-col sm:flex-row gap-3">
@@ -947,35 +841,10 @@ export const ScannerHub: React.FC<ScannerHubProps> = ({
                     type="text"
                     value={compGstin}
                     onChange={(e) => setCompGstin(e.target.value.toUpperCase())}
-                    placeholder="e.g. 33AAACZ1234A1Z5"
+                    placeholder="e.g. 33AAACZ2719B1ZS"
                     className="w-full bg-[#030407] border border-[#1558C9]/35 rounded-xl px-3.5 py-3 text-xs font-mono text-white placeholder-slate-500 uppercase focus:outline-none focus:border-[#D4FF24]"
                   />
                 </div>
-              </div>
-
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="text-[10px] font-bold uppercase tracking-widest text-slate-500">Quick Demo:</span>
-                <button
-                  type="button"
-                  onClick={() => handleVerifyCompany({ name: 'Microsoft India Private Limited', cin: 'U74140DL1995PTC067938', gstin: '' })}
-                  className="px-3 py-1.5 rounded-lg bg-[#030407] border border-[#1558C9]/35 hover:border-[#D4FF24]/60 text-[11px] font-semibold text-slate-200 hover:text-[#D4FF24] transition"
-                >
-                  Microsoft India + MCA CIN
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleVerifyCompany({ name: 'Zoho Corporation Private Limited', cin: '', gstin: '33AAACZ2719B1ZS' })}
-                  className="px-3 py-1.5 rounded-lg bg-[#030407] border border-[#1558C9]/35 hover:border-[#D4FF24]/60 text-[11px] font-semibold text-slate-200 hover:text-[#D4FF24] transition"
-                >
-                  Zoho Corp (MCA + GSTIN Format)
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleVerifyCompany({ name: 'Quick Money Solutions', cin: '', gstin: '99BADGSTIN1234X' })}
-                  className="px-3 py-1.5 rounded-lg bg-[#030407] border border-[#1558C9]/35 hover:border-rose-500/50 text-[11px] font-semibold text-slate-200 hover:text-rose-300 transition"
-                >
-                  Blacklisted Entity + Bad GSTIN
-                </button>
               </div>
 
               <div className="flex flex-col sm:flex-row gap-3">

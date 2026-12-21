@@ -495,7 +495,8 @@ export const scoreResume = async (
   input: File | string,
   targetRole: string = '',
   targetCompany: string = '',
-  jobDescription: string = ''
+  jobDescription: string = '',
+  ocrText: string = ''
 ): Promise<ResumeScoreResponse> => {
   if (typeof input === 'string') {
     const response = await api.post('/api/score-resume', {
@@ -516,6 +517,9 @@ export const scoreResume = async (
     }
     if (jobDescription) {
       formData.append('job_description', jobDescription);
+    }
+    if (ocrText && ocrText.trim()) {
+      formData.append('ocr_text', ocrText.trim());
     }
     const response = await api.post('/api/score-resume', formData, {
       headers: {

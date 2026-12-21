@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import Tesseract from 'tesseract.js';
 import { predictJob, fetchJobUrl, scoreResume, PredictionRequest, PredictionResponse, ResumeScoreResponse, describeApiError } from '../services/api';
 import { generateSecurityAuditPDF } from '../utils/pdfGenerator';
 import bgImage from '../assets/safe-hire-bg.png';
@@ -121,9 +122,25 @@ const VerificationForm: React.FC<VerificationFormProps> = ({ initialData, hideHe
 
     try {
       const jobPromise = predictJob(formData);
-      const resumePromise = resumeFile
-        ? scoreResume(resumeFile, formData.title, formData.description).catch(() => null)
-        : Promise.resolve(null);
+      const resumePromise = (async () => {
+        if (!resumeFile) return null;
+        let ocrText = '';
+        if (resumeFile.type.startsWith('image/') || /\.(png|jpe?g|webp|bmp)$/i.test(resumeFile.name)) {
+          try {
+            const { data } = await Tesseract.recognize(resumeFile, 'eng');
+            ocrText = data.text || '';
+          } catch {
+            ocrText = '';
+          }
+        }
+        return scoreResume(
+          resumeFile,
+          formData.title,
+          formData.company_name || '',
+          formData.description,
+          ocrText
+        ).catch(() => null);
+      })();
 
       const [response, resumeMatch] = await Promise.all([jobPromise, resumePromise]);
       setResult(response);
@@ -588,7 +605,7 @@ contracts with official registered corporate sources.
                 <label className="border border-dashed border-[#1558C9]/50 hover:border-[#D4FF24]/80 rounded-xl p-4 text-center cursor-pointer bg-[#030407]/70 hover:bg-[#1558C9]/15 transition flex flex-col sm:flex-row items-center justify-center gap-3 group">
                   <input
                     type="file"
-                    accept=".pdf,.docx,.doc,.txt"
+                    accept=".pdf,.docx,.doc,.txt,.png,.jpg,.jpeg,.webp"
                     onChange={(e) => {
                       if (e.target.files && e.target.files[0]) {
                         setResumeFile(e.target.files[0]);
@@ -605,7 +622,7 @@ contracts with official registered corporate sources.
                   </div>
                   <div className="text-left">
                     <p className="text-xs font-bold text-slate-200 group-hover:text-[#D4FF24] transition-colors">
-                      Attach your Resume (PDF, DOCX, or TXT)
+                      Attach your Resume (PDF, DOCX, Photo/Image, or TXT)
                     </p>
                     <p className="text-[11px] text-slate-400">
                       AI analyzes whether your skills &amp; experience fit this job alongside legitimacy verification

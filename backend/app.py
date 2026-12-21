@@ -3285,6 +3285,25 @@ def validate_gstin_checksum(gstin: str) -> bool:
     check_idx = (36 - (total % 36)) % 36
     return chars[check_idx] == g[14]
 
+def extract_text_from_docx_bytes(file_bytes: bytes) -> str:
+    """Extract paragraph text cleanly from a .docx OOXML archive without extra dependencies."""
+    try:
+        import zipfile
+        import xml.etree.ElementTree as ET
+        with zipfile.ZipFile(io.BytesIO(file_bytes)) as z:
+            if 'word/document.xml' in z.namelist():
+                xml_content = z.read('word/document.xml')
+                tree = ET.fromstring(xml_content)
+                paragraphs = []
+                for p in tree.iter('{http://schemas.openxmlformats.org/wordprocessingml/2006/main}p'):
+                    texts = [node.text for node in p.iter('{http://schemas.openxmlformats.org/wordprocessingml/2006/main}t') if node.text]
+                    if texts:
+                        paragraphs.append(''.join(texts))
+                return '\n'.join(paragraphs).strip()
+    except Exception as docx_err:
+        logger.warning(f"DOCX extraction fallback: {docx_err}")
+    return ""
+
 @app.route('/api/scan-offer-letter', methods=['POST'])
 def scan_offer_letter():
     """Scan uploaded offer letter PDF document, image (PNG, JPG, WEBP), or pasted text with forensic fallback"""
@@ -3352,6 +3371,9 @@ def scan_offer_letter():
                         meta_info['producer'] = f"{img.format} Raster Graphic"
                 except Exception as img_err:
                     logger.warning(f"Failed to inspect image with PIL: {img_err}")
+            elif lower_name.endswith(('.docx', '.doc')) or file_bytes[:4] == b'PK\x03\x04':
+                if not extracted_text:
+                    extracted_text = extract_text_from_docx_bytes(file_bytes) or file_bytes.decode('utf-8', errors='ignore').strip()
             else:
                 if not extracted_text:
                     try:
@@ -3732,20 +3754,8 @@ def score_resume():
                 if lower_name.endswith('.pdf') or file_bytes[:4] == b'%PDF':
                     extracted_text, _ = extract_text_and_meta_from_pdf(file_bytes)
                 elif lower_name.endswith(('.docx', '.doc')) or file_bytes[:4] == b'PK\x03\x04':
-                    try:
-                        import zipfile
-                        import xml.etree.ElementTree as ET
-                        with zipfile.ZipFile(io.BytesIO(file_bytes)) as z:
-                            xml_content = z.read('word/document.xml')
-                            tree = ET.fromstring(xml_content)
-                            paragraphs = []
-                            for p in tree.iter('{http://schemas.openxmlformats.org/wordprocessingml/2006/main}p'):
-                                texts = [node.text for node in p.iter('{http://schemas.openxmlformats.org/wordprocessingml/2006/main}t') if node.text]
-                                if texts:
-                                    paragraphs.append(''.join(texts))
-                            extracted_text = '\n'.join(paragraphs)
-                    except Exception as docx_err:
-                        logger.warning(f"DOCX extraction fallback: {docx_err}")
+                    extracted_text = extract_text_from_docx_bytes(file_bytes)
+                    if not extracted_text:
                         try:
                             extracted_text = file_bytes.decode('utf-8', errors='ignore').strip()
                         except Exception:

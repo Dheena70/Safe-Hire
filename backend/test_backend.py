@@ -566,7 +566,33 @@ bad_gst_res = client.post('/api/verify-company-credential', json={
     "gstin": "33AAACZ2719B1Z0"
 })
 assert bad_gst_res.status_code == 200 and bad_gst_res.json['binary_verdict'] == 'FAKE'
-print("  [PASS] Multi-Modal Forensics (UPI, ELA Heatmap, CIN & GSTIN) passed all assertions!")
+
+# 19.4 DOCX Offer Letter Extraction + Image OCR Resume Scoring
+import zipfile
+docx_buf = io.BytesIO()
+with zipfile.ZipFile(docx_buf, 'w') as zf:
+    zf.writestr('word/document.xml', '<?xml version="1.0" encoding="UTF-8"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body><w:p><w:r><w:t>STANVORN IT SOLUTIONS LLC</w:t></w:r></w:p><w:p><w:r><w:t>We are pleased to offer you the position of Python Developer with CTC Rs. 6,80,000 per annum. Contact: alex.hr@stanvornitsolutions.com</w:t></w:r></w:p></w:body></w:document>')
+docx_buf.seek(0)
+docx_offer_res = client.post(
+    '/api/scan-offer-letter',
+    data={'file': (docx_buf, 'offer_letter.docx', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document')},
+    content_type='multipart/form-data'
+)
+assert docx_offer_res.status_code == 200 and docx_offer_res.json['binary_verdict'] == 'REAL', f"DOCX offer failed: {docx_offer_res.data}"
+
+resume_img_buf = io.BytesIO()
+tamper_img.save(resume_img_buf, format='PNG')
+resume_img_buf.seek(0)
+resume_ocr_res = client.post(
+    '/api/score-resume',
+    data={
+        'file': (resume_img_buf, 'resume_photo.png', 'image/png'),
+        'ocr_text': 'Arjun Kumar | arjun.dev@gmail.com | Skills: Python, Flask, React, SQL, Docker, AWS | Experience: Built scalable microservices and automated unit tests reducing latency by 35%.'
+    },
+    content_type='multipart/form-data'
+)
+assert resume_ocr_res.status_code == 200 and resume_ocr_res.json['overall_score'] > 0, f"Image OCR resume failed: {resume_ocr_res.data}"
+print("  [PASS] Multi-Modal Forensics (UPI, ELA Heatmap, CIN & GSTIN, DOCX Offer, Image OCR Resume) passed all assertions!")
 
 print("\n" + "=" * 65)
 print("ALL 19 COMPREHENSIVE SECURITY & FEATURE TESTS PASSED! [100% OK]")
