@@ -18,6 +18,8 @@ interface ScannerHubProps {
   initialCompanyData?: { company_name?: string; cin?: string } | null;
   onOpenSafeCompanies?: () => void;
   onOpenScamBoard?: () => void;
+  isAuthenticated?: boolean;
+  onRequireAuth?: (reason?: string) => void;
 }
 
 type HubMode = 'job-verify' | 'offer' | 'company' | 'upi' | 'image' | 'resume';
@@ -25,6 +27,8 @@ type HubMode = 'job-verify' | 'offer' | 'company' | 'upi' | 'image' | 'resume';
 export const ScannerHub: React.FC<ScannerHubProps> = ({
   initialCompanyData = null,
   onOpenSafeCompanies,
+  isAuthenticated = true,
+  onRequireAuth,
 }) => {
   const [activeMode, setActiveMode] = useState<HubMode>('job-verify');
 
@@ -82,6 +86,10 @@ export const ScannerHub: React.FC<ScannerHubProps> = ({
 
   const handleScanUpi = async () => {
     setUpiError(null);
+    if (!isAuthenticated && onRequireAuth) {
+      onRequireAuth('Sign in to audit recruiter UPI receipts & 12-digit UTR codes.');
+      return;
+    }
     if (upiInputTab === 'upload' && !upiFile && !manualUtr && !manualIfsc && !manualUpiId) {
       setUpiError('Please upload a UPI receipt screenshot or enter UTR / IFSC / UPI ID details.');
       return;
@@ -151,6 +159,10 @@ export const ScannerHub: React.FC<ScannerHubProps> = ({
   };
 
   const handleScanForensicImage = async (fileOverride?: File) => {
+    if (!isAuthenticated && onRequireAuth) {
+      onRequireAuth('Sign in to run ELA pixel tampering & seal forensics.');
+      return;
+    }
     const targetFile = fileOverride || imgFile;
     if (!targetFile) {
       setImgError('Please upload an offer letter photo or seal image (.jpg, .png, .webp) to run ELA forensics.');
@@ -179,6 +191,10 @@ export const ScannerHub: React.FC<ScannerHubProps> = ({
 
   // --- Handlers: Company, CIN & GSTIN ---
   const handleVerifyCompany = async (override?: { name: string; cin: string; gstin: string }) => {
+    if (!isAuthenticated && onRequireAuth) {
+      onRequireAuth('Sign in to verify Company MCA, 21-digit CIN & GSTIN status.');
+      return;
+    }
     if (override) {
       setCompName(override.name);
       setCompCin(override.cin);
@@ -425,12 +441,23 @@ export const ScannerHub: React.FC<ScannerHubProps> = ({
 
       {/* Active Mode Workspace */}
       {activeMode === 'resume' ? (
-        <ResumeScorer onSwitchToOfferScan={() => setActiveMode('offer')} />
+        <ResumeScorer
+          isAuthenticated={isAuthenticated}
+          onRequireAuth={onRequireAuth}
+          onSwitchToOfferScan={() => setActiveMode('offer')}
+        />
       ) : activeMode === 'job-verify' ? (
-        <VerificationForm hideHero initialData={initialCompanyData} />
+        <VerificationForm
+          hideHero
+          initialData={initialCompanyData}
+          isAuthenticated={isAuthenticated}
+          onRequireAuth={onRequireAuth}
+        />
       ) : activeMode === 'offer' ? (
         <OfferLetterScanner
           hideTopBanner
+          isAuthenticated={isAuthenticated}
+          onRequireAuth={onRequireAuth}
           onSwitchToResume={() => setActiveMode('resume')}
         />
       ) : activeMode === 'upi' ? (

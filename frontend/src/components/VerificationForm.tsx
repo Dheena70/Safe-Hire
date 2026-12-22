@@ -7,9 +7,16 @@ import bgImage from '../assets/safe-hire-bg.png';
 interface VerificationFormProps {
   initialData?: { company_name?: string; cin?: string } | null;
   hideHero?: boolean;
+  isAuthenticated?: boolean;
+  onRequireAuth?: (reason?: string) => void;
 }
 
-const VerificationForm: React.FC<VerificationFormProps> = ({ initialData, hideHero = false }) => {
+const VerificationForm: React.FC<VerificationFormProps> = ({
+  initialData,
+  hideHero = false,
+  isAuthenticated = true,
+  onRequireAuth,
+}) => {
   const [formData, setFormData] = useState<PredictionRequest>({
     company_name: initialData?.company_name || '',
     title: '',
@@ -65,6 +72,10 @@ const VerificationForm: React.FC<VerificationFormProps> = ({ initialData, hideHe
       e.preventDefault();
       e.stopPropagation();
     }
+    if (!isAuthenticated && onRequireAuth) {
+      onRequireAuth('Sign in to auto-fetch and inspect job posting URLs.');
+      return;
+    }
     const raw = jobUrl.trim();
     if (!raw || fetchingUrl) return;
 
@@ -114,6 +125,10 @@ const VerificationForm: React.FC<VerificationFormProps> = ({ initialData, hideHe
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!isAuthenticated && onRequireAuth) {
+      onRequireAuth('Sign in to run AI Job & Company Legitimacy Verification.');
+      return;
+    }
     setLoading(true);
     setError(null);
     setResult(null);

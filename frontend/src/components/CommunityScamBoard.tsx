@@ -20,9 +20,15 @@ const SCAM_CATEGORIES = [
 
 interface CommunityScamBoardProps {
   onExploreSafe?: () => void;
+  isAuthenticated?: boolean;
+  onRequireAuth?: (reason?: string) => void;
 }
 
-export const CommunityScamBoard: React.FC<CommunityScamBoardProps> = ({ onExploreSafe }) => {
+export const CommunityScamBoard: React.FC<CommunityScamBoardProps> = ({
+  onExploreSafe,
+  isAuthenticated = true,
+  onRequireAuth,
+}) => {
   const [scams, setScams] = useState<ScamRecord[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [searchQuery, setSearchQuery] = useState<string>('');
@@ -64,10 +70,18 @@ export const CommunityScamBoard: React.FC<CommunityScamBoardProps> = ({ onExplor
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (!isAuthenticated && onRequireAuth) {
+      onRequireAuth('Sign in to search the Community Scam Registry.');
+      return;
+    }
     fetchScams(searchQuery, selectedCategory);
   };
 
   const handleVote = async (scamId: string) => {
+    if (!isAuthenticated && onRequireAuth) {
+      onRequireAuth('Sign in to upvote and confirm scam reports.');
+      return;
+    }
     if (votedIds.has(scamId)) return;
     try {
       const res = await voteScam(scamId);
@@ -161,7 +175,13 @@ export const CommunityScamBoard: React.FC<CommunityScamBoardProps> = ({ onExplor
             )}
 
             <button
-              onClick={() => setIsReportModalOpen(true)}
+              onClick={() => {
+                if (!isAuthenticated && onRequireAuth) {
+                  onRequireAuth('Sign in to report a fraudulent company or job scam.');
+                  return;
+                }
+                setIsReportModalOpen(true);
+              }}
               className="px-5 py-3 rounded-xl font-extrabold text-xs tracking-wide text-white bg-gradient-to-r from-rose-600 to-rose-500 hover:from-rose-500 hover:to-orange-500 shadow-lg shadow-rose-500/25 transition-all flex items-center gap-2"
             >
               <svg className="w-4 h-4 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -205,7 +225,13 @@ export const CommunityScamBoard: React.FC<CommunityScamBoardProps> = ({ onExplor
           {SCAM_CATEGORIES.map((cat) => (
             <button
               key={cat}
-              onClick={() => setSelectedCategory(cat)}
+              onClick={() => {
+                if (cat !== 'All' && !isAuthenticated && onRequireAuth) {
+                  onRequireAuth(`Sign in to filter "${cat}" scam reports.`);
+                  return;
+                }
+                setSelectedCategory(cat);
+              }}
               className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-all ${
                 selectedCategory === cat
                   ? 'bg-[#D4FF24] text-[#030407] font-bold shadow-sm'

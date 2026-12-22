@@ -4,9 +4,15 @@ import { scoreResume, ResumeScoreResponse, describeApiError } from '../services/
 
 interface Props {
   onSwitchToOfferScan?: () => void;
+  isAuthenticated?: boolean;
+  onRequireAuth?: (reason?: string) => void;
 }
 
-export const ResumeScorer: React.FC<Props> = ({ onSwitchToOfferScan }) => {
+export const ResumeScorer: React.FC<Props> = ({
+  onSwitchToOfferScan,
+  isAuthenticated = true,
+  onRequireAuth,
+}) => {
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [targetRole, setTargetRole] = useState<string>('');
   const [targetCompany, setTargetCompany] = useState<string>('');
@@ -98,6 +104,10 @@ export const ResumeScorer: React.FC<Props> = ({ onSwitchToOfferScan }) => {
 
   const handleScore = async () => {
     setError(null);
+    if (!isAuthenticated && onRequireAuth) {
+      onRequireAuth('Sign in to score your Resume & audit Aadhaar/PAN privacy leaks.');
+      return;
+    }
     if (!selectedFile) {
       setError('Please select or drag-and-drop a resume file (PDF, DOCX, Image/Photo, or TXT) to score.');
       return;

@@ -17,12 +17,14 @@ import shieldLogo from '../assets/safe-hire-shield.png';
 interface AuthFormProps {
   onAuthSuccess: (userData: AuthResponse) => void;
   onCancel?: () => void;
+  promptBanner?: string | null;
+  isModal?: boolean;
 }
 
 type AuthMode = 'login' | 'register' | 'forgot';
 type OtpStep = 'request_otp' | 'verify_otp';
 
-const AuthForm: React.FC<AuthFormProps> = ({ onAuthSuccess, onCancel }) => {
+const AuthForm: React.FC<AuthFormProps> = ({ onAuthSuccess, onCancel, promptBanner = null, isModal = false }) => {
   const [authMode, setAuthMode] = useState<AuthMode>('login');
   const [otpStep, setOtpStep] = useState<OtpStep>('request_otp');
   const [otpCountdown, setOtpCountdown] = useState<number>(120);
@@ -247,17 +249,21 @@ const AuthForm: React.FC<AuthFormProps> = ({ onAuthSuccess, onCancel }) => {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8 relative overflow-hidden bg-[#030407]">
-      {/* Background Graphic & Dark Overlay */}
-      <div 
-        className="fixed inset-0 bg-cover bg-center bg-no-repeat opacity-15 pointer-events-none"
-        style={{ backgroundImage: `url(${bgImage})` }}
-      />
-      <div className="fixed inset-0 bg-gradient-to-b from-[#030407]/80 via-[#030407]/95 to-[#030407] pointer-events-none" />
+    <div className={isModal ? "min-h-screen flex items-center justify-center py-8 px-4 sm:px-6 lg:px-8 relative" : "min-h-screen flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8 relative overflow-hidden bg-[#030407]"}>
+      {!isModal && (
+        <>
+          {/* Background Graphic & Dark Overlay */}
+          <div 
+            className="fixed inset-0 bg-cover bg-center bg-no-repeat opacity-15 pointer-events-none"
+            style={{ backgroundImage: `url(${bgImage})` }}
+          />
+          <div className="fixed inset-0 bg-gradient-to-b from-[#030407]/80 via-[#030407]/95 to-[#030407] pointer-events-none" />
 
-      {/* Electric Cobalt Blue Ambient Glow */}
-      <div className="absolute -top-32 -left-32 w-[28rem] h-[28rem] bg-[#1558C9]/25 rounded-full blur-[120px] pointer-events-none" />
-      <div className="absolute -bottom-32 -right-32 w-[28rem] h-[28rem] bg-[#1558C9]/20 rounded-full blur-[120px] pointer-events-none" />
+          {/* Electric Cobalt Blue Ambient Glow */}
+          <div className="absolute -top-32 -left-32 w-[28rem] h-[28rem] bg-[#1558C9]/25 rounded-full blur-[120px] pointer-events-none" />
+          <div className="absolute -bottom-32 -right-32 w-[28rem] h-[28rem] bg-[#1558C9]/20 rounded-full blur-[120px] pointer-events-none" />
+        </>
+      )}
 
       <div className="w-full max-w-md relative z-10">
         {onCancel && (
@@ -274,6 +280,14 @@ const AuthForm: React.FC<AuthFormProps> = ({ onAuthSuccess, onCancel }) => {
         )}
         {/* Main Obsidian Glass Card */}
         <div className="backdrop-blur-2xl bg-[#080B12]/95 border border-[#1558C9]/40 rounded-3xl p-8 sm:p-10 shadow-2xl shadow-[#1558C9]/20">
+          {promptBanner && (
+            <div className="mb-5 p-3 rounded-xl bg-[#D4FF24]/10 border border-[#D4FF24]/45 text-xs font-bold text-[#D4FF24] flex items-center gap-2">
+              <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+              </svg>
+              <span>{promptBanner}</span>
+            </div>
+          )}
           {/* Logo & Header */}
           <div className="text-center mb-8">
             <div className="inline-flex w-16 h-16 rounded-2xl bg-gradient-to-tr from-[#1558C9] via-[#2D72E8] to-[#D4FF24] p-0.5 shadow-xl shadow-[#1558C9]/30 mb-4 items-center justify-center">

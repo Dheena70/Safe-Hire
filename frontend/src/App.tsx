@@ -16,6 +16,7 @@ import shieldLogo from './assets/safe-hire-shield.png';
 function App() {
   const [user, setUser] = useState<AuthResponse | null>(null);
   const [showAuthModal, setShowAuthModal] = useState(false);
+  const [authPromptReason, setAuthPromptReason] = useState<string | null>(null);
   const [showAdmin, setShowAdmin] = useState(false);
   const [activeTab, setActiveTab] = useState<'verify' | 'offer-scan' | 'resume' | 'safe-companies' | 'scam-board'>('offer-scan');
   const [selectedSafeCompany, setSelectedSafeCompany] = useState<{ company_name: string; cin?: string } | null>(null);
@@ -30,7 +31,13 @@ function App() {
   const handleAuthSuccess = (userData: AuthResponse) => {
     setUser(userData);
     setShowAuthModal(false);
+    setAuthPromptReason(null);
     localStorage.setItem('token', userData.access_token);
+  };
+
+  const requireAuth = (reason?: string) => {
+    setAuthPromptReason(reason || 'Sign in to run verification checks, scans, and company searches.');
+    setShowAuthModal(true);
   };
 
   const handleLogout = () => {
@@ -94,22 +101,8 @@ function App() {
     );
   }
 
-  if (showAuthModal && !user) {
-    return (
-      <div className="min-h-screen bg-[#030407] text-slate-100 flex flex-col justify-between relative overflow-x-hidden">
-        <AuthForm onAuthSuccess={handleAuthSuccess} onCancel={() => setShowAuthModal(false)} />
-        <Footer
-          onOpenPrivacy={() => setIsPrivacyOpen(true)}
-          onOpenTerms={() => setIsTermsOpen(true)}
-        />
-        <CookieBanner />
-        <PrivacyPolicyModal isOpen={isPrivacyOpen} onClose={() => setIsPrivacyOpen(false)} />
-        <TermsModal isOpen={isTermsOpen} onClose={() => setIsTermsOpen(false)} />
-      </div>
-    );
-  }
-
   const isAdmin = Boolean(user && user.user.role === 'admin');
+  const isAuthenticated = Boolean(user);
 
   return (
     <div className="min-h-screen bg-[#030407] text-slate-100 relative overflow-x-hidden flex flex-col justify-between">
@@ -238,7 +231,10 @@ function App() {
                 ) : (
                   <button
                     type="button"
-                    onClick={() => setShowAuthModal(true)}
+                    onClick={() => {
+                      setAuthPromptReason(null);
+                      setShowAuthModal(true);
+                    }}
                     className="px-4 py-1.5 rounded-full bg-[#D4FF24] hover:bg-[#E0FF5C] text-[#030407] text-xs font-extrabold tracking-wide shadow-[0_0_16px_rgba(212,255,36,0.25)] transition whitespace-nowrap"
                   >
                     Sign In
@@ -311,6 +307,8 @@ function App() {
           ) : activeTab === 'resume' ? (
             <div className="max-w-4xl mx-auto">
               <ResumeScorer
+                isAuthenticated={isAuthenticated}
+                onRequireAuth={requireAuth}
                 onSwitchToOfferScan={() => {
                   setActiveTab('offer-scan');
                   window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -319,6 +317,8 @@ function App() {
             </div>
           ) : activeTab === 'safe-companies' ? (
             <SafeCompanyExplorer
+              isAuthenticated={isAuthenticated}
+              onRequireAuth={requireAuth}
               onSelectCompany={(compName, cin) => {
                 setSelectedSafeCompany({ company_name: compName, cin });
                 setActiveTab('offer-scan');
@@ -327,6 +327,8 @@ function App() {
             />
           ) : activeTab === 'scam-board' ? (
             <CommunityScamBoard
+              isAuthenticated={isAuthenticated}
+              onRequireAuth={requireAuth}
               onExploreSafe={() => {
                 setActiveTab('safe-companies');
                 window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -334,6 +336,8 @@ function App() {
             />
           ) : (
             <ScannerHub
+              isAuthenticated={isAuthenticated}
+              onRequireAuth={requireAuth}
               initialCompanyData={selectedSafeCompany}
               onOpenSafeCompanies={() => {
                 setActiveTab('safe-companies');
@@ -363,6 +367,21 @@ function App() {
           window.scrollTo({ top: 0, behavior: 'smooth' });
         }}
       />
+
+      {/* Non-destructive Sign In Overlay Modal (preserves active inputs/uploads) */}
+      {showAuthModal && !user && (
+        <div className="fixed inset-0 z-50 overflow-y-auto bg-[#030407]/85 backdrop-blur-md">
+          <AuthForm
+            isModal
+            promptBanner={authPromptReason}
+            onAuthSuccess={handleAuthSuccess}
+            onCancel={() => {
+              setShowAuthModal(false);
+              setAuthPromptReason(null);
+            }}
+          />
+        </div>
+      )}
 
       {/* Global Modals & Banner */}
       <CookieBanner />

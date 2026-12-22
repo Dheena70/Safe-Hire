@@ -3,6 +3,8 @@ import { SafeCompany, searchSafeCompanies, getCompanyStats } from '../services/a
 
 interface SafeCompanyExplorerProps {
   onSelectCompany?: (companyName: string, cin?: string) => void;
+  isAuthenticated?: boolean;
+  onRequireAuth?: (reason?: string) => void;
 }
 
 const SOUTH_STATES = [
@@ -21,7 +23,11 @@ const POPULAR_SAFE_PICKS = [
   'Freshworks', 'Hyundai Motor', 'TVS Motor', 'Apollo Hospitals', 'Flipkart', 'Swiggy'
 ];
 
-export const SafeCompanyExplorer: React.FC<SafeCompanyExplorerProps> = ({ onSelectCompany }) => {
+export const SafeCompanyExplorer: React.FC<SafeCompanyExplorerProps> = ({
+  onSelectCompany,
+  isAuthenticated = true,
+  onRequireAuth,
+}) => {
   const [query, setQuery] = useState('');
   const [selectedState, setSelectedState] = useState('All');
   const [selectedStatus, setSelectedStatus] = useState('Active');
@@ -76,12 +82,17 @@ export const SafeCompanyExplorer: React.FC<SafeCompanyExplorerProps> = ({ onSele
   );
 
   useEffect(() => {
+    if (!isAuthenticated) {
+      setCompanies([]);
+      setTotalMatches(0);
+      return;
+    }
     const delayDebounceFn = setTimeout(() => {
       performSearch(query, selectedState, selectedStatus);
     }, 300);
 
     return () => clearTimeout(delayDebounceFn);
-  }, [query, selectedState, selectedStatus, performSearch]);
+  }, [query, selectedState, selectedStatus, performSearch, isAuthenticated]);
 
   const handleCopyCin = (cin: string) => {
     navigator.clipboard.writeText(cin);
@@ -161,7 +172,13 @@ export const SafeCompanyExplorer: React.FC<SafeCompanyExplorerProps> = ({ onSele
           {Object.entries(stats.breakdown).map(([stName, count]) => (
             <div
               key={stName}
-              onClick={() => setSelectedState(stName)}
+              onClick={() => {
+                if (!isAuthenticated && onRequireAuth) {
+                  onRequireAuth('Sign in to filter the 7,99,439+ Verified MCA Companies directory.');
+                  return;
+                }
+                setSelectedState(stName);
+              }}
               className={`p-2.5 rounded-xl border cursor-pointer transition flex flex-col justify-between ${
                 selectedState === stName
                   ? 'bg-[#D4FF24] border-[#D4FF24] text-[#030407] shadow-[0_0_20px_rgba(212,255,36,0.2)]'
@@ -191,7 +208,19 @@ export const SafeCompanyExplorer: React.FC<SafeCompanyExplorerProps> = ({ onSele
             <input
               type="text"
               value={query}
-              onChange={(e) => setQuery(e.target.value)}
+              onChange={(e) => {
+                if (!isAuthenticated && onRequireAuth) {
+                  onRequireAuth('Sign in to search 7,99,439+ Verified MCA Companies.');
+                  return;
+                }
+                setQuery(e.target.value);
+              }}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' && !isAuthenticated && onRequireAuth) {
+                  e.preventDefault();
+                  onRequireAuth('Sign in to search 7,99,439+ Verified MCA Companies.');
+                }
+              }}
               placeholder="Search by Company Name (e.g. Zoho, Infosys) or 21-digit CIN..."
               className="w-full pl-10 pr-10 py-3 bg-[#030407] border border-[#1558C9]/35 rounded-xl text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-[#D4FF24] focus:ring-2 focus:ring-[#D4FF24]/20 transition"
             />
@@ -211,7 +240,13 @@ export const SafeCompanyExplorer: React.FC<SafeCompanyExplorerProps> = ({ onSele
           {/* State Dropdown */}
           <select
             value={selectedState}
-            onChange={(e) => setSelectedState(e.target.value)}
+            onChange={(e) => {
+              if (!isAuthenticated && onRequireAuth) {
+                onRequireAuth('Sign in to filter companies by Indian state.');
+                return;
+              }
+              setSelectedState(e.target.value);
+            }}
             className="px-4 py-3 bg-[#030407] border border-[#1558C9]/35 rounded-xl text-sm text-slate-200 focus:outline-none focus:border-[#D4FF24] transition"
           >
             {SOUTH_STATES.map((st) => (
@@ -224,7 +259,13 @@ export const SafeCompanyExplorer: React.FC<SafeCompanyExplorerProps> = ({ onSele
           {/* Status Filter */}
           <select
             value={selectedStatus}
-            onChange={(e) => setSelectedStatus(e.target.value)}
+            onChange={(e) => {
+              if (!isAuthenticated && onRequireAuth) {
+                onRequireAuth('Sign in to filter companies by registration status.');
+                return;
+              }
+              setSelectedStatus(e.target.value);
+            }}
             className="px-4 py-3 bg-[#030407] border border-[#1558C9]/35 rounded-xl text-sm text-slate-200 focus:outline-none focus:border-[#D4FF24] transition"
           >
             <option value="Active" className="bg-[#080B12]">Active Companies Only</option>
@@ -243,7 +284,13 @@ export const SafeCompanyExplorer: React.FC<SafeCompanyExplorerProps> = ({ onSele
           {POPULAR_SAFE_PICKS.map((pick) => (
             <button
               key={pick}
-              onClick={() => setQuery(pick)}
+              onClick={() => {
+                if (!isAuthenticated && onRequireAuth) {
+                  onRequireAuth(`Sign in to search "${pick}" across 7,99,439+ Verified MCA records.`);
+                  return;
+                }
+                setQuery(pick);
+              }}
               className="px-2.5 py-1 bg-[#030407] hover:bg-[#1558C9]/20 border border-[#1558C9]/30 hover:border-[#D4FF24]/50 rounded-lg text-slate-300 hover:text-[#D4FF24] transition"
             >
               {pick}
@@ -256,7 +303,29 @@ export const SafeCompanyExplorer: React.FC<SafeCompanyExplorerProps> = ({ onSele
       <div className="space-y-4">
         <div className="flex items-center justify-between text-xs text-slate-400 px-1">
           <div>
-            {loading ? (
+            {!isAuthenticated ? (
+          <div className="py-14 text-center bg-[#080B12]/80 border border-[#1558C9]/40 rounded-3xl p-8 space-y-4">
+            <div className="w-12 h-12 mx-auto rounded-2xl bg-[#D4FF24]/15 border border-[#D4FF24]/40 flex items-center justify-center text-[#D4FF24]">
+              <svg className="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+                <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+              </svg>
+            </div>
+            <h3 className="text-lg font-extrabold text-white">Sign In Required to Search 7,99,439+ MCA Records</h3>
+            <p className="text-xs text-slate-400 max-w-md mx-auto leading-relaxed">
+              Searching live corporate records, CIN lookups, and state directories requires a free student/jobseeker SafeHire account.
+            </p>
+            {onRequireAuth && (
+              <button
+                type="button"
+                onClick={() => onRequireAuth('Sign in to search 7,99,439+ Verified MCA Companies.')}
+                className="px-6 py-2.5 rounded-xl bg-[#D4FF24] hover:bg-[#E0FF5C] text-[#030407] text-xs font-extrabold tracking-wide shadow-[0_0_20px_rgba(212,255,36,0.2)] transition"
+              >
+                Sign In to Search Companies
+              </button>
+            )}
+          </div>
+        ) : loading ? (
               <span>Searching official records...</span>
             ) : query ? (
               <span>
@@ -273,7 +342,29 @@ export const SafeCompanyExplorer: React.FC<SafeCompanyExplorerProps> = ({ onSele
           )}
         </div>
 
-        {loading ? (
+        {!isAuthenticated ? (
+          <div className="py-14 text-center bg-[#080B12]/80 border border-[#1558C9]/40 rounded-3xl p-8 space-y-4">
+            <div className="w-12 h-12 mx-auto rounded-2xl bg-[#D4FF24]/15 border border-[#D4FF24]/40 flex items-center justify-center text-[#D4FF24]">
+              <svg className="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+                <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+              </svg>
+            </div>
+            <h3 className="text-lg font-extrabold text-white">Sign In Required to Search 7,99,439+ MCA Records</h3>
+            <p className="text-xs text-slate-400 max-w-md mx-auto leading-relaxed">
+              Searching live corporate records, CIN lookups, and state directories requires a free student/jobseeker SafeHire account.
+            </p>
+            {onRequireAuth && (
+              <button
+                type="button"
+                onClick={() => onRequireAuth('Sign in to search 7,99,439+ Verified MCA Companies.')}
+                className="px-6 py-2.5 rounded-xl bg-[#D4FF24] hover:bg-[#E0FF5C] text-[#030407] text-xs font-extrabold tracking-wide shadow-[0_0_20px_rgba(212,255,36,0.2)] transition"
+              >
+                Sign In to Search Companies
+              </button>
+            )}
+          </div>
+        ) : loading ? (
           <div className="py-16 text-center space-y-3">
             <div className="w-10 h-10 border-4 border-[#1558C9]/30 border-t-[#D4FF24] rounded-full animate-spin mx-auto"></div>
             <p className="text-sm text-slate-400">Scanning 8 Lakh MCA South Indian company records...</p>

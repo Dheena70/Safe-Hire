@@ -8,12 +8,16 @@ interface Props {
   initialDocumentType?: 'offer-letter' | 'resume-score';
   onSwitchToResume?: () => void;
   hideTopBanner?: boolean;
+  isAuthenticated?: boolean;
+  onRequireAuth?: (reason?: string) => void;
 }
 
 export const OfferLetterScanner: React.FC<Props> = ({
   initialDocumentType = 'offer-letter',
   onSwitchToResume,
   hideTopBanner = false,
+  isAuthenticated = true,
+  onRequireAuth,
 }) => {
   const [docType, setDocType] = useState<'offer-letter' | 'resume-score'>(initialDocumentType);
   const [activeMode, setActiveMode] = useState<'upload' | 'paste'>('upload');
@@ -122,6 +126,10 @@ export const OfferLetterScanner: React.FC<Props> = ({
 
   const handleScan = async () => {
     setError(null);
+    if (!isAuthenticated && onRequireAuth) {
+      onRequireAuth('Sign in to scan Offer Letters with AI Forensics.');
+      return;
+    }
     if (activeMode === 'upload' && !selectedFile) {
       setError('Please select or drag-and-drop an offer letter (PDF, photo/image, or text) to scan.');
       return;
