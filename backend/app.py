@@ -1123,6 +1123,7 @@ def track_activity_endpoint():
 
 @app.route('/predict', methods=['POST'])
 @app.route('/api/predict', methods=['POST'])
+@jwt_required()
 def predict():
     """Analyze company or job posting legitimacy with rate limiting & server validation"""
     rate_err = apply_rate_limit(max_requests=30, window_seconds=60)
@@ -3493,6 +3494,7 @@ def extract_text_from_docx_bytes(file_bytes: bytes) -> str:
     return ""
 
 @app.route('/api/scan-offer-letter', methods=['POST'])
+@jwt_required()
 def scan_offer_letter():
     """Scan uploaded offer letter PDF document, image (PNG, JPG, WEBP), or pasted text with forensic fallback"""
     rate_err = apply_rate_limit(max_requests=25, window_seconds=60)
@@ -3712,6 +3714,7 @@ def scan_offer_letter():
         return jsonify({"error": "An error occurred during document forensic scanning."}), 500
 
 @app.route('/api/scan-upi-receipt', methods=['POST'])
+@jwt_required()
 def scan_upi_receipt():
     """Audit UPI / Payment receipt screenshots or text for UTR integrity, IFSC bank mapping, and spoof indicators."""
     rate_err = apply_rate_limit(max_requests=25, window_seconds=60)
@@ -3773,6 +3776,7 @@ def scan_upi_receipt():
         return jsonify({"error": "An error occurred while auditing the UPI payment receipt."}), 500
 
 @app.route('/api/scan-image-forensics', methods=['POST'])
+@jwt_required()
 def scan_image_forensics():
     """Run Error Level Analysis (ELA) heatmap & metadata tamper detection on uploaded images."""
     rate_err = apply_rate_limit(max_requests=25, window_seconds=60)
@@ -3806,6 +3810,7 @@ def scan_image_forensics():
         return jsonify({"error": "Could not inspect image file. Ensure it is a valid PNG, JPG, or WEBP image."}), 400
 
 @app.route('/api/verify-company-credential', methods=['POST'])
+@jwt_required()
 def verify_company_credential():
     """Verify company via MCA South India Registry, 21-char CIN decoder, and 15-char GSTIN Mod-36 checksum."""
     rate_err = apply_rate_limit(max_requests=30, window_seconds=60)
@@ -3930,6 +3935,7 @@ def verify_company_credential():
         return jsonify({"error": "Failed to verify corporate credentials."}), 500
 
 @app.route('/api/score-resume', methods=['POST'])
+@jwt_required()
 def score_resume():
     """Score candidate resume for ATS compatibility, keyword density, and privacy protection"""
     rate_err = apply_rate_limit(max_requests=25, window_seconds=60)
@@ -4241,6 +4247,7 @@ def parse_job_url_by_platform(target_url: str) -> dict:
     }
 
 @app.route('/api/fetch-job-url', methods=['POST'])
+@jwt_required()
 def fetch_job_url():
     """Auto-extract Job Title, Company Name, and Description from 15+ Job Portals with Resilient Fallback"""
     rate_err = apply_rate_limit(max_requests=30, window_seconds=60)
@@ -4451,6 +4458,7 @@ def get_scams():
         return jsonify({"error": "Failed to retrieve scams feed."}), 500
 
 @app.route('/api/scams/report', methods=['POST'])
+@jwt_required()
 def report_scam():
     """Submit a new recruitment fraud / scam incident to the community alert board"""
     rate_err = apply_rate_limit(max_requests=5, window_seconds=60)
@@ -4502,6 +4510,7 @@ def report_scam():
         return jsonify({"error": "Failed to submit scam report."}), 500
 
 @app.route('/api/scams/<scam_id>/vote', methods=['POST'])
+@jwt_required()
 def vote_scam(scam_id):
     """Upvote / confirm a reported scam to increase visibility and warn more job seekers"""
     rate_err = apply_rate_limit(max_requests=20, window_seconds=60)
@@ -4534,6 +4543,7 @@ def vote_scam(scam_id):
 # ============================================================================
 
 @app.route('/api/companies/search', methods=['GET'])
+@jwt_required()
 def search_companies():
     """Search verified MCA South Indian companies (TN, KA, TG, KL, AP) by name or CIN"""
     rate_err = apply_rate_limit(max_requests=60, window_seconds=60)

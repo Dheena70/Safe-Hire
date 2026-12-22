@@ -113,12 +113,21 @@ export const OfferLetterScanner: React.FC<Props> = ({
   const handleDrop = (e: React.DragEvent) => {
     e.preventDefault();
     setIsDragging(false);
+    if (!isAuthenticated && onRequireAuth) {
+      onRequireAuth('Sign in to upload & scan Offer Letters with AI Forensics.');
+      return;
+    }
     if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
       onSelectFile(e.dataTransfer.files[0]);
     }
   };
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (!isAuthenticated && onRequireAuth) {
+      e.target.value = '';
+      onRequireAuth('Sign in to upload & scan Offer Letters with AI Forensics.');
+      return;
+    }
     if (e.target.files && e.target.files.length > 0) {
       onSelectFile(e.target.files[0]);
     }
@@ -491,7 +500,13 @@ or pay deposits for job offers.
                 onDragOver={handleDragOver}
                 onDragLeave={handleDragLeave}
                 onDrop={handleDrop}
-                onClick={() => fileInputRef.current?.click()}
+                onClick={() => {
+                  if (!isAuthenticated && onRequireAuth) {
+                    onRequireAuth('Sign in to upload & scan Offer Letters with AI Forensics.');
+                    return;
+                  }
+                  fileInputRef.current?.click();
+                }}
                 className={`border-2 border-dashed rounded-2xl p-6 sm:p-10 text-center cursor-pointer transition-all duration-300 flex flex-col items-center justify-center gap-4 ${
                   isDragging
                     ? 'border-[#D4FF24] bg-[#D4FF24]/5 scale-[0.99]'

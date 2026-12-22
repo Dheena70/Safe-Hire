@@ -91,12 +91,21 @@ export const ResumeScorer: React.FC<Props> = ({
   const handleDrop = (e: React.DragEvent) => {
     e.preventDefault();
     setIsDragging(false);
+    if (!isAuthenticated && onRequireAuth) {
+      onRequireAuth('Sign in to upload & score your Resume.');
+      return;
+    }
     if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
       validateAndSelectResume(e.dataTransfer.files[0]);
     }
   };
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (!isAuthenticated && onRequireAuth) {
+      e.target.value = '';
+      onRequireAuth('Sign in to upload & score your Resume.');
+      return;
+    }
     if (e.target.files && e.target.files.length > 0) {
       validateAndSelectResume(e.target.files[0]);
     }
@@ -314,7 +323,13 @@ export const ResumeScorer: React.FC<Props> = ({
                 onDragOver={handleDragOver}
                 onDragLeave={handleDragLeave}
                 onDrop={handleDrop}
-                onClick={() => fileInputRef.current?.click()}
+                onClick={() => {
+                  if (!isAuthenticated && onRequireAuth) {
+                    onRequireAuth('Sign in to upload & score your Resume.');
+                    return;
+                  }
+                  fileInputRef.current?.click();
+                }}
                 className={`border-2 border-dashed rounded-2xl p-8 sm:p-12 text-center cursor-pointer transition-all duration-300 flex flex-col items-center justify-center gap-4 ${
                   isDragging
                     ? 'border-[#D4FF24] bg-[#D4FF24]/5 scale-[0.99]'

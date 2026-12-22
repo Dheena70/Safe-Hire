@@ -43,6 +43,36 @@ assert res.status_code == 200
 assert 'visitor_count' in res.json
 print(f"  [PASS] Visitor counter returned: {res.json['visitor_count']}")
 
+# 3b. Unauthenticated 401 Gate Verification (Defense-in-Depth Auth Lock)
+print("\n[Test 3b] Verifying unauthenticated requests are blocked (401 Unauthorized)...")
+for method, endpoint, payload in [
+    ('POST', '/predict', {"company_name": "Microsoft", "title": "SDE", "description": "Software dev"}),
+    ('POST', '/api/scan-offer-letter', {"text": "Sample offer text"}),
+    ('POST', '/api/score-resume', {"text": "Sample resume"}),
+    ('POST', '/api/verify-company-credential', {"company_name": "TCS"}),
+    ('POST', '/api/scan-upi-receipt', {"text": "UTR 123456789012"}),
+    ('POST', '/api/scan-image-forensics', {}),
+    ('POST', '/api/fetch-job-url', {"url": "https://example.com"}),
+    ('POST', '/api/scams/report', {"company_name": "Test", "description": "Fee fraud description"}),
+    ('POST', '/api/scams/scam-1/vote', {}),
+    ('GET', '/api/companies/search?q=Zoho', None),
+]:
+    unauth_res = client.post(endpoint, json=payload) if method == 'POST' else client.get(endpoint)
+    assert unauth_res.status_code == 401, f"Expected 401 on {method} {endpoint}, got {unauth_res.status_code}"
+print("  [PASS] All 10 sensitive verification, scanner, search, and report endpoints strictly returned 401 without JWT.")
+
+# Authenticate shared suite user token for protected feature tests
+suite_user_email = f"suite_user_{os.getpid()}@example.com"
+client.post('/auth/register', json={
+    "name": "Suite Authenticated User",
+    "email": suite_user_email,
+    "password": "SuiteStrongPassword123!"
+})
+suite_login = client.post('/auth/login', json={"email": suite_user_email, "password": "SuiteStrongPassword123!"})
+assert suite_login.status_code == 200, f"Suite login failed: {suite_login.data}"
+auth_headers = {"Authorization": f"Bearer {suite_login.json['access_token']}"}
+limiter.requests.clear()
+
 # 4. Predict: Legitimate Company with MCA CIN
 print("\n[Test 4] Testing POST /predict (Real Company with MCA CIN)...")
 real_cin_payload = {
@@ -53,7 +83,7 @@ real_cin_payload = {
     "website": "https://www.microsoft.com",
     "cin": "U74140DL1995PTC067938"
 }
-res = client.post('/predict', json=real_cin_payload)
+res = client.post('/predict', json=real_cin_payload, headers=auth_headers)
 assert res.status_code == 200, f"Status: {res.status_code}, Body: {res.data}"
 pred_cin = res.json
 print(f"  Result: {pred_cin['prediction']}, Confidence: {pred_cin['probability']*100:.1f}%, Risk: {pred_cin['risk_level']}, CIN: {pred_cin.get('cin_verified')}")
@@ -69,7 +99,7 @@ no_email_payload = {
     "title": "Cloud Infrastructure Associate",
     "description": "TCS is hiring Cloud Infrastructure Engineers. Responsibilities involve configuring secure enterprise networks, monitoring Kubernetes deployments, and collaborating on global client projects. Bachelor degree in Engineering required."
 }
-res = client.post('/predict', json=no_email_payload)
+res = client.post('/predict', json=no_email_payload, headers=auth_headers)
 assert res.status_code == 200
 pred_no_email = res.json
 assert pred_no_email['prediction'] == 'REAL'
@@ -83,7 +113,7 @@ scam_payload = {
     "description": "Urgent requirement! Earn 5000 per day from home with zero experience. Simple copy-paste and form filling work. Immediate hiring with no interview required. Weekly guaranteed payment directly to bank account.",
     "email": "quickmoneysolutions@gmail.com"
 }
-res = client.post('/predict', json=scam_payload)
+res = client.post('/predict', json=scam_payload, headers=auth_headers)
 assert res.status_code == 200
 pred_scam = res.json
 assert pred_scam['prediction'] == 'FAKE'
@@ -92,7 +122,7 @@ print(f"  [PASS] Scam classified as FAKE with High risk ({pred_scam['scam_status
 
 # 7. Input Validation Security (Missing/Invalid payloads)
 print("\n[Test 7] Testing Input Validation & Sanitization...")
-res = client.post('/predict', json={"company_name": ""})
+res = client.post('/predict', json={"company_name": ""}, headers=auth_headers)
 assert res.status_code == 400
 assert "Company Name is required" in res.json.get('error', '')
 
@@ -101,7 +131,7 @@ res = client.post('/predict', json={
     "title": "Engineer",
     "description": "Short",
     "email": "invalid-email-format"
-})
+}, headers=auth_headers)
 assert res.status_code == 400
 assert "email format is invalid" in res.json.get('error', '')
 print("  [PASS] Server-side validation rejected malformed payloads.")
@@ -270,7 +300,7 @@ CONDITIONS & MANDATORY REQUIREMENTS:
 
 Contact: careers.apextech@gmail.com | Phone: +91 98451 00000
 """
-res = client.post('/api/scan-offer-letter', json={"text": fake_offer_text})
+res = client.post('/api/scan-offer-letter', json={"text": fake_offer_text}, headers=auth_headers)
 assert res.status_code == 200, f"Status {res.status_code}: {res.data}"
 scan_data = res.json
 print(f"  Verdict: {scan_data['verdict']}, Legitimacy Score: {scan_data['legitimacy_score']}%, Red Flags: {len(scan_data['red_flags'])}")
@@ -292,7 +322,8 @@ img_res = client.post(
         'file': (img_byte_arr, 'offer_letter_photo.png', 'image/png'),
         'ocr_text': fake_offer_text
     },
-    content_type='multipart/form-data'
+    content_type='multipart/form-data',
+    headers=auth_headers
 )
 assert img_res.status_code == 200, f"Status {img_res.status_code}: {img_res.data}"
 img_scan = img_res.json
@@ -310,7 +341,8 @@ img_raw_res = client.post(
     data={
         'file': (img_byte_arr_2, 'scanned_photo.png', 'image/png')
     },
-    content_type='multipart/form-data'
+    content_type='multipart/form-data',
+    headers=auth_headers
 )
 assert img_raw_res.status_code == 200
 img_raw_scan = img_raw_res.json
@@ -323,12 +355,12 @@ print("  [PASS] Offer Letter Scanner accurately flagged upfront fee demand, webm
 print("\n[Test 13] Testing POST /api/fetch-job-url SSRF Hardening...")
 limiter.requests.clear()
 # Test SSRF attack attempt on localhost
-ssrf_res = client.post('/api/fetch-job-url', json={"url": "http://127.0.0.1:5050/admin/analytics"})
+ssrf_res = client.post('/api/fetch-job-url', json={"url": "http://127.0.0.1:5050/admin/analytics"}, headers=auth_headers)
 assert ssrf_res.status_code == 400
 assert "restricted" in ssrf_res.json.get('error', '').lower() or "security" in ssrf_res.json.get('error', '').lower()
 
 # Test SSRF attack attempt on AWS/GCP cloud metadata
-meta_res = client.post('/api/fetch-job-url', json={"url": "http://169.254.169.254/latest/meta-data/"})
+meta_res = client.post('/api/fetch-job-url', json={"url": "http://169.254.169.254/latest/meta-data/"}, headers=auth_headers)
 assert meta_res.status_code == 400
 print("  [PASS] SSRF protection blocked localhost and cloud metadata traversal attempts.")
 
@@ -354,14 +386,14 @@ new_scam_payload = {
     "demanded_amount": "₹5,000",
     "reported_by": "Security Tester"
 }
-report_res = client.post('/api/scams/report', json=new_scam_payload)
+report_res = client.post('/api/scams/report', json=new_scam_payload, headers=auth_headers)
 assert report_res.status_code == 200, f"Report failed: {report_res.data}"
 created_scam = report_res.json['scam']
 scam_id = created_scam['id']
 initial_votes = created_scam['votes']
 
 # Vote on the created scam
-vote_res = client.post(f'/api/scams/{scam_id}/vote')
+vote_res = client.post(f'/api/scams/{scam_id}/vote', headers=auth_headers)
 assert vote_res.status_code == 200, f"Vote failed: {vote_res.data}"
 assert vote_res.json['votes'] == initial_votes + 1
 print(f"  [PASS] Created scam alert ({scam_id}) and upvoted to {vote_res.json['votes']} votes.")
@@ -383,7 +415,7 @@ assert 'Karnataka' in stats_data['state_breakdown']
 print(f"  [PASS] Retrieved registry stats: {stats_data['total_verified_companies']:,} verified entities across South India.")
 
 # Search for Zoho in Tamil Nadu
-search_res = client.get('/api/companies/search?q=Zoho&state=Tamil%20Nadu')
+search_res = client.get('/api/companies/search?q=Zoho&state=Tamil%20Nadu', headers=auth_headers)
 assert search_res.status_code == 200
 search_data = search_res.json
 assert search_data['total_matches'] >= 1
@@ -454,7 +486,7 @@ The Company does not charge any fee from candidates at any stage of recruitment.
 ANNEXURE A - Return of Company Property: Upon resignation or termination, you must return all Company property. Failure to do so may result in salary deductions, legal action or law enforcement reporting.
 For queries, contact Official HR Desk: alex.hr@stanvornitsolutions.com
 """
-r_complex = client.post('/api/scan-offer-letter', json={"text": genuine_complex_offer})
+r_complex = client.post('/api/scan-offer-letter', json={"text": genuine_complex_offer}, headers=auth_headers)
 assert r_complex.status_code == 200
 d_complex = r_complex.json
 assert d_complex['binary_verdict'] == 'REAL', f"False positive on genuine complex offer! Got {d_complex['verdict']}, flags: {d_complex['red_flags']}"
@@ -470,7 +502,7 @@ Dear Candidate, we offer you the position of Software Engineer Intern at Acme Cl
 Monthly Stipend: Rs. 12,500 per month (Annual equivalent Rs. 1,50,000).
 Contact HR: campus@acmecloud.io
 """
-r_intern = client.post('/api/scan-offer-letter', json={"text": intern_offer})
+r_intern = client.post('/api/scan-offer-letter', json={"text": intern_offer}, headers=auth_headers)
 assert r_intern.status_code == 200 and r_intern.json['binary_verdict'] == 'REAL', f"Intern false positive: {r_intern.json}"
 
 # 18.3 MNC Lookalike Domain Offer (no upfront fee word, but fake hr@tcs-careers-india.com domain)
@@ -480,7 +512,7 @@ OFFER OF APPOINTMENT
 We offer you the position of Systems Engineer at TCS with CTC Rs. 7,00,000 per annum.
 Confirm acceptance to HR: hr@tcs-careers-india.com
 """
-r_look = client.post('/api/scan-offer-letter', json={"text": lookalike_offer})
+r_look = client.post('/api/scan-offer-letter', json={"text": lookalike_offer}, headers=auth_headers)
 assert r_look.status_code == 200 and r_look.json['binary_verdict'] == 'FAKE', f"Lookalike domain missed! {r_look.json}"
 assert r_look.json['verdict'] == 'HIGH_RISK_FRAUD'
 
@@ -492,7 +524,7 @@ Role: Back Office Executive | CTC: Rs. 4,80,000 per annum.
 Kindly remit Rs. 2,500 caution money for portal activation and join Telegram group @hr_verify_desk immediately.
 Contact: verify@careers-fast.xyz
 """
-r_evasion = client.post('/api/scan-offer-letter', json={"text": evasion_offer})
+r_evasion = client.post('/api/scan-offer-letter', json={"text": evasion_offer}, headers=auth_headers)
 assert r_evasion.status_code == 200 and r_evasion.json['binary_verdict'] == 'FAKE', f"Caution money / Telegram scam missed! {r_evasion.json}"
 
 # 18.5 Predatory Sub-Minimum Full-Time Salary (0.6 LPA without corporate email)
@@ -501,7 +533,7 @@ UNKNOWN VENTURES
 Position: Full Stack Developer
 Annual Salary: Rs. 60,000 per annum.
 """
-r_pred = client.post('/api/scan-offer-letter', json={"text": predatory_offer})
+r_pred = client.post('/api/scan-offer-letter', json={"text": predatory_offer}, headers=auth_headers)
 assert r_pred.status_code == 200 and r_pred.json['binary_verdict'] == 'FAKE', f"Predatory full-time salary missed! {r_pred.json}"
 
 # 18.6 Genuine Remote Startup Posting on /predict ("urgent" + "work from home" with corporate email & technical stack)
@@ -512,7 +544,7 @@ startup_pred = client.post('/predict', json={
     "description": "Urgent immediate hiring for our work from home engineering team. Responsibilities include backend API development using Python, Flask, SQL databases, cloud infrastructure, automated testing, agile collaboration, and microservices architecture. Bachelor degree required.",
     "email": "talent@kestrelanalytics.io",
     "website": "https://kestrelanalytics.io"
-})
+}, headers=auth_headers)
 assert startup_pred.status_code == 200
 assert startup_pred.json['prediction'] == 'REAL', f"Startup WFH false positive: {startup_pred.json}"
 
@@ -523,7 +555,7 @@ lookalike_pred = client.post('/predict', json={
     "description": "Hiring software developers for cloud computing and backend microservices engineering.",
     "email": "hr@infosys-recruitment.xyz",
     "website": "https://infosys-recruitment.xyz"
-})
+}, headers=auth_headers)
 assert lookalike_pred.status_code == 200
 assert lookalike_pred.json['prediction'] == 'FAKE', f"Lookalike MNC missed in /predict: {lookalike_pred.json}"
 print("  [PASS] All 7 deep anti-false-positive and anti-evasion regression checks passed!")
@@ -535,13 +567,13 @@ limiter.requests.clear()
 # 19.1 UPI Legitimate vs Fake Spoof Receipt
 legit_upi = client.post('/api/scan-upi-receipt', json={
     "text": "UPI Transaction Successful\nPaid to: Zoho Technologies\nUPI ID: zoho.careers@okaxis\nAmount: Rs. 1,450.00\nUTR: 429815730264\nIFSC: UTIB0000421"
-})
+}, headers=auth_headers)
 assert legit_upi.status_code == 200 and legit_upi.json['binary_verdict'] == 'REAL', f"Legit UPI failed: {legit_upi.data}"
 assert legit_upi.json['extracted_details']['bank_name'] == 'Axis Bank'
 
 spoof_upi = client.post('/api/scan-upi-receipt', json={
     "text": "Paytm Prank Fake Payment Generator\nUTR: 123456789012\nUPI ID: hrdesk@fakewallet\nAmount: Rs. 4,500"
-})
+}, headers=auth_headers)
 assert spoof_upi.status_code == 200 and spoof_upi.json['binary_verdict'] == 'FAKE', f"Spoof UPI missed: {spoof_upi.data}"
 assert spoof_upi.json['verdict'] == 'HIGH_RISK_FRAUD'
 
@@ -556,7 +588,8 @@ tamper_buf.seek(0)
 ela_res = client.post(
     '/api/scan-image-forensics',
     data={'file': (tamper_buf, 'test_ela.png', 'image/png')},
-    content_type='multipart/form-data'
+    content_type='multipart/form-data',
+    headers=auth_headers
 )
 assert ela_res.status_code == 200, f"ELA scan failed: {ela_res.data}"
 assert ela_res.json['ela_heatmap_data_url'].startswith('data:image/png;base64,')
@@ -567,7 +600,7 @@ comp_res = client.post('/api/verify-company-credential', json={
     "company_name": "Microsoft India Private Limited",
     "cin": "U74140DL1995PTC067938",
     "gstin": "29AABCT1332L000"
-})
+}, headers=auth_headers)
 assert comp_res.status_code == 200, f"Company credential verify failed: {comp_res.data}"
 assert comp_res.json['mca_registered'] is True
 assert comp_res.json['cin_decoded']['incorporation_year'] == '1995'
@@ -575,7 +608,7 @@ assert comp_res.json['cin_decoded']['incorporation_year'] == '1995'
 bad_gst_res = client.post('/api/verify-company-credential', json={
     "company_name": "Quick Money Solutions",
     "gstin": "33AAACZ2719B1Z0"
-})
+}, headers=auth_headers)
 assert bad_gst_res.status_code == 200 and bad_gst_res.json['binary_verdict'] == 'FAKE'
 
 # 19.4 DOCX Offer Letter Extraction + Image OCR Resume Scoring
@@ -587,7 +620,8 @@ docx_buf.seek(0)
 docx_offer_res = client.post(
     '/api/scan-offer-letter',
     data={'file': (docx_buf, 'offer_letter.docx', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document')},
-    content_type='multipart/form-data'
+    content_type='multipart/form-data',
+    headers=auth_headers
 )
 assert docx_offer_res.status_code == 200 and docx_offer_res.json['binary_verdict'] == 'REAL', f"DOCX offer failed: {docx_offer_res.data}"
 
@@ -600,7 +634,8 @@ resume_ocr_res = client.post(
         'file': (resume_img_buf, 'resume_photo.png', 'image/png'),
         'ocr_text': 'Arjun Kumar | arjun.dev@gmail.com | Skills: Python, Flask, React, SQL, Docker, AWS | Experience: Built scalable microservices and automated unit tests reducing latency by 35%.'
     },
-    content_type='multipart/form-data'
+    content_type='multipart/form-data',
+    headers=auth_headers
 )
 assert resume_ocr_res.status_code == 200 and resume_ocr_res.json['overall_score'] > 0, f"Image OCR resume failed: {resume_ocr_res.data}"
 print("  [PASS] Multi-Modal Forensics (UPI, ELA Heatmap, CIN & GSTIN, DOCX Offer, Image OCR Resume) passed all assertions!")

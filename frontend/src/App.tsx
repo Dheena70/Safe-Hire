@@ -40,6 +40,18 @@ function App() {
     setShowAuthModal(true);
   };
 
+  React.useEffect(() => {
+    const onAuthRequired = (event: Event) => {
+      const detail = (event as CustomEvent<{ reason?: string }>).detail;
+      setUser(null);
+      setShowAdmin(false);
+      localStorage.removeItem('token');
+      requireAuth(detail?.reason);
+    };
+    window.addEventListener('safehire:auth-required', onAuthRequired);
+    return () => window.removeEventListener('safehire:auth-required', onAuthRequired);
+  }, []);
+
   const handleLogout = () => {
     setUser(null);
     setShowAdmin(false);

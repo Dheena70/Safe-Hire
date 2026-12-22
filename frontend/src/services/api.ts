@@ -9,8 +9,43 @@ const api = axios.create({
   timeout: 45000,
 });
 
+api.interceptors.request.use((config) => {
+  if (typeof window !== 'undefined') {
+    const token = localStorage.getItem('token');
+    if (token) {
+      config.headers = config.headers || {};
+      if (!config.headers.Authorization && !config.headers.authorization) {
+        config.headers.Authorization = `Bearer ${token}`;
+      }
+    }
+  }
+  return config;
+});
+
+api.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    const status = error?.response?.status;
+    const reqUrl = String(error?.config?.url || '');
+    if (typeof window !== 'undefined' && status === 401 && !reqUrl.includes('/auth/')) {
+      localStorage.removeItem('token');
+      window.dispatchEvent(
+        new CustomEvent('safehire:auth-required', {
+          detail: {
+            reason: 'Sign in required to run verifications, scans, or registry searches.',
+          },
+        })
+      );
+    }
+    return Promise.reject(error);
+  }
+);
+
 // Turns an axios error into a user-friendly message
 export const describeApiError = (err: any): string => {
+  if (err?.response?.status === 401) {
+    return 'Sign in required to use this scanner or search feature.';
+  }
   if (err?.response?.data?.error) {
     return err.response.data.error;
   }

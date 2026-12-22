@@ -70,6 +70,10 @@ export const ScannerHub: React.FC<ScannerHubProps> = ({
 
   // --- Handlers: UPI ---
   const handleSelectUpiFile = (file: File) => {
+    if (!isAuthenticated && onRequireAuth) {
+      onRequireAuth('Sign in to upload & audit recruiter UPI receipts.');
+      return;
+    }
     if (file.size > 10 * 1024 * 1024) {
       setUpiError('File size exceeds 10MB limit.');
       return;
@@ -144,6 +148,10 @@ export const ScannerHub: React.FC<ScannerHubProps> = ({
 
   // --- Handlers: AI Image & ELA Forensics ---
   const handleSelectForensicImage = (file: File) => {
+    if (!isAuthenticated && onRequireAuth) {
+      onRequireAuth('Sign in to upload & run ELA tamper forensics.');
+      return;
+    }
     if (file.size > 10 * 1024 * 1024) {
       setImgError('Image size exceeds 10MB limit.');
       return;
@@ -516,7 +524,13 @@ export const ScannerHub: React.FC<ScannerHubProps> = ({
                     className="hidden"
                   />
                   <div
-                    onClick={() => upiFileRef.current?.click()}
+                    onClick={() => {
+                      if (!isAuthenticated && onRequireAuth) {
+                        onRequireAuth('Sign in to upload & audit recruiter UPI receipts.');
+                        return;
+                      }
+                      upiFileRef.current?.click();
+                    }}
                     className="border-2 border-dashed border-[#1558C9]/45 hover:border-[#D4FF24]/70 bg-[#030407]/70 rounded-2xl p-8 text-center cursor-pointer transition space-y-3"
                   >
                     {upiPreview ? (
@@ -690,7 +704,13 @@ export const ScannerHub: React.FC<ScannerHubProps> = ({
                 className="hidden"
               />
               <div
-                onClick={() => imgFileRef.current?.click()}
+                onClick={() => {
+                  if (!isAuthenticated && onRequireAuth) {
+                    onRequireAuth('Sign in to upload & run ELA tamper forensics.');
+                    return;
+                  }
+                  imgFileRef.current?.click();
+                }}
                 className="border-2 border-dashed border-[#1558C9]/45 hover:border-[#D4FF24]/70 bg-[#030407]/70 rounded-2xl p-8 text-center cursor-pointer transition space-y-3"
               >
                 {imgPreview ? (

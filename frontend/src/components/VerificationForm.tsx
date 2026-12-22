@@ -617,11 +617,24 @@ contracts with official registered corporate sources.
               </div>
 
               {!resumeFile ? (
-                <label className="border border-dashed border-[#1558C9]/50 hover:border-[#D4FF24]/80 rounded-xl p-4 text-center cursor-pointer bg-[#030407]/70 hover:bg-[#1558C9]/15 transition flex flex-col sm:flex-row items-center justify-center gap-3 group">
+                <label
+                  onClick={(e) => {
+                    if (!isAuthenticated && onRequireAuth) {
+                      e.preventDefault();
+                      onRequireAuth('Sign in to upload a resume and verify job-fit compatibility.');
+                    }
+                  }}
+                  className="border border-dashed border-[#1558C9]/50 hover:border-[#D4FF24]/80 rounded-xl p-4 text-center cursor-pointer bg-[#030407]/70 hover:bg-[#1558C9]/15 transition flex flex-col sm:flex-row items-center justify-center gap-3 group"
+                >
                   <input
                     type="file"
                     accept=".pdf,.docx,.doc,.txt,.png,.jpg,.jpeg,.webp"
                     onChange={(e) => {
+                      if (!isAuthenticated && onRequireAuth) {
+                        e.target.value = '';
+                        onRequireAuth('Sign in to upload a resume and verify job-fit compatibility.');
+                        return;
+                      }
                       if (e.target.files && e.target.files[0]) {
                         setResumeFile(e.target.files[0]);
                       }
